@@ -10,41 +10,100 @@ import kotlin.concurrent.read
 import kotlin.concurrent.write
 
 private fun Mocap.PositionBody.toNative(): NativeMocap.PositionBody =
-    NativeMocap.PositionBody(xM, yM, zM)
+    NativeMocap.PositionBody(
+        xM,
+        yM,
+        zM
+    )
 
-private fun NativeMocap.PositionBody.toKotlin(): Mocap.PositionBody = Mocap.PositionBody(xM, yM, zM)
+private fun NativeMocap.PositionBody.toKotlin(): Mocap.PositionBody =
+    Mocap.PositionBody(
+        xM,
+        yM,
+        zM
+    )
 
 private fun Mocap.AngleBody.toNative(): NativeMocap.AngleBody =
-    NativeMocap.AngleBody(rollRad, pitchRad, yawRad)
+    NativeMocap.AngleBody(
+        rollRad,
+        pitchRad,
+        yawRad
+    )
 
 private fun NativeMocap.AngleBody.toKotlin(): Mocap.AngleBody =
-    Mocap.AngleBody(rollRad, pitchRad, yawRad)
+    Mocap.AngleBody(
+        rollRad,
+        pitchRad,
+        yawRad
+    )
 
-private fun Mocap.SpeedBody.toNative(): NativeMocap.SpeedBody = NativeMocap.SpeedBody(xMS, yMS, zMS)
+private fun Mocap.SpeedBody.toNative(): NativeMocap.SpeedBody =
+    NativeMocap.SpeedBody(
+        xMS,
+        yMS,
+        zMS
+    )
 
-private fun NativeMocap.SpeedBody.toKotlin(): Mocap.SpeedBody = Mocap.SpeedBody(xMS, yMS, zMS)
+private fun NativeMocap.SpeedBody.toKotlin(): Mocap.SpeedBody =
+    Mocap.SpeedBody(
+        xMS,
+        yMS,
+        zMS
+    )
 
 private fun Mocap.SpeedNed.toNative(): NativeMocap.SpeedNed =
-    NativeMocap.SpeedNed(northMS, eastMS, downMS)
+    NativeMocap.SpeedNed(
+        northMS,
+        eastMS,
+        downMS
+    )
 
 private fun NativeMocap.SpeedNed.toKotlin(): Mocap.SpeedNed =
-    Mocap.SpeedNed(northMS, eastMS, downMS)
+    Mocap.SpeedNed(
+        northMS,
+        eastMS,
+        downMS
+    )
 
 private fun Mocap.AngularVelocityBody.toNative(): NativeMocap.AngularVelocityBody =
-    NativeMocap.AngularVelocityBody(rollRadS, pitchRadS, yawRadS)
+    NativeMocap.AngularVelocityBody(
+        rollRadS,
+        pitchRadS,
+        yawRadS
+    )
 
 private fun NativeMocap.AngularVelocityBody.toKotlin(): Mocap.AngularVelocityBody =
-    Mocap.AngularVelocityBody(rollRadS, pitchRadS, yawRadS)
+    Mocap.AngularVelocityBody(
+        rollRadS,
+        pitchRadS,
+        yawRadS
+    )
 
 private fun Mocap.Covariance.toNative(): NativeMocap.Covariance =
-    NativeMocap.Covariance(covarianceMatrix.toFloatArray())
+    NativeMocap.Covariance(
+        covarianceMatrix.toFloatArray()
+    )
 
 private fun NativeMocap.Covariance.toKotlin(): Mocap.Covariance =
-    Mocap.Covariance(covarianceMatrix.toList())
+    Mocap.Covariance(
+        covarianceMatrix.toList()
+    )
 
-private fun Mocap.Quaternion.toNative(): NativeMocap.Quaternion = NativeMocap.Quaternion(w, x, y, z)
+private fun Mocap.Quaternion.toNative(): NativeMocap.Quaternion =
+    NativeMocap.Quaternion(
+        w,
+        x,
+        y,
+        z
+    )
 
-private fun NativeMocap.Quaternion.toKotlin(): Mocap.Quaternion = Mocap.Quaternion(w, x, y, z)
+private fun NativeMocap.Quaternion.toKotlin(): Mocap.Quaternion =
+    Mocap.Quaternion(
+        w,
+        x,
+        y,
+        z
+    )
 
 private fun Mocap.VisionPositionEstimate.toNative(): NativeMocap.VisionPositionEstimate =
     NativeMocap.VisionPositionEstimate(
@@ -52,7 +111,7 @@ private fun Mocap.VisionPositionEstimate.toNative(): NativeMocap.VisionPositionE
         positionBody.toNative(),
         angleBody.toNative(),
         poseCovariance.toNative(),
-        resetCounter,
+        resetCounter
     )
 
 private fun NativeMocap.VisionPositionEstimate.toKotlin(): Mocap.VisionPositionEstimate =
@@ -61,7 +120,7 @@ private fun NativeMocap.VisionPositionEstimate.toKotlin(): Mocap.VisionPositionE
         positionBody.toKotlin(),
         angleBody.toKotlin(),
         poseCovariance.toKotlin(),
-        resetCounter,
+        resetCounter
     )
 
 private fun Mocap.VisionSpeedEstimate.toNative(): NativeMocap.VisionSpeedEstimate =
@@ -69,7 +128,7 @@ private fun Mocap.VisionSpeedEstimate.toNative(): NativeMocap.VisionSpeedEstimat
         timeUsec,
         speedNed.toNative(),
         speedCovariance.toNative(),
-        resetCounter,
+        resetCounter
     )
 
 private fun NativeMocap.VisionSpeedEstimate.toKotlin(): Mocap.VisionSpeedEstimate =
@@ -77,7 +136,7 @@ private fun NativeMocap.VisionSpeedEstimate.toKotlin(): Mocap.VisionSpeedEstimat
         timeUsec,
         speedNed.toKotlin(),
         speedCovariance.toKotlin(),
-        resetCounter,
+        resetCounter
     )
 
 private fun Mocap.AttitudePositionMocap.toNative(): NativeMocap.AttitudePositionMocap =
@@ -85,7 +144,7 @@ private fun Mocap.AttitudePositionMocap.toNative(): NativeMocap.AttitudePosition
         timeUsec,
         q.toNative(),
         positionBody.toNative(),
-        poseCovariance.toNative(),
+        poseCovariance.toNative()
     )
 
 private fun NativeMocap.AttitudePositionMocap.toKotlin(): Mocap.AttitudePositionMocap =
@@ -93,7 +152,7 @@ private fun NativeMocap.AttitudePositionMocap.toKotlin(): Mocap.AttitudePosition
         timeUsec,
         q.toKotlin(),
         positionBody.toKotlin(),
-        poseCovariance.toKotlin(),
+        poseCovariance.toKotlin()
     )
 
 private fun Mocap.Odometry.toNative(): NativeMocap.Odometry =
@@ -108,7 +167,7 @@ private fun Mocap.Odometry.toNative(): NativeMocap.Odometry =
         velocityCovariance.toNative(),
         resetCounter,
         estimatorType.value,
-        qualityPercent,
+        qualityPercent
     )
 
 private fun NativeMocap.Odometry.toKotlin(): Mocap.Odometry =
@@ -123,27 +182,28 @@ private fun NativeMocap.Odometry.toKotlin(): Mocap.Odometry =
         velocityCovariance.toKotlin(),
         resetCounter,
         Mocap.MavEstimatorType.fromValue(estimatorType),
-        qualityPercent,
+        qualityPercent
     )
 
-private class MocapNativeImpl(private val handle: Long) : MocapNative {
+private class MocapNativeImpl(
+    private val handle: Long
+) : MocapNative {
     // The read lock keeps `handle` alive for the duration of a native call; destroy()
     // takes the write lock, which waits for in-flight calls to finish. Readers do not
     // exclude each other, so independent calls on this plugin still run concurrently
     // and cancelling a subscription does not queue behind a slow blocking call.
     private val lifecycle = ReentrantReadWriteLock()
     @Volatile private var destroyed = false
+    private inline fun <Value> withOpen(action: () -> Value): Value =
+        lifecycle.read {
+            check(!destroyed) { "Mocap is closed" }
+            action()
+        }
 
-    private inline fun <Value> withOpen(action: () -> Value): Value = lifecycle.read {
-        check(!destroyed) { "Mocap is closed" }
-        action()
-    }
-
-    override fun setVisionPositionEstimate(
-        visionPositionEstimate: Mocap.VisionPositionEstimate
-    ): Int = withOpen {
-        NativeMocap.setVisionPositionEstimate(handle, visionPositionEstimate.toNative())
-    }
+    override fun setVisionPositionEstimate(visionPositionEstimate: Mocap.VisionPositionEstimate): Int =
+        withOpen {
+            NativeMocap.setVisionPositionEstimate(handle, visionPositionEstimate.toNative())
+        }
 
     override fun setVisionSpeedEstimate(visionSpeedEstimate: Mocap.VisionSpeedEstimate): Int =
         withOpen {
@@ -155,9 +215,10 @@ private class MocapNativeImpl(private val handle: Long) : MocapNative {
             NativeMocap.setAttitudePositionMocap(handle, attitudePositionMocap.toNative())
         }
 
-    override fun setOdometry(odometry: Mocap.Odometry): Int = withOpen {
-        NativeMocap.setOdometry(handle, odometry.toNative())
-    }
+    override fun setOdometry(odometry: Mocap.Odometry): Int =
+        withOpen {
+            NativeMocap.setOdometry(handle, odometry.toNative())
+        }
 
     override fun destroy() {
         lifecycle.write {

@@ -5,17 +5,25 @@
 
 package io.mavsdk.kotlin.plugins.log_streaming
 
+
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.suspendCancellableCoroutine
 
-/** Provide log streaming data. */
-class LogStreaming internal constructor(private val native: LogStreamingNative) {
+
+/**
+ * Provide log streaming data.
+ */
+class LogStreaming internal constructor(
+    private val native: LogStreamingNative
+) {
     private var closed = false
 
-    /** Possible results returned for logging requests */
+    /**
+     * Possible results returned for logging requests
+     */
     enum class Result(val value: Int) {
         /** Request succeeded */
         SUCCESS(0),
@@ -32,10 +40,12 @@ class LogStreaming internal constructor(private val native: LogStreamingNative) 
         /** Unsupported */
         UNSUPPORTED(6),
         /** Unknown error */
-        UNKNOWN(7);
+        UNKNOWN(7),
+        ;
 
         companion object {
-            fun fromValue(value: Int): Result = entries.find { it.value == value } ?: UNKNOWN
+            fun fromValue(value: Int): Result =
+                entries.find { it.value == value } ?: UNKNOWN
         }
     }
 
@@ -44,45 +54,52 @@ class LogStreaming internal constructor(private val native: LogStreamingNative) 
      *
      * @property dataBase64 Ulog file stream data encoded as base64
      */
-    data class LogStreamingRaw(val dataBase64: String)
+    data class LogStreamingRaw(
+        val dataBase64: String,
+    )
 
-    /**
+/**
      * Start streaming logging data.
      *
      * @return The result of the request.
      */
-    suspend fun startLogStreaming(): Result = suspendCancellableCoroutine { continuation ->
-        val callbackGuard = LogStreamingCallbackGuard()
-        native.startLogStreamingAsync() { result ->
-            val parsedResult = Result.fromValue(result)
-            if (continuation.isActive && true && callbackGuard.tryClaim()) {
-                continuation.resume(parsedResult)
+    suspend fun startLogStreaming(): Result =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = LogStreamingCallbackGuard()
+            native.startLogStreamingAsync() { result ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && true && callbackGuard.tryClaim()) {
+                    continuation.resume(parsedResult)
+                }
             }
         }
-    }
 
-    /**
+/**
      * Stop streaming logging data.
      *
      * @return The result of the request.
      */
-    suspend fun stopLogStreaming(): Result = suspendCancellableCoroutine { continuation ->
-        val callbackGuard = LogStreamingCallbackGuard()
-        native.stopLogStreamingAsync() { result ->
-            val parsedResult = Result.fromValue(result)
-            if (continuation.isActive && true && callbackGuard.tryClaim()) {
-                continuation.resume(parsedResult)
+    suspend fun stopLogStreaming(): Result =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = LogStreamingCallbackGuard()
+            native.stopLogStreamingAsync() { result ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && true && callbackGuard.tryClaim()) {
+                    continuation.resume(parsedResult)
+                }
             }
         }
-    }
 
-    /**
+/**
      * Subscribe to logging messages
      *
      * @return A message containing logged data
      */
     fun subscribeLogStreamingRaw(): Flow<LogStreamingRaw> = callbackFlow {
-        val subscriptionHandle = native.subscribeLogStreamingRaw() { value -> trySend(value) }
+        val subscriptionHandle = native.subscribeLogStreamingRaw(
+                    ) { value ->
+            trySend(value)
+        }
         awaitClose { native.unsubscribeLogStreamingRaw(subscriptionHandle) }
     }
 
@@ -92,18 +109,18 @@ class LogStreaming internal constructor(private val native: LogStreamingNative) 
         native.destroy()
     }
 
-    class LogStreamingException(val result: Result, message: String) : Exception(message)
+    class LogStreamingException(
+        val result: Result,
+        message: String
+    ) : Exception(message)
+
 }
 
 internal interface LogStreamingNative {
     fun startLogStreamingAsync(callback: (Int) -> Unit)
-
     fun stopLogStreamingAsync(callback: (Int) -> Unit)
-
     fun subscribeLogStreamingRaw(callback: (LogStreaming.LogStreamingRaw) -> Unit): Long
-
     fun unsubscribeLogStreamingRaw(subscriptionHandle: Long)
-
     fun destroy()
 }
 

@@ -5,43 +5,87 @@
 package io.mavsdk.kotlin.plugins.offboard
 
 import io.mavsdk.jni.plugins.offboard.NativeOffboard
-import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import kotlin.concurrent.read
 import kotlin.concurrent.write
+import java.util.concurrent.atomic.AtomicBoolean
 
 private fun Offboard.Attitude.toNative(): NativeOffboard.Attitude =
-    NativeOffboard.Attitude(rollDeg, pitchDeg, yawDeg, thrustValue)
+    NativeOffboard.Attitude(
+        rollDeg,
+        pitchDeg,
+        yawDeg,
+        thrustValue
+    )
 
 private fun NativeOffboard.Attitude.toKotlin(): Offboard.Attitude =
-    Offboard.Attitude(rollDeg, pitchDeg, yawDeg, thrustValue)
+    Offboard.Attitude(
+        rollDeg,
+        pitchDeg,
+        yawDeg,
+        thrustValue
+    )
 
 private fun Offboard.ActuatorControlGroup.toNative(): NativeOffboard.ActuatorControlGroup =
-    NativeOffboard.ActuatorControlGroup(controls.toFloatArray())
+    NativeOffboard.ActuatorControlGroup(
+        controls.toFloatArray()
+    )
 
 private fun NativeOffboard.ActuatorControlGroup.toKotlin(): Offboard.ActuatorControlGroup =
-    Offboard.ActuatorControlGroup(controls.toList())
+    Offboard.ActuatorControlGroup(
+        controls.toList()
+    )
 
 private fun Offboard.ActuatorControl.toNative(): NativeOffboard.ActuatorControl =
-    NativeOffboard.ActuatorControl(groups.map { it.toNative() }.toTypedArray())
+    NativeOffboard.ActuatorControl(
+        groups.map { it.toNative() }.toTypedArray()
+    )
 
 private fun NativeOffboard.ActuatorControl.toKotlin(): Offboard.ActuatorControl =
-    Offboard.ActuatorControl(groups.map { it.toKotlin() })
+    Offboard.ActuatorControl(
+        groups.map { it.toKotlin() }
+    )
 
 private fun Offboard.AttitudeRate.toNative(): NativeOffboard.AttitudeRate =
-    NativeOffboard.AttitudeRate(rollDegS, pitchDegS, yawDegS, thrustValue)
+    NativeOffboard.AttitudeRate(
+        rollDegS,
+        pitchDegS,
+        yawDegS,
+        thrustValue
+    )
 
 private fun NativeOffboard.AttitudeRate.toKotlin(): Offboard.AttitudeRate =
-    Offboard.AttitudeRate(rollDegS, pitchDegS, yawDegS, thrustValue)
+    Offboard.AttitudeRate(
+        rollDegS,
+        pitchDegS,
+        yawDegS,
+        thrustValue
+    )
 
 private fun Offboard.PositionNedYaw.toNative(): NativeOffboard.PositionNedYaw =
-    NativeOffboard.PositionNedYaw(northM, eastM, downM, yawDeg)
+    NativeOffboard.PositionNedYaw(
+        northM,
+        eastM,
+        downM,
+        yawDeg
+    )
 
 private fun NativeOffboard.PositionNedYaw.toKotlin(): Offboard.PositionNedYaw =
-    Offboard.PositionNedYaw(northM, eastM, downM, yawDeg)
+    Offboard.PositionNedYaw(
+        northM,
+        eastM,
+        downM,
+        yawDeg
+    )
 
 private fun Offboard.PositionGlobalYaw.toNative(): NativeOffboard.PositionGlobalYaw =
-    NativeOffboard.PositionGlobalYaw(latDeg, lonDeg, altM, yawDeg, altitudeType.value)
+    NativeOffboard.PositionGlobalYaw(
+        latDeg,
+        lonDeg,
+        altM,
+        yawDeg,
+        altitudeType.value
+    )
 
 private fun NativeOffboard.PositionGlobalYaw.toKotlin(): Offboard.PositionGlobalYaw =
     Offboard.PositionGlobalYaw(
@@ -49,119 +93,152 @@ private fun NativeOffboard.PositionGlobalYaw.toKotlin(): Offboard.PositionGlobal
         lonDeg,
         altM,
         yawDeg,
-        Offboard.AltitudeType.fromValue(altitudeType),
+        Offboard.AltitudeType.fromValue(altitudeType)
     )
 
 private fun Offboard.VelocityBodyYawspeed.toNative(): NativeOffboard.VelocityBodyYawspeed =
-    NativeOffboard.VelocityBodyYawspeed(forwardMS, rightMS, downMS, yawspeedDegS)
+    NativeOffboard.VelocityBodyYawspeed(
+        forwardMS,
+        rightMS,
+        downMS,
+        yawspeedDegS
+    )
 
 private fun NativeOffboard.VelocityBodyYawspeed.toKotlin(): Offboard.VelocityBodyYawspeed =
-    Offboard.VelocityBodyYawspeed(forwardMS, rightMS, downMS, yawspeedDegS)
+    Offboard.VelocityBodyYawspeed(
+        forwardMS,
+        rightMS,
+        downMS,
+        yawspeedDegS
+    )
 
 private fun Offboard.VelocityNedYaw.toNative(): NativeOffboard.VelocityNedYaw =
-    NativeOffboard.VelocityNedYaw(northMS, eastMS, downMS, yawDeg)
+    NativeOffboard.VelocityNedYaw(
+        northMS,
+        eastMS,
+        downMS,
+        yawDeg
+    )
 
 private fun NativeOffboard.VelocityNedYaw.toKotlin(): Offboard.VelocityNedYaw =
-    Offboard.VelocityNedYaw(northMS, eastMS, downMS, yawDeg)
+    Offboard.VelocityNedYaw(
+        northMS,
+        eastMS,
+        downMS,
+        yawDeg
+    )
 
 private fun Offboard.AccelerationNed.toNative(): NativeOffboard.AccelerationNed =
-    NativeOffboard.AccelerationNed(northMS2, eastMS2, downMS2)
+    NativeOffboard.AccelerationNed(
+        northMS2,
+        eastMS2,
+        downMS2
+    )
 
 private fun NativeOffboard.AccelerationNed.toKotlin(): Offboard.AccelerationNed =
-    Offboard.AccelerationNed(northMS2, eastMS2, downMS2)
+    Offboard.AccelerationNed(
+        northMS2,
+        eastMS2,
+        downMS2
+    )
 
-private class OffboardNativeImpl(private val handle: Long) : OffboardNative {
+private class OffboardNativeImpl(
+    private val handle: Long
+) : OffboardNative {
     // The read lock keeps `handle` alive for the duration of a native call; destroy()
     // takes the write lock, which waits for in-flight calls to finish. Readers do not
     // exclude each other, so independent calls on this plugin still run concurrently
     // and cancelling a subscription does not queue behind a slow blocking call.
     private val lifecycle = ReentrantReadWriteLock()
     @Volatile private var destroyed = false
+    private inline fun <Value> withOpen(action: () -> Value): Value =
+        lifecycle.read {
+            check(!destroyed) { "Offboard is closed" }
+            action()
+        }
 
-    private inline fun <Value> withOpen(action: () -> Value): Value = lifecycle.read {
-        check(!destroyed) { "Offboard is closed" }
-        action()
-    }
-
-    override fun startAsync(callback: (Int) -> Unit) {
+    override fun startAsync(
+        callback: (Int) -> Unit
+    ) {
         withOpen {
             NativeOffboard.startAsync(
                 handle,
-                NativeOffboard.StartCallback { result -> callback(result) },
+                NativeOffboard.StartCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
 
-    override fun stopAsync(callback: (Int) -> Unit) {
+    override fun stopAsync(
+        callback: (Int) -> Unit
+    ) {
         withOpen {
             NativeOffboard.stopAsync(
                 handle,
-                NativeOffboard.StopCallback { result -> callback(result) },
+                NativeOffboard.StopCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
 
-    override fun isActive(): Boolean = withOpen {
-        val value = NativeOffboard.isActive(handle)
-        value
-    }
+    override fun isActive(): Boolean =
+        withOpen {
+            val value = NativeOffboard.isActive(
+                handle            )
+            value
+        }
 
-    override fun setAttitude(attitude: Offboard.Attitude): Int = withOpen {
-        NativeOffboard.setAttitude(handle, attitude.toNative())
-    }
+    override fun setAttitude(attitude: Offboard.Attitude): Int =
+        withOpen {
+            NativeOffboard.setAttitude(handle, attitude.toNative())
+        }
 
-    override fun setActuatorControl(actuatorControl: Offboard.ActuatorControl): Int = withOpen {
-        NativeOffboard.setActuatorControl(handle, actuatorControl.toNative())
-    }
+    override fun setActuatorControl(actuatorControl: Offboard.ActuatorControl): Int =
+        withOpen {
+            NativeOffboard.setActuatorControl(handle, actuatorControl.toNative())
+        }
 
-    override fun setAttitudeRate(attitudeRate: Offboard.AttitudeRate): Int = withOpen {
-        NativeOffboard.setAttitudeRate(handle, attitudeRate.toNative())
-    }
+    override fun setAttitudeRate(attitudeRate: Offboard.AttitudeRate): Int =
+        withOpen {
+            NativeOffboard.setAttitudeRate(handle, attitudeRate.toNative())
+        }
 
-    override fun setPositionNed(positionNedYaw: Offboard.PositionNedYaw): Int = withOpen {
-        NativeOffboard.setPositionNed(handle, positionNedYaw.toNative())
-    }
+    override fun setPositionNed(positionNedYaw: Offboard.PositionNedYaw): Int =
+        withOpen {
+            NativeOffboard.setPositionNed(handle, positionNedYaw.toNative())
+        }
 
-    override fun setPositionGlobal(positionGlobalYaw: Offboard.PositionGlobalYaw): Int = withOpen {
-        NativeOffboard.setPositionGlobal(handle, positionGlobalYaw.toNative())
-    }
+    override fun setPositionGlobal(positionGlobalYaw: Offboard.PositionGlobalYaw): Int =
+        withOpen {
+            NativeOffboard.setPositionGlobal(handle, positionGlobalYaw.toNative())
+        }
 
     override fun setVelocityBody(velocityBodyYawspeed: Offboard.VelocityBodyYawspeed): Int =
         withOpen {
             NativeOffboard.setVelocityBody(handle, velocityBodyYawspeed.toNative())
         }
 
-    override fun setVelocityNed(velocityNedYaw: Offboard.VelocityNedYaw): Int = withOpen {
-        NativeOffboard.setVelocityNed(handle, velocityNedYaw.toNative())
-    }
+    override fun setVelocityNed(velocityNedYaw: Offboard.VelocityNedYaw): Int =
+        withOpen {
+            NativeOffboard.setVelocityNed(handle, velocityNedYaw.toNative())
+        }
 
-    override fun setPositionVelocityNed(
-        positionNedYaw: Offboard.PositionNedYaw,
-        velocityNedYaw: Offboard.VelocityNedYaw,
-    ): Int = withOpen {
-        NativeOffboard.setPositionVelocityNed(
-            handle,
-            positionNedYaw.toNative(),
-            velocityNedYaw.toNative(),
-        )
-    }
+    override fun setPositionVelocityNed(positionNedYaw: Offboard.PositionNedYaw, velocityNedYaw: Offboard.VelocityNedYaw): Int =
+        withOpen {
+            NativeOffboard.setPositionVelocityNed(handle, positionNedYaw.toNative(), velocityNedYaw.toNative())
+        }
 
-    override fun setPositionVelocityAccelerationNed(
-        positionNedYaw: Offboard.PositionNedYaw,
-        velocityNedYaw: Offboard.VelocityNedYaw,
-        accelerationNed: Offboard.AccelerationNed,
-    ): Int = withOpen {
-        NativeOffboard.setPositionVelocityAccelerationNed(
-            handle,
-            positionNedYaw.toNative(),
-            velocityNedYaw.toNative(),
-            accelerationNed.toNative(),
-        )
-    }
+    override fun setPositionVelocityAccelerationNed(positionNedYaw: Offboard.PositionNedYaw, velocityNedYaw: Offboard.VelocityNedYaw, accelerationNed: Offboard.AccelerationNed): Int =
+        withOpen {
+            NativeOffboard.setPositionVelocityAccelerationNed(handle, positionNedYaw.toNative(), velocityNedYaw.toNative(), accelerationNed.toNative())
+        }
 
-    override fun setAccelerationNed(accelerationNed: Offboard.AccelerationNed): Int = withOpen {
-        NativeOffboard.setAccelerationNed(handle, accelerationNed.toNative())
-    }
+    override fun setAccelerationNed(accelerationNed: Offboard.AccelerationNed): Int =
+        withOpen {
+            NativeOffboard.setAccelerationNed(handle, accelerationNed.toNative())
+        }
 
     override fun destroy() {
         lifecycle.write {

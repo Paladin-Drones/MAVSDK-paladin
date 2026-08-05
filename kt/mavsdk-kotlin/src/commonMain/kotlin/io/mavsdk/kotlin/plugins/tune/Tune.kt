@@ -5,14 +5,22 @@
 
 package io.mavsdk.kotlin.plugins.tune
 
-import kotlin.coroutines.resume
-import kotlinx.coroutines.suspendCancellableCoroutine
 
-/** Enable creating and sending a tune to be played on the system. */
-class Tune internal constructor(private val native: TuneNative) {
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
+
+
+/**
+ * Enable creating and sending a tune to be played on the system.
+ */
+class Tune internal constructor(
+    private val native: TuneNative
+) {
     private var closed = false
 
-    /** Possible results returned for tune requests. */
+    /**
+     * Possible results returned for tune requests.
+     */
     enum class Result(val value: Int) {
         /** Unknown result */
         UNKNOWN(0),
@@ -25,14 +33,18 @@ class Tune internal constructor(private val native: TuneNative) {
         /** Failed to send the request */
         ERROR(4),
         /** No system connected */
-        NO_SYSTEM(5);
+        NO_SYSTEM(5),
+        ;
 
         companion object {
-            fun fromValue(value: Int): Result = entries.find { it.value == value } ?: UNKNOWN
+            fun fromValue(value: Int): Result =
+                entries.find { it.value == value } ?: UNKNOWN
         }
     }
 
-    /** An element of the tune */
+    /**
+     * An element of the tune
+     */
     enum class SongElement(val value: Int) {
         /** After this element, start playing legato */
         STYLE_LEGATO(0),
@@ -75,7 +87,8 @@ class Tune internal constructor(private val native: TuneNative) {
         /** After this element, shift the note 1 octave up */
         OCTAVE_UP(19),
         /** After this element, shift the note 1 octave down */
-        OCTAVE_DOWN(20);
+        OCTAVE_DOWN(20),
+        ;
 
         companion object {
             fun fromValue(value: Int): SongElement =
@@ -87,20 +100,25 @@ class Tune internal constructor(private val native: TuneNative) {
      * Tune description, containing song elements and tempo.
      *
      * @property songElements The list of song elements (notes, pauses, ...) to be played
+     *
      * @property tempo The tempo of the song (range: 32 - 255)
      */
-    data class TuneDescription(val songElements: List<SongElement> = emptyList(), val tempo: Int)
+    data class TuneDescription(
+        val songElements: List<SongElement> = emptyList(),
+        val tempo: Int,
+    )
 
-    /**
+/**
      * Send a tune to be played by the system.
      *
      * @param tuneDescription The tune to be played
+     *
      * @return The result of the request.
      */
     suspend fun playTune(tuneDescription: TuneDescription): Result =
         suspendCancellableCoroutine { continuation ->
             val callbackGuard = TuneCallbackGuard()
-            native.playTuneAsync(tuneDescription) { result ->
+            native.playTuneAsync(tuneDescription, ) { result ->
                 val parsedResult = Result.fromValue(result)
                 if (continuation.isActive && true && callbackGuard.tryClaim()) {
                     continuation.resume(parsedResult)
@@ -114,12 +132,15 @@ class Tune internal constructor(private val native: TuneNative) {
         native.destroy()
     }
 
-    class TuneException(val result: Result, message: String) : Exception(message)
+    class TuneException(
+        val result: Result,
+        message: String
+    ) : Exception(message)
+
 }
 
 internal interface TuneNative {
     fun playTuneAsync(tuneDescription: Tune.TuneDescription, callback: (Int) -> Unit)
-
     fun destroy()
 }
 

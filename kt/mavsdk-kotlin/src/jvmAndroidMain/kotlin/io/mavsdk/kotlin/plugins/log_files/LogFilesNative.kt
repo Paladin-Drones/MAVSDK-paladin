@@ -5,42 +5,59 @@
 package io.mavsdk.kotlin.plugins.log_files
 
 import io.mavsdk.jni.plugins.log_files.NativeLogFiles
-import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import kotlin.concurrent.read
 import kotlin.concurrent.write
+import java.util.concurrent.atomic.AtomicBoolean
 
 private fun LogFiles.ProgressData.toNative(): NativeLogFiles.ProgressData =
-    NativeLogFiles.ProgressData(progress)
+    NativeLogFiles.ProgressData(
+        progress
+    )
 
 private fun NativeLogFiles.ProgressData.toKotlin(): LogFiles.ProgressData =
-    LogFiles.ProgressData(progress)
+    LogFiles.ProgressData(
+        progress
+    )
 
 private fun LogFiles.Entry.toNative(): NativeLogFiles.Entry =
-    NativeLogFiles.Entry(id, date, sizeBytes)
+    NativeLogFiles.Entry(
+        id,
+        date,
+        sizeBytes
+    )
 
-private fun NativeLogFiles.Entry.toKotlin(): LogFiles.Entry = LogFiles.Entry(id, date, sizeBytes)
+private fun NativeLogFiles.Entry.toKotlin(): LogFiles.Entry =
+    LogFiles.Entry(
+        id,
+        date,
+        sizeBytes
+    )
 
-private class LogFilesNativeImpl(private val handle: Long) : LogFilesNative {
+private class LogFilesNativeImpl(
+    private val handle: Long
+) : LogFilesNative {
     // The read lock keeps `handle` alive for the duration of a native call; destroy()
     // takes the write lock, which waits for in-flight calls to finish. Readers do not
     // exclude each other, so independent calls on this plugin still run concurrently
     // and cancelling a subscription does not queue behind a slow blocking call.
     private val lifecycle = ReentrantReadWriteLock()
     @Volatile private var destroyed = false
+    private inline fun <Value> withOpen(action: () -> Value): Value =
+        lifecycle.read {
+            check(!destroyed) { "LogFiles is closed" }
+            action()
+        }
 
-    private inline fun <Value> withOpen(action: () -> Value): Value = lifecycle.read {
-        check(!destroyed) { "LogFiles is closed" }
-        action()
-    }
-
-    override fun getEntriesAsync(callback: (Int, List<LogFiles.Entry>) -> Unit) {
+    override fun getEntriesAsync(
+        callback: (Int, List<LogFiles.Entry>) -> Unit
+    ) {
         withOpen {
             NativeLogFiles.getEntriesAsync(
                 handle,
-                NativeLogFiles.GetEntriesCallback { result, value ->
-                    callback(result, value.map { it.toKotlin() })
-                },
+                NativeLogFiles.GetEntriesCallback {
+                    result, value -> callback(result, value.map { it.toKotlin() })
+                }
             )
         }
     }
@@ -48,21 +65,24 @@ private class LogFilesNativeImpl(private val handle: Long) : LogFilesNative {
     override fun downloadLogFileAsync(
         entry: LogFiles.Entry,
         path: String,
-        callback: (Int, LogFiles.ProgressData) -> Unit,
+        callback: (Int, LogFiles.ProgressData) -> Unit
     ) {
         withOpen {
             NativeLogFiles.downloadLogFileAsync(
                 handle,
                 entry.toNative(),
                 path,
-                NativeLogFiles.DownloadLogFileCallback { result, value ->
-                    callback(result, value.toKotlin())
-                },
+                NativeLogFiles.DownloadLogFileCallback {
+                    result, value -> callback(result, value.toKotlin())
+                }
             )
         }
     }
 
-    override fun eraseAllLogFiles(): Int = withOpen { NativeLogFiles.eraseAllLogFiles(handle) }
+    override fun eraseAllLogFiles(): Int =
+        withOpen {
+            NativeLogFiles.eraseAllLogFiles(handle)
+        }
 
     override fun destroy() {
         lifecycle.write {

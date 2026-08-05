@@ -5,14 +5,22 @@
 
 package io.mavsdk.kotlin.plugins.gripper
 
-import kotlin.coroutines.resume
-import kotlinx.coroutines.suspendCancellableCoroutine
 
-/** Allows users to send gripper actions. */
-class Gripper internal constructor(private val native: GripperNative) {
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
+
+
+/**
+ * Allows users to send gripper actions.
+ */
+class Gripper internal constructor(
+    private val native: GripperNative
+) {
     private var closed = false
 
-    /** Possible results returned for gripper action requests. */
+    /**
+     * Possible results returned for gripper action requests.
+     */
     enum class Result(val value: Int) {
         /** Unknown result */
         UNKNOWN(0),
@@ -27,24 +35,27 @@ class Gripper internal constructor(private val native: GripperNative) {
         /** Action not supported */
         UNSUPPORTED(5),
         /** Action failed */
-        FAILED(6);
+        FAILED(6),
+        ;
 
         companion object {
-            fun fromValue(value: Int): Result = entries.find { it.value == value } ?: UNKNOWN
+            fun fromValue(value: Int): Result =
+                entries.find { it.value == value } ?: UNKNOWN
         }
     }
 
     /**
      * Gripper Actions.
-     *
-     * Available gripper actions are defined in mavlink under
-     * https://mavlink.io/en/messages/common.html#GRIPPER_ACTIONS
+     * 
+     *  Available gripper actions are defined in mavlink under
+     *  https://mavlink.io/en/messages/common.html#GRIPPER_ACTIONS
      */
     enum class GripperAction(val value: Int) {
         /** Open the gripper to release the cargo */
         RELEASE(0),
         /** Close the gripper and grab onto cargo */
-        GRAB(1);
+        GRAB(1),
+        ;
 
         companion object {
             fun fromValue(value: Int): GripperAction =
@@ -52,37 +63,41 @@ class Gripper internal constructor(private val native: GripperNative) {
         }
     }
 
-    /**
+/**
      * Gripper grab cargo.
      *
-     * @param instance
+     * @param instance 
+     *
      * @return The result of the request.
      */
-    suspend fun grab(instance: Int): Result = suspendCancellableCoroutine { continuation ->
-        val callbackGuard = GripperCallbackGuard()
-        native.grabAsync(instance) { result ->
-            val parsedResult = Result.fromValue(result)
-            if (continuation.isActive && true && callbackGuard.tryClaim()) {
-                continuation.resume(parsedResult)
+    suspend fun grab(instance: Int): Result =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = GripperCallbackGuard()
+            native.grabAsync(instance, ) { result ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && true && callbackGuard.tryClaim()) {
+                    continuation.resume(parsedResult)
+                }
             }
         }
-    }
 
-    /**
+/**
      * Gripper release cargo.
      *
-     * @param instance
+     * @param instance 
+     *
      * @return The result of the request.
      */
-    suspend fun release(instance: Int): Result = suspendCancellableCoroutine { continuation ->
-        val callbackGuard = GripperCallbackGuard()
-        native.releaseAsync(instance) { result ->
-            val parsedResult = Result.fromValue(result)
-            if (continuation.isActive && true && callbackGuard.tryClaim()) {
-                continuation.resume(parsedResult)
+    suspend fun release(instance: Int): Result =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = GripperCallbackGuard()
+            native.releaseAsync(instance, ) { result ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && true && callbackGuard.tryClaim()) {
+                    continuation.resume(parsedResult)
+                }
             }
         }
-    }
 
     internal fun destroy() {
         if (closed) return
@@ -90,14 +105,16 @@ class Gripper internal constructor(private val native: GripperNative) {
         native.destroy()
     }
 
-    class GripperException(val result: Result, message: String) : Exception(message)
+    class GripperException(
+        val result: Result,
+        message: String
+    ) : Exception(message)
+
 }
 
 internal interface GripperNative {
     fun grabAsync(instance: Int, callback: (Int) -> Unit)
-
     fun releaseAsync(instance: Int, callback: (Int) -> Unit)
-
     fun destroy()
 }
 

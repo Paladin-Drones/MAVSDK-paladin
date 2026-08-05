@@ -5,13 +5,20 @@
 package io.mavsdk.kotlin.plugins.events
 
 import io.mavsdk.jni.plugins.events.NativeEvents
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import kotlin.concurrent.read
 import kotlin.concurrent.write
+import java.util.concurrent.ConcurrentHashMap
 
 private fun Events.Event.toNative(): NativeEvents.Event =
-    NativeEvents.Event(compid, message, description, logLevel.value, eventNamespace, eventName)
+    NativeEvents.Event(
+        compid,
+        message,
+        description,
+        logLevel.value,
+        eventNamespace,
+        eventName
+    )
 
 private fun NativeEvents.Event.toKotlin(): Events.Event =
     Events.Event(
@@ -20,53 +27,74 @@ private fun NativeEvents.Event.toKotlin(): Events.Event =
         description,
         Events.LogLevel.fromValue(logLevel),
         eventNamespace,
-        eventName,
+        eventName
     )
 
-private fun Events.HealthAndArmingCheckProblem.toNative():
-    NativeEvents.HealthAndArmingCheckProblem =
-    NativeEvents.HealthAndArmingCheckProblem(message, description, logLevel.value, healthComponent)
+private fun Events.HealthAndArmingCheckProblem.toNative(): NativeEvents.HealthAndArmingCheckProblem =
+    NativeEvents.HealthAndArmingCheckProblem(
+        message,
+        description,
+        logLevel.value,
+        healthComponent
+    )
 
-private fun NativeEvents.HealthAndArmingCheckProblem.toKotlin():
-    Events.HealthAndArmingCheckProblem =
+private fun NativeEvents.HealthAndArmingCheckProblem.toKotlin(): Events.HealthAndArmingCheckProblem =
     Events.HealthAndArmingCheckProblem(
         message,
         description,
         Events.LogLevel.fromValue(logLevel),
-        healthComponent,
+        healthComponent
     )
 
 private fun Events.HealthAndArmingCheckMode.toNative(): NativeEvents.HealthAndArmingCheckMode =
     NativeEvents.HealthAndArmingCheckMode(
         modeName,
         canArmOrRun,
-        problems.map { it.toNative() }.toTypedArray(),
+        problems.map { it.toNative() }.toTypedArray()
     )
 
 private fun NativeEvents.HealthAndArmingCheckMode.toKotlin(): Events.HealthAndArmingCheckMode =
-    Events.HealthAndArmingCheckMode(modeName, canArmOrRun, problems.map { it.toKotlin() })
+    Events.HealthAndArmingCheckMode(
+        modeName,
+        canArmOrRun,
+        problems.map { it.toKotlin() }
+    )
 
 private fun Events.HealthComponentReport.toNative(): NativeEvents.HealthComponentReport =
-    NativeEvents.HealthComponentReport(name, label, isPresent, hasError, hasWarning)
+    NativeEvents.HealthComponentReport(
+        name,
+        label,
+        isPresent,
+        hasError,
+        hasWarning
+    )
 
 private fun NativeEvents.HealthComponentReport.toKotlin(): Events.HealthComponentReport =
-    Events.HealthComponentReport(name, label, isPresent, hasError, hasWarning)
+    Events.HealthComponentReport(
+        name,
+        label,
+        isPresent,
+        hasError,
+        hasWarning
+    )
 
 private fun Events.HealthAndArmingCheckReport.toNative(): NativeEvents.HealthAndArmingCheckReport =
     NativeEvents.HealthAndArmingCheckReport(
         currentModeIntention.toNative(),
         healthComponents.map { it.toNative() }.toTypedArray(),
-        allProblems.map { it.toNative() }.toTypedArray(),
+        allProblems.map { it.toNative() }.toTypedArray()
     )
 
 private fun NativeEvents.HealthAndArmingCheckReport.toKotlin(): Events.HealthAndArmingCheckReport =
     Events.HealthAndArmingCheckReport(
         currentModeIntention.toKotlin(),
         healthComponents.map { it.toKotlin() },
-        allProblems.map { it.toKotlin() },
+        allProblems.map { it.toKotlin() }
     )
 
-private class EventsNativeImpl(private val handle: Long) : EventsNative {
+private class EventsNativeImpl(
+    private val handle: Long
+) : EventsNative {
     // The read lock keeps `handle` alive for the duration of a native call; destroy()
     // takes the write lock, which waits for in-flight calls to finish. Readers do not
     // exclude each other, so independent calls on this plugin still run concurrently
@@ -75,16 +103,21 @@ private class EventsNativeImpl(private val handle: Long) : EventsNative {
     @Volatile private var destroyed = false
     private val activeSubscriptions = ConcurrentHashMap<Long, () -> Unit>()
 
-    private inline fun <Value> withOpen(action: () -> Value): Value = lifecycle.read {
-        check(!destroyed) { "Events is closed" }
-        action()
-    }
+    private inline fun <Value> withOpen(action: () -> Value): Value =
+        lifecycle.read {
+            check(!destroyed) { "Events is closed" }
+            action()
+        }
 
-    override fun subscribeEvents(callback: (Events.Event) -> Unit): Long = withOpen {
+    override fun subscribeEvents(
+        callback: (Events.Event) -> Unit
+    ): Long = withOpen {
         val subscriptionHandle =
             NativeEvents.subscribeEvents(
                 handle,
-                NativeEvents.EventsCallback { value -> callback(value.toKotlin()) },
+                NativeEvents.EventsCallback {
+                    value -> callback(value.toKotlin())
+                }
             )
         if (subscriptionHandle != 0L) {
             activeSubscriptions[subscriptionHandle] = {
@@ -97,7 +130,9 @@ private class EventsNativeImpl(private val handle: Long) : EventsNative {
     override fun unsubscribeEvents(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
     override fun subscribeHealthAndArmingChecks(
@@ -106,7 +141,9 @@ private class EventsNativeImpl(private val handle: Long) : EventsNative {
         val subscriptionHandle =
             NativeEvents.subscribeHealthAndArmingChecks(
                 handle,
-                NativeEvents.HealthAndArmingChecksCallback { value -> callback(value.toKotlin()) },
+                NativeEvents.HealthAndArmingChecksCallback {
+                    value -> callback(value.toKotlin())
+                }
             )
         if (subscriptionHandle != 0L) {
             activeSubscriptions[subscriptionHandle] = {
@@ -119,13 +156,17 @@ private class EventsNativeImpl(private val handle: Long) : EventsNative {
     override fun unsubscribeHealthAndArmingChecks(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
-    override fun getHealthAndArmingChecksReport(): Events.HealthAndArmingCheckReport = withOpen {
-        val value = NativeEvents.getHealthAndArmingChecksReport(handle)
-        value.toKotlin()
-    }
+    override fun getHealthAndArmingChecksReport(): Events.HealthAndArmingCheckReport =
+        withOpen {
+            val value = NativeEvents.getHealthAndArmingChecksReport(
+                handle            )
+            value.toKotlin()
+        }
 
     override fun destroy() {
         lifecycle.write {

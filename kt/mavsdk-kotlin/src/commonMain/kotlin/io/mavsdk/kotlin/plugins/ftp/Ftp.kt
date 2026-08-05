@@ -5,17 +5,25 @@
 
 package io.mavsdk.kotlin.plugins.ftp
 
+
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.suspendCancellableCoroutine
 
-/** Implements file transfer functionality using MAVLink FTP. */
-class Ftp internal constructor(private val native: FtpNative) {
+
+/**
+ * Implements file transfer functionality using MAVLink FTP.
+ */
+class Ftp internal constructor(
+    private val native: FtpNative
+) {
     private var closed = false
 
-    /** Possible results returned for FTP commands */
+    /**
+     * Possible results returned for FTP commands
+     */
     enum class Result(val value: Int) {
         /** Unknown result */
         UNKNOWN(0),
@@ -42,24 +50,30 @@ class Ftp internal constructor(private val native: FtpNative) {
         /** General protocol error */
         PROTOCOL_ERROR(11),
         /** No system connected */
-        NO_SYSTEM(12);
+        NO_SYSTEM(12),
+        ;
 
         companion object {
-            fun fromValue(value: Int): Result = entries.find { it.value == value } ?: UNKNOWN
+            fun fromValue(value: Int): Result =
+                entries.find { it.value == value } ?: UNKNOWN
         }
     }
 
-    /** The type of a file system entry. */
+    /**
+     * The type of a file system entry.
+     */
     enum class EntryType(val value: Int) {
         /** Unknown entry type */
         UNKNOWN(0),
         /** A regular file */
         FILE(1),
         /** A directory */
-        DIRECTORY(2);
+        DIRECTORY(2),
+        ;
 
         companion object {
-            fun fromValue(value: Int): EntryType = entries.find { it.value == value } ?: UNKNOWN
+            fun fromValue(value: Int): EntryType =
+                entries.find { it.value == value } ?: UNKNOWN
         }
     }
 
@@ -67,10 +81,12 @@ class Ftp internal constructor(private val native: FtpNative) {
      * A file system entry (file or directory) with metadata.
      *
      * @property name The name of the file or directory.
+     *
      * @property entryType Whether the entry is a file or a directory.
+     *
      * @property sizeBytes The size of the file in bytes (0 for directories).
-     * @property modificationTimeS Last modification time in seconds since UNIX epoch (UTC), 0 if
-     *   unknown.
+     *
+     * @property modificationTimeS Last modification time in seconds since UNIX epoch (UTC), 0 if unknown.
      */
     data class FilesystemEntry(
         val name: String,
@@ -84,57 +100,36 @@ class Ftp internal constructor(private val native: FtpNative) {
      *
      * @property entries The directory entries (files and directories) with their metadata.
      */
-    data class ListDirectoryData(val entries: List<FilesystemEntry> = emptyList())
+    data class ListDirectoryData(
+        val entries: List<FilesystemEntry> = emptyList(),
+    )
 
     /**
      * Progress data type for file transfer.
      *
      * @property bytesTransferred The number of bytes already transferred.
+     *
      * @property totalBytes The total bytes to transfer.
      */
-    data class ProgressData(val bytesTransferred: Int, val totalBytes: Int)
+    data class ProgressData(
+        val bytesTransferred: Int,
+        val totalBytes: Int,
+    )
 
-    /**
+/**
      * Downloads a file to local directory.
      *
      * @param remoteFilePath The path of the remote file to download.
-     * @param localDir The local directory to download to.
-     * @param useBurst Use burst for faster downloading.
-     * @return The progress data if result is next
-     */
-    fun download(
-        remoteFilePath: String,
-        localDir: String,
-        useBurst: Boolean,
-    ): Flow<kotlin.Result<ProgressData>> = callbackFlow {
-        native.downloadAsync(remoteFilePath, localDir, useBurst) { result, value ->
-            val parsedResult = Result.fromValue(result)
-            when {
-                parsedResult == Result.NEXT -> trySend(kotlin.Result.success(value))
-                parsedResult == Result.SUCCESS -> close()
-                else -> {
-                    trySend(
-                        kotlin.Result.failure(
-                            FtpException(parsedResult, "download failed: ${parsedResult.name}")
-                        )
-                    )
-                    close()
-                }
-            }
-        }
-        awaitClose {}
-    }
-
-    /**
-     * Uploads local file to remote directory.
      *
-     * @param localFilePath The local file path to upload.
-     * @param remoteDir The remote directory to upload to.
+     * @param localDir The local directory to download to.
+     *
+     * @param useBurst Use burst for faster downloading.
+     *
      * @return The progress data if result is next
      */
-    fun upload(localFilePath: String, remoteDir: String): Flow<kotlin.Result<ProgressData>> =
+    fun download(remoteFilePath: String, localDir: String, useBurst: Boolean): Flow<kotlin.Result<ProgressData>> =
         callbackFlow {
-            native.uploadAsync(localFilePath, remoteDir) { result, value ->
+            native.downloadAsync(remoteFilePath, localDir, useBurst, ) { result, value ->
                 val parsedResult = Result.fromValue(result)
                 when {
                     parsedResult == Result.NEXT -> trySend(kotlin.Result.success(value))
@@ -142,7 +137,10 @@ class Ftp internal constructor(private val native: FtpNative) {
                     else -> {
                         trySend(
                             kotlin.Result.failure(
-                                FtpException(parsedResult, "upload failed: ${parsedResult.name}")
+                                FtpException(
+                                    parsedResult,
+                                    "download failed: ${parsedResult.name}"
+                                )
                             )
                         )
                         close()
@@ -152,16 +150,49 @@ class Ftp internal constructor(private val native: FtpNative) {
             awaitClose {}
         }
 
-    /**
+/**
+     * Uploads local file to remote directory.
+     *
+     * @param localFilePath The local file path to upload.
+     *
+     * @param remoteDir The remote directory to upload to.
+     *
+     * @return The progress data if result is next
+     */
+    fun upload(localFilePath: String, remoteDir: String): Flow<kotlin.Result<ProgressData>> =
+        callbackFlow {
+            native.uploadAsync(localFilePath, remoteDir, ) { result, value ->
+                val parsedResult = Result.fromValue(result)
+                when {
+                    parsedResult == Result.NEXT -> trySend(kotlin.Result.success(value))
+                    parsedResult == Result.SUCCESS -> close()
+                    else -> {
+                        trySend(
+                            kotlin.Result.failure(
+                                FtpException(
+                                    parsedResult,
+                                    "upload failed: ${parsedResult.name}"
+                                )
+                            )
+                        )
+                        close()
+                    }
+                }
+            }
+            awaitClose {}
+        }
+
+/**
      * Lists items from a remote directory.
      *
      * @param remoteDir The remote directory to list the contents for.
+     *
      * @return The found directories and files.
      */
     suspend fun listDirectory(remoteDir: String): kotlin.Result<ListDirectoryData> =
         suspendCancellableCoroutine { continuation ->
             val callbackGuard = FtpCallbackGuard()
-            native.listDirectoryAsync(remoteDir) { result, value ->
+            native.listDirectoryAsync(remoteDir, ) { result, value ->
                 val parsedResult = Result.fromValue(result)
                 if (continuation.isActive && callbackGuard.tryClaim()) {
                     if (parsedResult == Result.SUCCESS) {
@@ -171,7 +202,7 @@ class Ftp internal constructor(private val native: FtpNative) {
                             kotlin.Result.failure(
                                 FtpException(
                                     parsedResult,
-                                    "listDirectory failed: ${parsedResult.name}",
+                                    "listDirectory failed: ${parsedResult.name}"
                                 )
                             )
                         )
@@ -180,121 +211,120 @@ class Ftp internal constructor(private val native: FtpNative) {
             }
         }
 
-    /**
+/**
      * Creates a remote directory.
      *
      * @param remoteDir The remote directory to create.
+     *
      * @return The result of the request.
      */
     suspend fun createDirectory(remoteDir: String): Result =
         suspendCancellableCoroutine { continuation ->
             val callbackGuard = FtpCallbackGuard()
-            native.createDirectoryAsync(remoteDir) { result ->
+            native.createDirectoryAsync(remoteDir, ) { result ->
                 val parsedResult = Result.fromValue(result)
-                if (
-                    continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()
-                ) {
+                if (continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()) {
                     continuation.resume(parsedResult)
                 }
             }
         }
 
-    /**
+/**
      * Removes a remote directory.
      *
      * @param remoteDir The remote directory to remove.
+     *
      * @return The result of the request.
      */
     suspend fun removeDirectory(remoteDir: String): Result =
         suspendCancellableCoroutine { continuation ->
             val callbackGuard = FtpCallbackGuard()
-            native.removeDirectoryAsync(remoteDir) { result ->
+            native.removeDirectoryAsync(remoteDir, ) { result ->
                 val parsedResult = Result.fromValue(result)
-                if (
-                    continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()
-                ) {
+                if (continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()) {
                     continuation.resume(parsedResult)
                 }
             }
         }
 
-    /**
+/**
      * Removes a remote file.
      *
      * @param remoteFilePath The path of the remote file to remove.
+     *
      * @return The result of the request.
      */
     suspend fun removeFile(remoteFilePath: String): Result =
         suspendCancellableCoroutine { continuation ->
             val callbackGuard = FtpCallbackGuard()
-            native.removeFileAsync(remoteFilePath) { result ->
+            native.removeFileAsync(remoteFilePath, ) { result ->
                 val parsedResult = Result.fromValue(result)
-                if (
-                    continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()
-                ) {
+                if (continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()) {
                     continuation.resume(parsedResult)
                 }
             }
         }
 
-    /**
+/**
      * Renames a remote file or remote directory.
      *
      * @param remoteFromPath The remote source path.
+     *
      * @param remoteToPath The remote destination path.
+     *
      * @return The result of the request.
      */
     suspend fun rename(remoteFromPath: String, remoteToPath: String): Result =
         suspendCancellableCoroutine { continuation ->
             val callbackGuard = FtpCallbackGuard()
-            native.renameAsync(remoteFromPath, remoteToPath) { result ->
+            native.renameAsync(remoteFromPath, remoteToPath, ) { result ->
                 val parsedResult = Result.fromValue(result)
-                if (
-                    continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()
-                ) {
+                if (continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()) {
                     continuation.resume(parsedResult)
                 }
             }
         }
 
-    /**
+/**
      * Compares a local file to a remote file using a CRC32 checksum.
      *
      * @param localFilePath The path of the local file.
+     *
      * @param remoteFilePath The path of the remote file.
+     *
      * @return Whether the files are identical.
      */
-    suspend fun areFilesIdentical(
-        localFilePath: String,
-        remoteFilePath: String,
-    ): kotlin.Result<Boolean> = suspendCancellableCoroutine { continuation ->
-        val callbackGuard = FtpCallbackGuard()
-        native.areFilesIdenticalAsync(localFilePath, remoteFilePath) { result, value ->
-            val parsedResult = Result.fromValue(result)
-            if (continuation.isActive && callbackGuard.tryClaim()) {
-                if (parsedResult == Result.SUCCESS) {
-                    continuation.resume(kotlin.Result.success(value))
-                } else {
-                    continuation.resume(
-                        kotlin.Result.failure(
-                            FtpException(
-                                parsedResult,
-                                "areFilesIdentical failed: ${parsedResult.name}",
+    suspend fun areFilesIdentical(localFilePath: String, remoteFilePath: String): kotlin.Result<Boolean> =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = FtpCallbackGuard()
+            native.areFilesIdenticalAsync(localFilePath, remoteFilePath, ) { result, value ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && callbackGuard.tryClaim()) {
+                    if (parsedResult == Result.SUCCESS) {
+                        continuation.resume(kotlin.Result.success(value))
+                    } else {
+                        continuation.resume(
+                            kotlin.Result.failure(
+                                FtpException(
+                                    parsedResult,
+                                    "areFilesIdentical failed: ${parsedResult.name}"
+                                )
                             )
                         )
-                    )
+                    }
                 }
             }
         }
-    }
 
-    /**
+/**
      * Set target component ID. By default it is the autopilot.
      *
      * @param compid The component ID to set.
+     *
      * @return The result of the request.
      */
-    fun setTargetCompid(compid: Int): Result = Result.fromValue(native.setTargetCompid(compid))
+    fun setTargetCompid(compid: Int): Result =
+        Result.fromValue(native.setTargetCompid(compid))
 
     internal fun destroy() {
         if (closed) return
@@ -302,41 +332,23 @@ class Ftp internal constructor(private val native: FtpNative) {
         native.destroy()
     }
 
-    class FtpException(val result: Result, message: String) : Exception(message)
+    class FtpException(
+        val result: Result,
+        message: String
+    ) : Exception(message)
+
 }
 
 internal interface FtpNative {
-    fun downloadAsync(
-        remoteFilePath: String,
-        localDir: String,
-        useBurst: Boolean,
-        callback: (Int, Ftp.ProgressData) -> Unit,
-    )
-
-    fun uploadAsync(
-        localFilePath: String,
-        remoteDir: String,
-        callback: (Int, Ftp.ProgressData) -> Unit,
-    )
-
+    fun downloadAsync(remoteFilePath: String, localDir: String, useBurst: Boolean, callback: (Int, Ftp.ProgressData) -> Unit)
+    fun uploadAsync(localFilePath: String, remoteDir: String, callback: (Int, Ftp.ProgressData) -> Unit)
     fun listDirectoryAsync(remoteDir: String, callback: (Int, Ftp.ListDirectoryData) -> Unit)
-
     fun createDirectoryAsync(remoteDir: String, callback: (Int) -> Unit)
-
     fun removeDirectoryAsync(remoteDir: String, callback: (Int) -> Unit)
-
     fun removeFileAsync(remoteFilePath: String, callback: (Int) -> Unit)
-
     fun renameAsync(remoteFromPath: String, remoteToPath: String, callback: (Int) -> Unit)
-
-    fun areFilesIdenticalAsync(
-        localFilePath: String,
-        remoteFilePath: String,
-        callback: (Int, Boolean) -> Unit,
-    )
-
+    fun areFilesIdenticalAsync(localFilePath: String, remoteFilePath: String, callback: (Int, Boolean) -> Unit)
     fun setTargetCompid(compid: Int): Int
-
     fun destroy()
 }
 

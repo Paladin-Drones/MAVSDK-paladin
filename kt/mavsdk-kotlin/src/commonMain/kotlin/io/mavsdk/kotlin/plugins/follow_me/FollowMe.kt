@@ -5,14 +5,21 @@
 
 package io.mavsdk.kotlin.plugins.follow_me
 
+
+
+
 /**
- * Allow users to command the vehicle to follow a specific target. The target is provided as a GPS
- * coordinate and altitude.
+ * Allow users to command the vehicle to follow a specific target.
+ *  The target is provided as a GPS coordinate and altitude.
  */
-class FollowMe internal constructor(private val native: FollowMeNative) {
+class FollowMe internal constructor(
+    private val native: FollowMeNative
+) {
     private var closed = false
 
-    /** Possible results returned for followme operations */
+    /**
+     * Possible results returned for followme operations
+     */
     enum class Result(val value: Int) {
         /** Unknown result */
         UNKNOWN(0),
@@ -31,24 +38,26 @@ class FollowMe internal constructor(private val native: FollowMeNative) {
         /** FollowMe is not active */
         NOT_ACTIVE(7),
         /** Failed to set FollowMe configuration */
-        SET_CONFIG_FAILED(8);
+        SET_CONFIG_FAILED(8),
+        ;
 
         companion object {
-            fun fromValue(value: Int): Result = entries.find { it.value == value } ?: UNKNOWN
+            fun fromValue(value: Int): Result =
+                entries.find { it.value == value } ?: UNKNOWN
         }
     }
 
-    /** Altitude mode to configure which altitude the follow me will assume the target to be at. */
+    /**
+     * Altitude mode to configure which altitude the follow me will assume the target to be at.
+     */
     enum class FollowAltitudeMode(val value: Int) {
-        /**
-         * Target assumed to be mobing at a constant altitude of home position (where the vehicle
-         * armed)
-         */
+        /** Target assumed to be mobing at a constant altitude of home position (where the vehicle armed) */
         CONSTANT(0),
         /** Target assumed to be at the terrain level sensed by the distance sensor */
         TERRAIN(1),
         /** Target GPS altitude taken into account to do 3D tracking */
-        TARGET_GPS(2);
+        TARGET_GPS(2),
+        ;
 
         companion object {
             fun fromValue(value: Int): FollowAltitudeMode =
@@ -60,16 +69,16 @@ class FollowMe internal constructor(private val native: FollowMeNative) {
      * Configuration type.
      *
      * @property followHeightM [m] Follow height in meters (recommended minimum 8 meters)
-     * @property followDistanceM [m] Follow distance to target in meters (recommended minimum 4
-     *   meter)
-     * @property responsiveness How responsive the vehicle is to the motion of the target, Lower
-     *   value = More responsive (range 0.0 to 1.0)
+     *
+     * @property followDistanceM [m] Follow distance to target in meters (recommended minimum 4 meter)
+     *
+     * @property responsiveness How responsive the vehicle is to the motion of the target, Lower value = More responsive (range 0.0 to 1.0)
+     *
      * @property altitudeMode Follow Altitude control mode
-     * @property maxTangentialVelMS [m/s] Maximum orbit tangential velocity relative to the target,
-     *   in meters per second. Higher value = More aggressive follow angle tracking.
-     * @property followAngleDeg [deg] Follow Angle relative to the target. 0 equals following in
-     *   front of the target's direction. Angle increases in Clockwise direction, so following from
-     *   right would be 90 degrees, from the left is -90 degrees, and so on.
+     *
+     * @property maxTangentialVelMS [m/s] Maximum orbit tangential velocity relative to the target, in meters per second. Higher value = More aggressive follow angle tracking.
+     *
+     * @property followAngleDeg [deg] Follow Angle relative to the target. 0 equals following in front of the target's direction. Angle increases in Clockwise direction, so following from right would be 90 degrees, from the left is -90 degrees, and so on.
      */
     data class Config(
         val followHeightM: Float,
@@ -84,10 +93,15 @@ class FollowMe internal constructor(private val native: FollowMeNative) {
      * Target location for the vehicle to follow
      *
      * @property latitudeDeg Target latitude in degrees
+     *
      * @property longitudeDeg Target longitude in degrees
+     *
      * @property absoluteAltitudeM Target altitude in meters above MSL
+     *
      * @property velocityXMS Target velocity in X axis, in meters per second
+     *
      * @property velocityYMS Target velocity in Y axis, in meters per second
+     *
      * @property velocityZMS Target velocity in Z axis, in meters per second
      */
     data class TargetLocation(
@@ -99,57 +113,65 @@ class FollowMe internal constructor(private val native: FollowMeNative) {
         val velocityZMS: Float,
     )
 
-    /**
+/**
      * Get current configuration.
      *
      * @return The current configuration
      */
-    fun getConfig(): Config = native.getConfig()
+    fun getConfig(): Config =
+        native.getConfig()
 
-    /**
+/**
      * Apply configuration by sending it to the system.
      *
      * @param config The new configuration to be set
+     *
      * @return The result of the request.
      */
-    fun setConfig(config: Config): Result = Result.fromValue(native.setConfig(config))
+    fun setConfig(config: Config): Result =
+        Result.fromValue(native.setConfig(config))
 
-    /**
+/**
      * Check if FollowMe is active.
      *
      * @return Whether follow me is active or not
      */
-    fun isActive(): Boolean = native.isActive()
+    fun isActive(): Boolean =
+        native.isActive()
 
-    /**
+/**
      * Set location of the moving target.
      *
      * @param location The new TargetLocation to follow
+     *
      * @return The result of the request.
      */
     fun setTargetLocation(location: TargetLocation): Result =
         Result.fromValue(native.setTargetLocation(location))
 
-    /**
+/**
      * Get the last location of the target.
      *
      * @return The last target location that was set
      */
-    fun getLastLocation(): TargetLocation = native.getLastLocation()
+    fun getLastLocation(): TargetLocation =
+        native.getLastLocation()
 
-    /**
+/**
      * Start FollowMe mode.
      *
      * @return The result of the request.
      */
-    fun start(): Result = Result.fromValue(native.start())
+    fun start(): Result =
+        Result.fromValue(native.start())
 
-    /**
+/**
      * Stop FollowMe mode.
      *
      * @return The result of the request.
      */
-    fun stop(): Result = Result.fromValue(native.stop())
+    fun stop(): Result =
+        Result.fromValue(native.stop())
 
     internal fun destroy() {
         if (closed) return
@@ -157,24 +179,21 @@ class FollowMe internal constructor(private val native: FollowMeNative) {
         native.destroy()
     }
 
-    class FollowMeException(val result: Result, message: String) : Exception(message)
+    class FollowMeException(
+        val result: Result,
+        message: String
+    ) : Exception(message)
+
 }
 
 internal interface FollowMeNative {
     fun getConfig(): FollowMe.Config
-
     fun setConfig(config: FollowMe.Config): Int
-
     fun isActive(): Boolean
-
     fun setTargetLocation(location: FollowMe.TargetLocation): Int
-
     fun getLastLocation(): FollowMe.TargetLocation
-
     fun start(): Int
-
     fun stop(): Int
-
     fun destroy()
 }
 

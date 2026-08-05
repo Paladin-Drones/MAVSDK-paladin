@@ -5,10 +5,10 @@
 package io.mavsdk.kotlin.plugins.camera_server
 
 import io.mavsdk.jni.plugins.camera_server.NativeCameraServer
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import kotlin.concurrent.read
 import kotlin.concurrent.write
+import java.util.concurrent.ConcurrentHashMap
 
 private fun CameraServer.Information.toNative(): NativeCameraServer.Information =
     NativeCameraServer.Information(
@@ -24,7 +24,7 @@ private fun CameraServer.Information.toNative(): NativeCameraServer.Information 
         definitionFileVersion,
         definitionFileUri,
         imageInVideoModeSupported,
-        videoInImageModeSupported,
+        videoInImageModeSupported
     )
 
 private fun NativeCameraServer.Information.toKotlin(): CameraServer.Information =
@@ -41,26 +41,52 @@ private fun NativeCameraServer.Information.toKotlin(): CameraServer.Information 
         definitionFileVersion,
         definitionFileUri,
         imageInVideoModeSupported,
-        videoInImageModeSupported,
+        videoInImageModeSupported
     )
 
 private fun CameraServer.VideoStreaming.toNative(): NativeCameraServer.VideoStreaming =
-    NativeCameraServer.VideoStreaming(hasRtspServer, rtspUri)
+    NativeCameraServer.VideoStreaming(
+        hasRtspServer,
+        rtspUri
+    )
 
 private fun NativeCameraServer.VideoStreaming.toKotlin(): CameraServer.VideoStreaming =
-    CameraServer.VideoStreaming(hasRtspServer, rtspUri)
+    CameraServer.VideoStreaming(
+        hasRtspServer,
+        rtspUri
+    )
 
 private fun CameraServer.Position.toNative(): NativeCameraServer.Position =
-    NativeCameraServer.Position(latitudeDeg, longitudeDeg, absoluteAltitudeM, relativeAltitudeM)
+    NativeCameraServer.Position(
+        latitudeDeg,
+        longitudeDeg,
+        absoluteAltitudeM,
+        relativeAltitudeM
+    )
 
 private fun NativeCameraServer.Position.toKotlin(): CameraServer.Position =
-    CameraServer.Position(latitudeDeg, longitudeDeg, absoluteAltitudeM, relativeAltitudeM)
+    CameraServer.Position(
+        latitudeDeg,
+        longitudeDeg,
+        absoluteAltitudeM,
+        relativeAltitudeM
+    )
 
 private fun CameraServer.Quaternion.toNative(): NativeCameraServer.Quaternion =
-    NativeCameraServer.Quaternion(w, x, y, z)
+    NativeCameraServer.Quaternion(
+        w,
+        x,
+        y,
+        z
+    )
 
 private fun NativeCameraServer.Quaternion.toKotlin(): CameraServer.Quaternion =
-    CameraServer.Quaternion(w, x, y, z)
+    CameraServer.Quaternion(
+        w,
+        x,
+        y,
+        z
+    )
 
 private fun CameraServer.CaptureInfo.toNative(): NativeCameraServer.CaptureInfo =
     NativeCameraServer.CaptureInfo(
@@ -69,7 +95,7 @@ private fun CameraServer.CaptureInfo.toNative(): NativeCameraServer.CaptureInfo 
         timeUtcUs,
         isSuccess,
         index,
-        fileUrl,
+        fileUrl
     )
 
 private fun NativeCameraServer.CaptureInfo.toKotlin(): CameraServer.CaptureInfo =
@@ -79,7 +105,7 @@ private fun NativeCameraServer.CaptureInfo.toKotlin(): CameraServer.CaptureInfo 
         timeUtcUs,
         isSuccess,
         index,
-        fileUrl,
+        fileUrl
     )
 
 private fun CameraServer.StorageInformation.toNative(): NativeCameraServer.StorageInformation =
@@ -91,7 +117,7 @@ private fun CameraServer.StorageInformation.toNative(): NativeCameraServer.Stora
         storageId,
         storageType.value,
         readSpeedMibS,
-        writeSpeedMibS,
+        writeSpeedMibS
     )
 
 private fun NativeCameraServer.StorageInformation.toKotlin(): CameraServer.StorageInformation =
@@ -103,7 +129,7 @@ private fun NativeCameraServer.StorageInformation.toKotlin(): CameraServer.Stora
         storageId,
         CameraServer.StorageType.fromValue(storageType),
         readSpeedMibS,
-        writeSpeedMibS,
+        writeSpeedMibS
     )
 
 private fun CameraServer.CaptureStatus.toNative(): NativeCameraServer.CaptureStatus =
@@ -113,7 +139,7 @@ private fun CameraServer.CaptureStatus.toNative(): NativeCameraServer.CaptureSta
         availableCapacityMib,
         imageStatus.value,
         videoStatus.value,
-        imageCount,
+        imageCount
     )
 
 private fun NativeCameraServer.CaptureStatus.toKotlin(): CameraServer.CaptureStatus =
@@ -123,21 +149,29 @@ private fun NativeCameraServer.CaptureStatus.toKotlin(): CameraServer.CaptureSta
         availableCapacityMib,
         CameraServer.ImageStatus.fromValue(imageStatus),
         CameraServer.VideoStatus.fromValue(videoStatus),
-        imageCount,
+        imageCount
     )
 
 private fun CameraServer.TrackPoint.toNative(): NativeCameraServer.TrackPoint =
-    NativeCameraServer.TrackPoint(pointX, pointY, radius)
+    NativeCameraServer.TrackPoint(
+        pointX,
+        pointY,
+        radius
+    )
 
 private fun NativeCameraServer.TrackPoint.toKotlin(): CameraServer.TrackPoint =
-    CameraServer.TrackPoint(pointX, pointY, radius)
+    CameraServer.TrackPoint(
+        pointX,
+        pointY,
+        radius
+    )
 
 private fun CameraServer.TrackRectangle.toNative(): NativeCameraServer.TrackRectangle =
     NativeCameraServer.TrackRectangle(
         topLeftCornerX,
         topLeftCornerY,
         bottomRightCornerX,
-        bottomRightCornerY,
+        bottomRightCornerY
     )
 
 private fun NativeCameraServer.TrackRectangle.toKotlin(): CameraServer.TrackRectangle =
@@ -145,10 +179,12 @@ private fun NativeCameraServer.TrackRectangle.toKotlin(): CameraServer.TrackRect
         topLeftCornerX,
         topLeftCornerY,
         bottomRightCornerX,
-        bottomRightCornerY,
+        bottomRightCornerY
     )
 
-private class CameraServerNativeImpl(private val handle: Long) : CameraServerNative {
+private class CameraServerNativeImpl(
+    private val handle: Long
+) : CameraServerNative {
     // The read lock keeps `handle` alive for the duration of a native call; destroy()
     // takes the write lock, which waits for in-flight calls to finish. Readers do not
     // exclude each other, so independent calls on this plugin still run concurrently
@@ -157,28 +193,36 @@ private class CameraServerNativeImpl(private val handle: Long) : CameraServerNat
     @Volatile private var destroyed = false
     private val activeSubscriptions = ConcurrentHashMap<Long, () -> Unit>()
 
-    private inline fun <Value> withOpen(action: () -> Value): Value = lifecycle.read {
-        check(!destroyed) { "CameraServer is closed" }
-        action()
-    }
+    private inline fun <Value> withOpen(action: () -> Value): Value =
+        lifecycle.read {
+            check(!destroyed) { "CameraServer is closed" }
+            action()
+        }
 
-    override fun setInformation(information: CameraServer.Information): Int = withOpen {
-        NativeCameraServer.setInformation(handle, information.toNative())
-    }
+    override fun setInformation(information: CameraServer.Information): Int =
+        withOpen {
+            NativeCameraServer.setInformation(handle, information.toNative())
+        }
 
-    override fun setVideoStreaming(videoStreaming: CameraServer.VideoStreaming): Int = withOpen {
-        NativeCameraServer.setVideoStreaming(handle, videoStreaming.toNative())
-    }
+    override fun setVideoStreaming(videoStreaming: CameraServer.VideoStreaming): Int =
+        withOpen {
+            NativeCameraServer.setVideoStreaming(handle, videoStreaming.toNative())
+        }
 
-    override fun setInProgress(inProgress: Boolean): Int = withOpen {
-        NativeCameraServer.setInProgress(handle, inProgress)
-    }
+    override fun setInProgress(inProgress: Boolean): Int =
+        withOpen {
+            NativeCameraServer.setInProgress(handle, inProgress)
+        }
 
-    override fun subscribeTakePhoto(callback: (Int) -> Unit): Long = withOpen {
+    override fun subscribeTakePhoto(
+        callback: (Int) -> Unit
+    ): Long = withOpen {
         val subscriptionHandle =
             NativeCameraServer.subscribeTakePhoto(
                 handle,
-                NativeCameraServer.TakePhotoCallback { value -> callback(value) },
+                NativeCameraServer.TakePhotoCallback {
+                    value -> callback(value)
+                }
             )
         if (subscriptionHandle != 0L) {
             activeSubscriptions[subscriptionHandle] = {
@@ -191,21 +235,25 @@ private class CameraServerNativeImpl(private val handle: Long) : CameraServerNat
     override fun unsubscribeTakePhoto(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
-    override fun respondTakePhoto(
-        takePhotoFeedback: CameraServer.CameraFeedback,
-        captureInfo: CameraServer.CaptureInfo,
-    ): Int = withOpen {
-        NativeCameraServer.respondTakePhoto(handle, takePhotoFeedback.value, captureInfo.toNative())
-    }
+    override fun respondTakePhoto(takePhotoFeedback: CameraServer.CameraFeedback, captureInfo: CameraServer.CaptureInfo): Int =
+        withOpen {
+            NativeCameraServer.respondTakePhoto(handle, takePhotoFeedback.value, captureInfo.toNative())
+        }
 
-    override fun subscribeStartVideo(callback: (Int) -> Unit): Long = withOpen {
+    override fun subscribeStartVideo(
+        callback: (Int) -> Unit
+    ): Long = withOpen {
         val subscriptionHandle =
             NativeCameraServer.subscribeStartVideo(
                 handle,
-                NativeCameraServer.StartVideoCallback { value -> callback(value) },
+                NativeCameraServer.StartVideoCallback {
+                    value -> callback(value)
+                }
             )
         if (subscriptionHandle != 0L) {
             activeSubscriptions[subscriptionHandle] = {
@@ -218,7 +266,9 @@ private class CameraServerNativeImpl(private val handle: Long) : CameraServerNat
     override fun unsubscribeStartVideo(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
     override fun respondStartVideo(startVideoFeedback: CameraServer.CameraFeedback): Int =
@@ -226,11 +276,15 @@ private class CameraServerNativeImpl(private val handle: Long) : CameraServerNat
             NativeCameraServer.respondStartVideo(handle, startVideoFeedback.value)
         }
 
-    override fun subscribeStopVideo(callback: (Int) -> Unit): Long = withOpen {
+    override fun subscribeStopVideo(
+        callback: (Int) -> Unit
+    ): Long = withOpen {
         val subscriptionHandle =
             NativeCameraServer.subscribeStopVideo(
                 handle,
-                NativeCameraServer.StopVideoCallback { value -> callback(value) },
+                NativeCameraServer.StopVideoCallback {
+                    value -> callback(value)
+                }
             )
         if (subscriptionHandle != 0L) {
             activeSubscriptions[subscriptionHandle] = {
@@ -243,18 +297,25 @@ private class CameraServerNativeImpl(private val handle: Long) : CameraServerNat
     override fun unsubscribeStopVideo(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
-    override fun respondStopVideo(stopVideoFeedback: CameraServer.CameraFeedback): Int = withOpen {
-        NativeCameraServer.respondStopVideo(handle, stopVideoFeedback.value)
-    }
+    override fun respondStopVideo(stopVideoFeedback: CameraServer.CameraFeedback): Int =
+        withOpen {
+            NativeCameraServer.respondStopVideo(handle, stopVideoFeedback.value)
+        }
 
-    override fun subscribeStartVideoStreaming(callback: (Int) -> Unit): Long = withOpen {
+    override fun subscribeStartVideoStreaming(
+        callback: (Int) -> Unit
+    ): Long = withOpen {
         val subscriptionHandle =
             NativeCameraServer.subscribeStartVideoStreaming(
                 handle,
-                NativeCameraServer.StartVideoStreamingCallback { value -> callback(value) },
+                NativeCameraServer.StartVideoStreamingCallback {
+                    value -> callback(value)
+                }
             )
         if (subscriptionHandle != 0L) {
             activeSubscriptions[subscriptionHandle] = {
@@ -267,20 +328,25 @@ private class CameraServerNativeImpl(private val handle: Long) : CameraServerNat
     override fun unsubscribeStartVideoStreaming(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
-    override fun respondStartVideoStreaming(
-        startVideoStreamingFeedback: CameraServer.CameraFeedback
-    ): Int = withOpen {
-        NativeCameraServer.respondStartVideoStreaming(handle, startVideoStreamingFeedback.value)
-    }
+    override fun respondStartVideoStreaming(startVideoStreamingFeedback: CameraServer.CameraFeedback): Int =
+        withOpen {
+            NativeCameraServer.respondStartVideoStreaming(handle, startVideoStreamingFeedback.value)
+        }
 
-    override fun subscribeStopVideoStreaming(callback: (Int) -> Unit): Long = withOpen {
+    override fun subscribeStopVideoStreaming(
+        callback: (Int) -> Unit
+    ): Long = withOpen {
         val subscriptionHandle =
             NativeCameraServer.subscribeStopVideoStreaming(
                 handle,
-                NativeCameraServer.StopVideoStreamingCallback { value -> callback(value) },
+                NativeCameraServer.StopVideoStreamingCallback {
+                    value -> callback(value)
+                }
             )
         if (subscriptionHandle != 0L) {
             activeSubscriptions[subscriptionHandle] = {
@@ -293,22 +359,25 @@ private class CameraServerNativeImpl(private val handle: Long) : CameraServerNat
     override fun unsubscribeStopVideoStreaming(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
-    override fun respondStopVideoStreaming(
-        stopVideoStreamingFeedback: CameraServer.CameraFeedback
-    ): Int = withOpen {
-        NativeCameraServer.respondStopVideoStreaming(handle, stopVideoStreamingFeedback.value)
-    }
+    override fun respondStopVideoStreaming(stopVideoStreamingFeedback: CameraServer.CameraFeedback): Int =
+        withOpen {
+            NativeCameraServer.respondStopVideoStreaming(handle, stopVideoStreamingFeedback.value)
+        }
 
-    override fun subscribeSetMode(callback: (CameraServer.Mode) -> Unit): Long = withOpen {
+    override fun subscribeSetMode(
+        callback: (CameraServer.Mode) -> Unit
+    ): Long = withOpen {
         val subscriptionHandle =
             NativeCameraServer.subscribeSetMode(
                 handle,
-                NativeCameraServer.SetModeCallback { value ->
-                    callback(CameraServer.Mode.fromValue(value))
-                },
+                NativeCameraServer.SetModeCallback {
+                    value -> callback(CameraServer.Mode.fromValue(value))
+                }
             )
         if (subscriptionHandle != 0L) {
             activeSubscriptions[subscriptionHandle] = {
@@ -321,18 +390,25 @@ private class CameraServerNativeImpl(private val handle: Long) : CameraServerNat
     override fun unsubscribeSetMode(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
-    override fun respondSetMode(setModeFeedback: CameraServer.CameraFeedback): Int = withOpen {
-        NativeCameraServer.respondSetMode(handle, setModeFeedback.value)
-    }
+    override fun respondSetMode(setModeFeedback: CameraServer.CameraFeedback): Int =
+        withOpen {
+            NativeCameraServer.respondSetMode(handle, setModeFeedback.value)
+        }
 
-    override fun subscribeStorageInformation(callback: (Int) -> Unit): Long = withOpen {
+    override fun subscribeStorageInformation(
+        callback: (Int) -> Unit
+    ): Long = withOpen {
         val subscriptionHandle =
             NativeCameraServer.subscribeStorageInformation(
                 handle,
-                NativeCameraServer.StorageInformationCallback { value -> callback(value) },
+                NativeCameraServer.StorageInformationCallback {
+                    value -> callback(value)
+                }
             )
         if (subscriptionHandle != 0L) {
             activeSubscriptions[subscriptionHandle] = {
@@ -345,25 +421,25 @@ private class CameraServerNativeImpl(private val handle: Long) : CameraServerNat
     override fun unsubscribeStorageInformation(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
-    override fun respondStorageInformation(
-        storageInformationFeedback: CameraServer.CameraFeedback,
-        storageInformation: CameraServer.StorageInformation,
-    ): Int = withOpen {
-        NativeCameraServer.respondStorageInformation(
-            handle,
-            storageInformationFeedback.value,
-            storageInformation.toNative(),
-        )
-    }
+    override fun respondStorageInformation(storageInformationFeedback: CameraServer.CameraFeedback, storageInformation: CameraServer.StorageInformation): Int =
+        withOpen {
+            NativeCameraServer.respondStorageInformation(handle, storageInformationFeedback.value, storageInformation.toNative())
+        }
 
-    override fun subscribeCaptureStatus(callback: (Int) -> Unit): Long = withOpen {
+    override fun subscribeCaptureStatus(
+        callback: (Int) -> Unit
+    ): Long = withOpen {
         val subscriptionHandle =
             NativeCameraServer.subscribeCaptureStatus(
                 handle,
-                NativeCameraServer.CaptureStatusCallback { value -> callback(value) },
+                NativeCameraServer.CaptureStatusCallback {
+                    value -> callback(value)
+                }
             )
         if (subscriptionHandle != 0L) {
             activeSubscriptions[subscriptionHandle] = {
@@ -376,25 +452,25 @@ private class CameraServerNativeImpl(private val handle: Long) : CameraServerNat
     override fun unsubscribeCaptureStatus(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
-    override fun respondCaptureStatus(
-        captureStatusFeedback: CameraServer.CameraFeedback,
-        captureStatus: CameraServer.CaptureStatus,
-    ): Int = withOpen {
-        NativeCameraServer.respondCaptureStatus(
-            handle,
-            captureStatusFeedback.value,
-            captureStatus.toNative(),
-        )
-    }
+    override fun respondCaptureStatus(captureStatusFeedback: CameraServer.CameraFeedback, captureStatus: CameraServer.CaptureStatus): Int =
+        withOpen {
+            NativeCameraServer.respondCaptureStatus(handle, captureStatusFeedback.value, captureStatus.toNative())
+        }
 
-    override fun subscribeFormatStorage(callback: (Int) -> Unit): Long = withOpen {
+    override fun subscribeFormatStorage(
+        callback: (Int) -> Unit
+    ): Long = withOpen {
         val subscriptionHandle =
             NativeCameraServer.subscribeFormatStorage(
                 handle,
-                NativeCameraServer.FormatStorageCallback { value -> callback(value) },
+                NativeCameraServer.FormatStorageCallback {
+                    value -> callback(value)
+                }
             )
         if (subscriptionHandle != 0L) {
             activeSubscriptions[subscriptionHandle] = {
@@ -407,7 +483,9 @@ private class CameraServerNativeImpl(private val handle: Long) : CameraServerNat
     override fun unsubscribeFormatStorage(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
     override fun respondFormatStorage(formatStorageFeedback: CameraServer.CameraFeedback): Int =
@@ -415,11 +493,15 @@ private class CameraServerNativeImpl(private val handle: Long) : CameraServerNat
             NativeCameraServer.respondFormatStorage(handle, formatStorageFeedback.value)
         }
 
-    override fun subscribeResetSettings(callback: (Int) -> Unit): Long = withOpen {
+    override fun subscribeResetSettings(
+        callback: (Int) -> Unit
+    ): Long = withOpen {
         val subscriptionHandle =
             NativeCameraServer.subscribeResetSettings(
                 handle,
-                NativeCameraServer.ResetSettingsCallback { value -> callback(value) },
+                NativeCameraServer.ResetSettingsCallback {
+                    value -> callback(value)
+                }
             )
         if (subscriptionHandle != 0L) {
             activeSubscriptions[subscriptionHandle] = {
@@ -432,7 +514,9 @@ private class CameraServerNativeImpl(private val handle: Long) : CameraServerNat
     override fun unsubscribeResetSettings(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
     override fun respondResetSettings(resetSettingsFeedback: CameraServer.CameraFeedback): Int =
@@ -440,11 +524,15 @@ private class CameraServerNativeImpl(private val handle: Long) : CameraServerNat
             NativeCameraServer.respondResetSettings(handle, resetSettingsFeedback.value)
         }
 
-    override fun subscribeZoomInStart(callback: (Int) -> Unit): Long = withOpen {
+    override fun subscribeZoomInStart(
+        callback: (Int) -> Unit
+    ): Long = withOpen {
         val subscriptionHandle =
             NativeCameraServer.subscribeZoomInStart(
                 handle,
-                NativeCameraServer.ZoomInStartCallback { value -> callback(value) },
+                NativeCameraServer.ZoomInStartCallback {
+                    value -> callback(value)
+                }
             )
         if (subscriptionHandle != 0L) {
             activeSubscriptions[subscriptionHandle] = {
@@ -457,7 +545,9 @@ private class CameraServerNativeImpl(private val handle: Long) : CameraServerNat
     override fun unsubscribeZoomInStart(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
     override fun respondZoomInStart(zoomInStartFeedback: CameraServer.CameraFeedback): Int =
@@ -465,11 +555,15 @@ private class CameraServerNativeImpl(private val handle: Long) : CameraServerNat
             NativeCameraServer.respondZoomInStart(handle, zoomInStartFeedback.value)
         }
 
-    override fun subscribeZoomOutStart(callback: (Int) -> Unit): Long = withOpen {
+    override fun subscribeZoomOutStart(
+        callback: (Int) -> Unit
+    ): Long = withOpen {
         val subscriptionHandle =
             NativeCameraServer.subscribeZoomOutStart(
                 handle,
-                NativeCameraServer.ZoomOutStartCallback { value -> callback(value) },
+                NativeCameraServer.ZoomOutStartCallback {
+                    value -> callback(value)
+                }
             )
         if (subscriptionHandle != 0L) {
             activeSubscriptions[subscriptionHandle] = {
@@ -482,7 +576,9 @@ private class CameraServerNativeImpl(private val handle: Long) : CameraServerNat
     override fun unsubscribeZoomOutStart(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
     override fun respondZoomOutStart(zoomOutStartFeedback: CameraServer.CameraFeedback): Int =
@@ -490,11 +586,15 @@ private class CameraServerNativeImpl(private val handle: Long) : CameraServerNat
             NativeCameraServer.respondZoomOutStart(handle, zoomOutStartFeedback.value)
         }
 
-    override fun subscribeZoomStop(callback: (Int) -> Unit): Long = withOpen {
+    override fun subscribeZoomStop(
+        callback: (Int) -> Unit
+    ): Long = withOpen {
         val subscriptionHandle =
             NativeCameraServer.subscribeZoomStop(
                 handle,
-                NativeCameraServer.ZoomStopCallback { value -> callback(value) },
+                NativeCameraServer.ZoomStopCallback {
+                    value -> callback(value)
+                }
             )
         if (subscriptionHandle != 0L) {
             activeSubscriptions[subscriptionHandle] = {
@@ -507,18 +607,25 @@ private class CameraServerNativeImpl(private val handle: Long) : CameraServerNat
     override fun unsubscribeZoomStop(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
-    override fun respondZoomStop(zoomStopFeedback: CameraServer.CameraFeedback): Int = withOpen {
-        NativeCameraServer.respondZoomStop(handle, zoomStopFeedback.value)
-    }
+    override fun respondZoomStop(zoomStopFeedback: CameraServer.CameraFeedback): Int =
+        withOpen {
+            NativeCameraServer.respondZoomStop(handle, zoomStopFeedback.value)
+        }
 
-    override fun subscribeZoomRange(callback: (Float) -> Unit): Long = withOpen {
+    override fun subscribeZoomRange(
+        callback: (Float) -> Unit
+    ): Long = withOpen {
         val subscriptionHandle =
             NativeCameraServer.subscribeZoomRange(
                 handle,
-                NativeCameraServer.ZoomRangeCallback { value -> callback(value) },
+                NativeCameraServer.ZoomRangeCallback {
+                    value -> callback(value)
+                }
             )
         if (subscriptionHandle != 0L) {
             activeSubscriptions[subscriptionHandle] = {
@@ -531,12 +638,15 @@ private class CameraServerNativeImpl(private val handle: Long) : CameraServerNat
     override fun unsubscribeZoomRange(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
-    override fun respondZoomRange(zoomRangeFeedback: CameraServer.CameraFeedback): Int = withOpen {
-        NativeCameraServer.respondZoomRange(handle, zoomRangeFeedback.value)
-    }
+    override fun respondZoomRange(zoomRangeFeedback: CameraServer.CameraFeedback): Int =
+        withOpen {
+            NativeCameraServer.respondZoomRange(handle, zoomRangeFeedback.value)
+        }
 
     override fun setTrackingRectangleStatus(trackedRectangle: CameraServer.TrackRectangle) {
         withOpen {
@@ -545,30 +655,35 @@ private class CameraServerNativeImpl(private val handle: Long) : CameraServerNat
     }
 
     override fun setTrackingOffStatus() {
-        withOpen { NativeCameraServer.setTrackingOffStatus(handle) }
+        withOpen {
+            NativeCameraServer.setTrackingOffStatus(handle)
+        }
     }
 
-    override fun subscribeTrackingPointCommand(callback: (CameraServer.TrackPoint) -> Unit): Long =
-        withOpen {
-            val subscriptionHandle =
-                NativeCameraServer.subscribeTrackingPointCommand(
-                    handle,
-                    NativeCameraServer.TrackingPointCommandCallback { value ->
-                        callback(value.toKotlin())
-                    },
-                )
-            if (subscriptionHandle != 0L) {
-                activeSubscriptions[subscriptionHandle] = {
-                    NativeCameraServer.unsubscribeTrackingPointCommand(handle, subscriptionHandle)
+    override fun subscribeTrackingPointCommand(
+        callback: (CameraServer.TrackPoint) -> Unit
+    ): Long = withOpen {
+        val subscriptionHandle =
+            NativeCameraServer.subscribeTrackingPointCommand(
+                handle,
+                NativeCameraServer.TrackingPointCommandCallback {
+                    value -> callback(value.toKotlin())
                 }
+            )
+        if (subscriptionHandle != 0L) {
+            activeSubscriptions[subscriptionHandle] = {
+                NativeCameraServer.unsubscribeTrackingPointCommand(handle, subscriptionHandle)
             }
-            subscriptionHandle
         }
+        subscriptionHandle
+    }
 
     override fun unsubscribeTrackingPointCommand(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
     override fun subscribeTrackingRectangleCommand(
@@ -577,9 +692,9 @@ private class CameraServerNativeImpl(private val handle: Long) : CameraServerNat
         val subscriptionHandle =
             NativeCameraServer.subscribeTrackingRectangleCommand(
                 handle,
-                NativeCameraServer.TrackingRectangleCommandCallback { value ->
-                    callback(value.toKotlin())
-                },
+                NativeCameraServer.TrackingRectangleCommandCallback {
+                    value -> callback(value.toKotlin())
+                }
             )
         if (subscriptionHandle != 0L) {
             activeSubscriptions[subscriptionHandle] = {
@@ -592,14 +707,20 @@ private class CameraServerNativeImpl(private val handle: Long) : CameraServerNat
     override fun unsubscribeTrackingRectangleCommand(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
-    override fun subscribeTrackingOffCommand(callback: (Int) -> Unit): Long = withOpen {
+    override fun subscribeTrackingOffCommand(
+        callback: (Int) -> Unit
+    ): Long = withOpen {
         val subscriptionHandle =
             NativeCameraServer.subscribeTrackingOffCommand(
                 handle,
-                NativeCameraServer.TrackingOffCommandCallback { value -> callback(value) },
+                NativeCameraServer.TrackingOffCommandCallback {
+                    value -> callback(value)
+                }
             )
         if (subscriptionHandle != 0L) {
             activeSubscriptions[subscriptionHandle] = {
@@ -612,7 +733,9 @@ private class CameraServerNativeImpl(private val handle: Long) : CameraServerNat
     override fun unsubscribeTrackingOffCommand(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
     override fun respondTrackingPointCommand(stopVideoFeedback: CameraServer.CameraFeedback): Int =
@@ -620,33 +743,35 @@ private class CameraServerNativeImpl(private val handle: Long) : CameraServerNat
             NativeCameraServer.respondTrackingPointCommand(handle, stopVideoFeedback.value)
         }
 
-    override fun respondTrackingRectangleCommand(
-        stopVideoFeedback: CameraServer.CameraFeedback
-    ): Int = withOpen {
-        NativeCameraServer.respondTrackingRectangleCommand(handle, stopVideoFeedback.value)
-    }
+    override fun respondTrackingRectangleCommand(stopVideoFeedback: CameraServer.CameraFeedback): Int =
+        withOpen {
+            NativeCameraServer.respondTrackingRectangleCommand(handle, stopVideoFeedback.value)
+        }
 
     override fun respondTrackingOffCommand(stopVideoFeedback: CameraServer.CameraFeedback): Int =
         withOpen {
             NativeCameraServer.respondTrackingOffCommand(handle, stopVideoFeedback.value)
         }
 
-    override fun setPosition(position: CameraServer.Position): Int = withOpen {
-        NativeCameraServer.setPosition(handle, position.toNative())
-    }
+    override fun setPosition(position: CameraServer.Position): Int =
+        withOpen {
+            NativeCameraServer.setPosition(handle, position.toNative())
+        }
 
     override fun setAttitudeQuaternion(attitudeQuaternion: CameraServer.Quaternion): Int =
         withOpen {
             NativeCameraServer.setAttitudeQuaternion(handle, attitudeQuaternion.toNative())
         }
 
-    override fun setZoomFactor(zoomFactor: Float): Int = withOpen {
-        NativeCameraServer.setZoomFactor(handle, zoomFactor)
-    }
+    override fun setZoomFactor(zoomFactor: Float): Int =
+        withOpen {
+            NativeCameraServer.setZoomFactor(handle, zoomFactor)
+        }
 
-    override fun setFieldOfView(horizontalFovDeg: Float, verticalFovDeg: Float): Int = withOpen {
-        NativeCameraServer.setFieldOfView(handle, horizontalFovDeg, verticalFovDeg)
-    }
+    override fun setFieldOfView(horizontalFovDeg: Float, verticalFovDeg: Float): Int =
+        withOpen {
+            NativeCameraServer.setFieldOfView(handle, horizontalFovDeg, verticalFovDeg)
+        }
 
     override fun destroy() {
         lifecycle.write {

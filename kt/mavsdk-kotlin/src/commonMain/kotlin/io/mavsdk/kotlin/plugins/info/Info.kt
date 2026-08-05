@@ -5,15 +5,23 @@
 
 package io.mavsdk.kotlin.plugins.info
 
+
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 
-/** Provide information about the hardware and/or software of a system. */
-class Info internal constructor(private val native: InfoNative) {
+
+/**
+ * Provide information about the hardware and/or software of a system.
+ */
+class Info internal constructor(
+    private val native: InfoNative
+) {
     private var closed = false
 
-    /** Possible results returned for info requests. */
+    /**
+     * Possible results returned for info requests.
+     */
     enum class Result(val value: Int) {
         /** Unknown result */
         UNKNOWN(0),
@@ -22,14 +30,18 @@ class Info internal constructor(private val native: InfoNative) {
         /** Information has not been received yet */
         INFORMATION_NOT_RECEIVED_YET(2),
         /** No system is connected */
-        NO_SYSTEM(3);
+        NO_SYSTEM(3),
+        ;
 
         companion object {
-            fun fromValue(value: Int): Result = entries.find { it.value == value } ?: UNKNOWN
+            fun fromValue(value: Int): Result =
+                entries.find { it.value == value } ?: UNKNOWN
         }
     }
 
-    /** These values define the type of firmware/flight software release */
+    /**
+     * These values define the type of firmware/flight software release
+     */
     enum class FlightSoftwareVersionType(val value: Int) {
         /** Unknown type */
         UNKNOWN(0),
@@ -42,7 +54,8 @@ class Info internal constructor(private val native: InfoNative) {
         /** Release candidate */
         RC(4),
         /** Official stable release */
-        RELEASE(5);
+        RELEASE(5),
+        ;
 
         companion object {
             fun fromValue(value: Int): FlightSoftwareVersionType =
@@ -54,9 +67,11 @@ class Info internal constructor(private val native: InfoNative) {
      * System flight information.
      *
      * @property timeBootMs Time since system boot
-     * @property flightUid Flight counter. Starts from zero, is incremented at every disarm and is
-     *   never reset (even after reboot)
+     *
+     * @property flightUid Flight counter. Starts from zero, is incremented at every disarm and is never reset (even after reboot)
+     *
      * @property durationSinceArmingMs Duration since arming in milliseconds
+     *
      * @property durationSinceTakeoffMs Duration since takeoff in milliseconds
      */
     data class FlightInfo(
@@ -69,19 +84,24 @@ class Info internal constructor(private val native: InfoNative) {
     /**
      * System identification.
      *
-     * @property hardwareUid UID of the hardware. This refers to uid2 of MAVLink. If the system does
-     *   not support uid2 yet, this is all zeros.
-     * @property legacyUid Legacy UID of the hardware, referred to as uid in MAVLink (formerly
-     *   exposed during system discovery as UUID).
+     * @property hardwareUid UID of the hardware. This refers to uid2 of MAVLink. If the system does not support uid2 yet, this is all zeros.
+     *
+     * @property legacyUid Legacy UID of the hardware, referred to as uid in MAVLink (formerly exposed during system discovery as UUID).
      */
-    data class Identification(val hardwareUid: String, val legacyUid: Long)
+    data class Identification(
+        val hardwareUid: String,
+        val legacyUid: Long,
+    )
 
     /**
      * System product information.
      *
      * @property vendorId ID of the board vendor
+     *
      * @property vendorName Name of the vendor
+     *
      * @property productId ID of the product
+     *
      * @property productName Name of the product
      */
     data class Product(
@@ -95,16 +115,27 @@ class Info internal constructor(private val native: InfoNative) {
      * System version information.
      *
      * @property flightSwMajor Flight software major version
+     *
      * @property flightSwMinor Flight software minor version
+     *
      * @property flightSwPatch Flight software patch version
+     *
      * @property flightSwVendorMajor Flight software vendor major version
+     *
      * @property flightSwVendorMinor Flight software vendor minor version
+     *
      * @property flightSwVendorPatch Flight software vendor patch version
+     *
      * @property osSwMajor Operating system software major version
+     *
      * @property osSwMinor Operating system software minor version
+     *
      * @property osSwPatch Operating system software patch version
+     *
      * @property flightSwGitHash Flight software git hash
+     *
      * @property osSwGitHash Operating system software git hash
+     *
      * @property flightSwVersionType Flight software version type
      */
     data class Version(
@@ -122,42 +153,48 @@ class Info internal constructor(private val native: InfoNative) {
         val flightSwVersionType: FlightSoftwareVersionType,
     )
 
-    /**
+/**
      * Get the identification of the system.
      *
      * @return Identification of the system
      */
-    fun getIdentification(): Identification = native.getIdentification()
+    fun getIdentification(): Identification =
+        native.getIdentification()
 
-    /**
+/**
      * Get product information of the system.
      *
      * @return Product information of the system
      */
-    fun getProduct(): Product = native.getProduct()
+    fun getProduct(): Product =
+        native.getProduct()
 
-    /**
+/**
      * Get the version information of the system.
      *
      * @return Version information about the system
      */
-    fun getVersion(): Version = native.getVersion()
+    fun getVersion(): Version =
+        native.getVersion()
 
-    /**
-     * Get the speed factor of a simulation (with lockstep a simulation can run faster or slower
-     * than realtime).
+/**
+     * Get the speed factor of a simulation (with lockstep a simulation can run faster or slower than realtime).
      *
      * @return Speed factor of simulation
      */
-    fun getSpeedFactor(): Double = native.getSpeedFactor()
+    fun getSpeedFactor(): Double =
+        native.getSpeedFactor()
 
-    /**
+/**
      * Subscribe to 'flight information' updates.
      *
      * @return The next flight information
      */
     fun subscribeFlightInformation(): Flow<FlightInfo> = callbackFlow {
-        val subscriptionHandle = native.subscribeFlightInformation() { value -> trySend(value) }
+        val subscriptionHandle = native.subscribeFlightInformation(
+                    ) { value ->
+            trySend(value)
+        }
         awaitClose { native.unsubscribeFlightInformation(subscriptionHandle) }
     }
 
@@ -167,22 +204,20 @@ class Info internal constructor(private val native: InfoNative) {
         native.destroy()
     }
 
-    class InfoException(val result: Result, message: String) : Exception(message)
+    class InfoException(
+        val result: Result,
+        message: String
+    ) : Exception(message)
+
 }
 
 internal interface InfoNative {
     fun getIdentification(): Info.Identification
-
     fun getProduct(): Info.Product
-
     fun getVersion(): Info.Version
-
     fun getSpeedFactor(): Double
-
     fun subscribeFlightInformation(callback: (Info.FlightInfo) -> Unit): Long
-
     fun unsubscribeFlightInformation(subscriptionHandle: Long)
-
     fun destroy()
 }
 

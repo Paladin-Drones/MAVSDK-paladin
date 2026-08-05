@@ -5,101 +5,152 @@
 package io.mavsdk.kotlin.plugins.action
 
 import io.mavsdk.jni.plugins.action.NativeAction
-import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import kotlin.concurrent.read
 import kotlin.concurrent.write
+import java.util.concurrent.atomic.AtomicBoolean
 
-private class ActionNativeImpl(private val handle: Long) : ActionNative {
+private class ActionNativeImpl(
+    private val handle: Long
+) : ActionNative {
     // The read lock keeps `handle` alive for the duration of a native call; destroy()
     // takes the write lock, which waits for in-flight calls to finish. Readers do not
     // exclude each other, so independent calls on this plugin still run concurrently
     // and cancelling a subscription does not queue behind a slow blocking call.
     private val lifecycle = ReentrantReadWriteLock()
     @Volatile private var destroyed = false
+    private inline fun <Value> withOpen(action: () -> Value): Value =
+        lifecycle.read {
+            check(!destroyed) { "Action is closed" }
+            action()
+        }
 
-    private inline fun <Value> withOpen(action: () -> Value): Value = lifecycle.read {
-        check(!destroyed) { "Action is closed" }
-        action()
-    }
-
-    override fun armAsync(callback: (Int) -> Unit) {
+    override fun armAsync(
+        callback: (Int) -> Unit
+    ) {
         withOpen {
-            NativeAction.armAsync(handle, NativeAction.ArmCallback { result -> callback(result) })
+            NativeAction.armAsync(
+                handle,
+                NativeAction.ArmCallback {
+                    result -> callback(result)
+                }
+            )
         }
     }
 
-    override fun armForceAsync(callback: (Int) -> Unit) {
+    override fun armForceAsync(
+        callback: (Int) -> Unit
+    ) {
         withOpen {
             NativeAction.armForceAsync(
                 handle,
-                NativeAction.ArmForceCallback { result -> callback(result) },
+                NativeAction.ArmForceCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
 
-    override fun disarmAsync(callback: (Int) -> Unit) {
+    override fun disarmAsync(
+        callback: (Int) -> Unit
+    ) {
         withOpen {
             NativeAction.disarmAsync(
                 handle,
-                NativeAction.DisarmCallback { result -> callback(result) },
+                NativeAction.DisarmCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
 
-    override fun takeoffAsync(callback: (Int) -> Unit) {
+    override fun takeoffAsync(
+        callback: (Int) -> Unit
+    ) {
         withOpen {
             NativeAction.takeoffAsync(
                 handle,
-                NativeAction.TakeoffCallback { result -> callback(result) },
+                NativeAction.TakeoffCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
 
-    override fun landAsync(callback: (Int) -> Unit) {
+    override fun landAsync(
+        callback: (Int) -> Unit
+    ) {
         withOpen {
-            NativeAction.landAsync(handle, NativeAction.LandCallback { result -> callback(result) })
+            NativeAction.landAsync(
+                handle,
+                NativeAction.LandCallback {
+                    result -> callback(result)
+                }
+            )
         }
     }
 
-    override fun rebootAsync(callback: (Int) -> Unit) {
+    override fun rebootAsync(
+        callback: (Int) -> Unit
+    ) {
         withOpen {
             NativeAction.rebootAsync(
                 handle,
-                NativeAction.RebootCallback { result -> callback(result) },
+                NativeAction.RebootCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
 
-    override fun shutdownAsync(callback: (Int) -> Unit) {
+    override fun shutdownAsync(
+        callback: (Int) -> Unit
+    ) {
         withOpen {
             NativeAction.shutdownAsync(
                 handle,
-                NativeAction.ShutdownCallback { result -> callback(result) },
+                NativeAction.ShutdownCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
 
-    override fun terminateAsync(callback: (Int) -> Unit) {
+    override fun terminateAsync(
+        callback: (Int) -> Unit
+    ) {
         withOpen {
             NativeAction.terminateAsync(
                 handle,
-                NativeAction.TerminateCallback { result -> callback(result) },
+                NativeAction.TerminateCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
 
-    override fun killAsync(callback: (Int) -> Unit) {
+    override fun killAsync(
+        callback: (Int) -> Unit
+    ) {
         withOpen {
-            NativeAction.killAsync(handle, NativeAction.KillCallback { result -> callback(result) })
+            NativeAction.killAsync(
+                handle,
+                NativeAction.KillCallback {
+                    result -> callback(result)
+                }
+            )
         }
     }
 
-    override fun returnToLaunchAsync(callback: (Int) -> Unit) {
+    override fun returnToLaunchAsync(
+        callback: (Int) -> Unit
+    ) {
         withOpen {
             NativeAction.returnToLaunchAsync(
                 handle,
-                NativeAction.ReturnToLaunchCallback { result -> callback(result) },
+                NativeAction.ReturnToLaunchCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
@@ -109,7 +160,7 @@ private class ActionNativeImpl(private val handle: Long) : ActionNative {
         longitudeDeg: Double,
         absoluteAltitudeM: Float,
         yawDeg: Float,
-        callback: (Int) -> Unit,
+        callback: (Int) -> Unit
     ) {
         withOpen {
             NativeAction.gotoLocationAsync(
@@ -118,7 +169,9 @@ private class ActionNativeImpl(private val handle: Long) : ActionNative {
                 longitudeDeg,
                 absoluteAltitudeM,
                 yawDeg,
-                NativeAction.GotoLocationCallback { result -> callback(result) },
+                NativeAction.GotoLocationCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
@@ -130,7 +183,7 @@ private class ActionNativeImpl(private val handle: Long) : ActionNative {
         latitudeDeg: Double,
         longitudeDeg: Double,
         absoluteAltitudeM: Double,
-        callback: (Int) -> Unit,
+        callback: (Int) -> Unit
     ) {
         withOpen {
             NativeAction.doOrbitAsync(
@@ -141,129 +194,166 @@ private class ActionNativeImpl(private val handle: Long) : ActionNative {
                 latitudeDeg,
                 longitudeDeg,
                 absoluteAltitudeM,
-                NativeAction.DoOrbitCallback { result -> callback(result) },
+                NativeAction.DoOrbitCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
 
-    override fun holdAsync(callback: (Int) -> Unit) {
+    override fun holdAsync(
+        callback: (Int) -> Unit
+    ) {
         withOpen {
-            NativeAction.holdAsync(handle, NativeAction.HoldCallback { result -> callback(result) })
+            NativeAction.holdAsync(
+                handle,
+                NativeAction.HoldCallback {
+                    result -> callback(result)
+                }
+            )
         }
     }
 
-    override fun setActuatorAsync(index: Int, value: Float, callback: (Int) -> Unit) {
+    override fun setActuatorAsync(
+        index: Int,
+        value: Float,
+        callback: (Int) -> Unit
+    ) {
         withOpen {
             NativeAction.setActuatorAsync(
                 handle,
                 index,
                 value,
-                NativeAction.SetActuatorCallback { result -> callback(result) },
+                NativeAction.SetActuatorCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
 
-    override fun setRelayAsync(index: Int, setting: Action.RelayCommand, callback: (Int) -> Unit) {
+    override fun setRelayAsync(
+        index: Int,
+        setting: Action.RelayCommand,
+        callback: (Int) -> Unit
+    ) {
         withOpen {
             NativeAction.setRelayAsync(
                 handle,
                 index,
                 setting.value,
-                NativeAction.SetRelayCallback { result -> callback(result) },
+                NativeAction.SetRelayCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
 
-    override fun transitionToFixedwingAsync(callback: (Int) -> Unit) {
+    override fun transitionToFixedwingAsync(
+        callback: (Int) -> Unit
+    ) {
         withOpen {
             NativeAction.transitionToFixedwingAsync(
                 handle,
-                NativeAction.TransitionToFixedwingCallback { result -> callback(result) },
+                NativeAction.TransitionToFixedwingCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
 
-    override fun transitionToMulticopterAsync(callback: (Int) -> Unit) {
+    override fun transitionToMulticopterAsync(
+        callback: (Int) -> Unit
+    ) {
         withOpen {
             NativeAction.transitionToMulticopterAsync(
                 handle,
-                NativeAction.TransitionToMulticopterCallback { result -> callback(result) },
+                NativeAction.TransitionToMulticopterCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
 
-    override fun getTakeoffAltitudeAsync(callback: (Int, Float) -> Unit) {
+    override fun getTakeoffAltitudeAsync(
+        callback: (Int, Float) -> Unit
+    ) {
         withOpen {
             NativeAction.getTakeoffAltitudeAsync(
                 handle,
-                NativeAction.GetTakeoffAltitudeCallback { result, value -> callback(result, value) },
+                NativeAction.GetTakeoffAltitudeCallback {
+                    result, value -> callback(result, value)
+                }
             )
         }
     }
 
-    override fun setTakeoffAltitudeAsync(altitude: Float, callback: (Int) -> Unit) {
+    override fun setTakeoffAltitudeAsync(
+        altitude: Float,
+        callback: (Int) -> Unit
+    ) {
         withOpen {
             NativeAction.setTakeoffAltitudeAsync(
                 handle,
                 altitude,
-                NativeAction.SetTakeoffAltitudeCallback { result -> callback(result) },
+                NativeAction.SetTakeoffAltitudeCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
 
-    override fun getReturnToLaunchAltitudeAsync(callback: (Int, Float) -> Unit) {
+    override fun getReturnToLaunchAltitudeAsync(
+        callback: (Int, Float) -> Unit
+    ) {
         withOpen {
             NativeAction.getReturnToLaunchAltitudeAsync(
                 handle,
-                NativeAction.GetReturnToLaunchAltitudeCallback { result, value ->
-                    callback(result, value)
-                },
+                NativeAction.GetReturnToLaunchAltitudeCallback {
+                    result, value -> callback(result, value)
+                }
             )
         }
     }
 
-    override fun setReturnToLaunchAltitudeAsync(relativeAltitudeM: Float, callback: (Int) -> Unit) {
+    override fun setReturnToLaunchAltitudeAsync(
+        relativeAltitudeM: Float,
+        callback: (Int) -> Unit
+    ) {
         withOpen {
             NativeAction.setReturnToLaunchAltitudeAsync(
                 handle,
                 relativeAltitudeM,
-                NativeAction.SetReturnToLaunchAltitudeCallback { result -> callback(result) },
+                NativeAction.SetReturnToLaunchAltitudeCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
 
-    override fun setCurrentSpeedAsync(speedMS: Float, callback: (Int) -> Unit) {
+    override fun setCurrentSpeedAsync(
+        speedMS: Float,
+        callback: (Int) -> Unit
+    ) {
         withOpen {
             NativeAction.setCurrentSpeedAsync(
                 handle,
                 speedMS,
-                NativeAction.SetCurrentSpeedCallback { result -> callback(result) },
+                NativeAction.SetCurrentSpeedCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
 
-    override fun setGpsGlobalOrigin(
-        latitudeDeg: Double,
-        longitudeDeg: Double,
-        absoluteAltitudeM: Float,
-    ): Int = withOpen {
-        NativeAction.setGpsGlobalOrigin(handle, latitudeDeg, longitudeDeg, absoluteAltitudeM)
-    }
+    override fun setGpsGlobalOrigin(latitudeDeg: Double, longitudeDeg: Double, absoluteAltitudeM: Float): Int =
+        withOpen {
+            NativeAction.setGpsGlobalOrigin(handle, latitudeDeg, longitudeDeg, absoluteAltitudeM)
+        }
 
-    override fun setHome(
-        useCurrentLocation: Boolean,
-        latitudeDeg: Double,
-        longitudeDeg: Double,
-        absoluteAltitudeM: Float,
-    ): Int = withOpen {
-        NativeAction.setHome(
-            handle,
-            useCurrentLocation,
-            latitudeDeg,
-            longitudeDeg,
-            absoluteAltitudeM,
-        )
-    }
+    override fun setHome(useCurrentLocation: Boolean, latitudeDeg: Double, longitudeDeg: Double, absoluteAltitudeM: Float): Int =
+        withOpen {
+            NativeAction.setHome(handle, useCurrentLocation, latitudeDeg, longitudeDeg, absoluteAltitudeM)
+        }
 
     override fun destroy() {
         lifecycle.write {

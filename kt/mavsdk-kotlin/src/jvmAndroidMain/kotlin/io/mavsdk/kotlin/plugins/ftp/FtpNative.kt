@@ -5,47 +5,69 @@
 package io.mavsdk.kotlin.plugins.ftp
 
 import io.mavsdk.jni.plugins.ftp.NativeFtp
-import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import kotlin.concurrent.read
 import kotlin.concurrent.write
+import java.util.concurrent.atomic.AtomicBoolean
 
 private fun Ftp.FilesystemEntry.toNative(): NativeFtp.FilesystemEntry =
-    NativeFtp.FilesystemEntry(name, entryType.value, sizeBytes, modificationTimeS)
+    NativeFtp.FilesystemEntry(
+        name,
+        entryType.value,
+        sizeBytes,
+        modificationTimeS
+    )
 
 private fun NativeFtp.FilesystemEntry.toKotlin(): Ftp.FilesystemEntry =
-    Ftp.FilesystemEntry(name, Ftp.EntryType.fromValue(entryType), sizeBytes, modificationTimeS)
+    Ftp.FilesystemEntry(
+        name,
+        Ftp.EntryType.fromValue(entryType),
+        sizeBytes,
+        modificationTimeS
+    )
 
 private fun Ftp.ListDirectoryData.toNative(): NativeFtp.ListDirectoryData =
-    NativeFtp.ListDirectoryData(entries.map { it.toNative() }.toTypedArray())
+    NativeFtp.ListDirectoryData(
+        entries.map { it.toNative() }.toTypedArray()
+    )
 
 private fun NativeFtp.ListDirectoryData.toKotlin(): Ftp.ListDirectoryData =
-    Ftp.ListDirectoryData(entries.map { it.toKotlin() })
+    Ftp.ListDirectoryData(
+        entries.map { it.toKotlin() }
+    )
 
 private fun Ftp.ProgressData.toNative(): NativeFtp.ProgressData =
-    NativeFtp.ProgressData(bytesTransferred, totalBytes)
+    NativeFtp.ProgressData(
+        bytesTransferred,
+        totalBytes
+    )
 
 private fun NativeFtp.ProgressData.toKotlin(): Ftp.ProgressData =
-    Ftp.ProgressData(bytesTransferred, totalBytes)
+    Ftp.ProgressData(
+        bytesTransferred,
+        totalBytes
+    )
 
-private class FtpNativeImpl(private val handle: Long) : FtpNative {
+private class FtpNativeImpl(
+    private val handle: Long
+) : FtpNative {
     // The read lock keeps `handle` alive for the duration of a native call; destroy()
     // takes the write lock, which waits for in-flight calls to finish. Readers do not
     // exclude each other, so independent calls on this plugin still run concurrently
     // and cancelling a subscription does not queue behind a slow blocking call.
     private val lifecycle = ReentrantReadWriteLock()
     @Volatile private var destroyed = false
-
-    private inline fun <Value> withOpen(action: () -> Value): Value = lifecycle.read {
-        check(!destroyed) { "Ftp is closed" }
-        action()
-    }
+    private inline fun <Value> withOpen(action: () -> Value): Value =
+        lifecycle.read {
+            check(!destroyed) { "Ftp is closed" }
+            action()
+        }
 
     override fun downloadAsync(
         remoteFilePath: String,
         localDir: String,
         useBurst: Boolean,
-        callback: (Int, Ftp.ProgressData) -> Unit,
+        callback: (Int, Ftp.ProgressData) -> Unit
     ) {
         withOpen {
             NativeFtp.downloadAsync(
@@ -53,7 +75,9 @@ private class FtpNativeImpl(private val handle: Long) : FtpNative {
                 remoteFilePath,
                 localDir,
                 useBurst,
-                NativeFtp.DownloadCallback { result, value -> callback(result, value.toKotlin()) },
+                NativeFtp.DownloadCallback {
+                    result, value -> callback(result, value.toKotlin())
+                }
             )
         }
     }
@@ -61,59 +85,76 @@ private class FtpNativeImpl(private val handle: Long) : FtpNative {
     override fun uploadAsync(
         localFilePath: String,
         remoteDir: String,
-        callback: (Int, Ftp.ProgressData) -> Unit,
+        callback: (Int, Ftp.ProgressData) -> Unit
     ) {
         withOpen {
             NativeFtp.uploadAsync(
                 handle,
                 localFilePath,
                 remoteDir,
-                NativeFtp.UploadCallback { result, value -> callback(result, value.toKotlin()) },
+                NativeFtp.UploadCallback {
+                    result, value -> callback(result, value.toKotlin())
+                }
             )
         }
     }
 
     override fun listDirectoryAsync(
         remoteDir: String,
-        callback: (Int, Ftp.ListDirectoryData) -> Unit,
+        callback: (Int, Ftp.ListDirectoryData) -> Unit
     ) {
         withOpen {
             NativeFtp.listDirectoryAsync(
                 handle,
                 remoteDir,
-                NativeFtp.ListDirectoryCallback { result, value ->
-                    callback(result, value.toKotlin())
-                },
+                NativeFtp.ListDirectoryCallback {
+                    result, value -> callback(result, value.toKotlin())
+                }
             )
         }
     }
 
-    override fun createDirectoryAsync(remoteDir: String, callback: (Int) -> Unit) {
+    override fun createDirectoryAsync(
+        remoteDir: String,
+        callback: (Int) -> Unit
+    ) {
         withOpen {
             NativeFtp.createDirectoryAsync(
                 handle,
                 remoteDir,
-                NativeFtp.CreateDirectoryCallback { result -> callback(result) },
+                NativeFtp.CreateDirectoryCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
 
-    override fun removeDirectoryAsync(remoteDir: String, callback: (Int) -> Unit) {
+    override fun removeDirectoryAsync(
+        remoteDir: String,
+        callback: (Int) -> Unit
+    ) {
         withOpen {
             NativeFtp.removeDirectoryAsync(
                 handle,
                 remoteDir,
-                NativeFtp.RemoveDirectoryCallback { result -> callback(result) },
+                NativeFtp.RemoveDirectoryCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
 
-    override fun removeFileAsync(remoteFilePath: String, callback: (Int) -> Unit) {
+    override fun removeFileAsync(
+        remoteFilePath: String,
+        callback: (Int) -> Unit
+    ) {
         withOpen {
             NativeFtp.removeFileAsync(
                 handle,
                 remoteFilePath,
-                NativeFtp.RemoveFileCallback { result -> callback(result) },
+                NativeFtp.RemoveFileCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
@@ -121,14 +162,16 @@ private class FtpNativeImpl(private val handle: Long) : FtpNative {
     override fun renameAsync(
         remoteFromPath: String,
         remoteToPath: String,
-        callback: (Int) -> Unit,
+        callback: (Int) -> Unit
     ) {
         withOpen {
             NativeFtp.renameAsync(
                 handle,
                 remoteFromPath,
                 remoteToPath,
-                NativeFtp.RenameCallback { result -> callback(result) },
+                NativeFtp.RenameCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
@@ -136,21 +179,24 @@ private class FtpNativeImpl(private val handle: Long) : FtpNative {
     override fun areFilesIdenticalAsync(
         localFilePath: String,
         remoteFilePath: String,
-        callback: (Int, Boolean) -> Unit,
+        callback: (Int, Boolean) -> Unit
     ) {
         withOpen {
             NativeFtp.areFilesIdenticalAsync(
                 handle,
                 localFilePath,
                 remoteFilePath,
-                NativeFtp.AreFilesIdenticalCallback { result, value -> callback(result, value) },
+                NativeFtp.AreFilesIdenticalCallback {
+                    result, value -> callback(result, value)
+                }
             )
         }
     }
 
-    override fun setTargetCompid(compid: Int): Int = withOpen {
-        NativeFtp.setTargetCompid(handle, compid)
-    }
+    override fun setTargetCompid(compid: Int): Int =
+        withOpen {
+            NativeFtp.setTargetCompid(handle, compid)
+        }
 
     override fun destroy() {
         lifecycle.write {

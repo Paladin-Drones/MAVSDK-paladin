@@ -5,11 +5,20 @@
 
 package io.mavsdk.kotlin.plugins.rtk
 
-/** Service to send RTK corrections to the vehicle. */
-class Rtk internal constructor(private val native: RtkNative) {
+
+
+
+/**
+ * Service to send RTK corrections to the vehicle.
+ */
+class Rtk internal constructor(
+    private val native: RtkNative
+) {
     private var closed = false
 
-    /** Possible results returned for rtk requests. */
+    /**
+     * Possible results returned for rtk requests.
+     */
     enum class Result(val value: Int) {
         /** Unknown result */
         UNKNOWN(0),
@@ -20,10 +29,12 @@ class Rtk internal constructor(private val native: RtkNative) {
         /** No system connected */
         NO_SYSTEM(3),
         /** Connection error */
-        CONNECTION_ERROR(4);
+        CONNECTION_ERROR(4),
+        ;
 
         companion object {
-            fun fromValue(value: Int): Result = entries.find { it.value == value } ?: UNKNOWN
+            fun fromValue(value: Int): Result =
+                entries.find { it.value == value } ?: UNKNOWN
         }
     }
 
@@ -32,15 +43,19 @@ class Rtk internal constructor(private val native: RtkNative) {
      *
      * @property dataBase64 The data encoded as a base64 string
      */
-    data class RtcmData(val dataBase64: String)
+    data class RtcmData(
+        val dataBase64: String,
+    )
 
-    /**
+/**
      * Send RTCM data.
      *
      * @param rtcmData The data
+     *
      * @return The result of the request.
      */
-    fun sendRtcmData(rtcmData: RtcmData): Result = Result.fromValue(native.sendRtcmData(rtcmData))
+    fun sendRtcmData(rtcmData: RtcmData): Result =
+        Result.fromValue(native.sendRtcmData(rtcmData))
 
     internal fun destroy() {
         if (closed) return
@@ -48,12 +63,15 @@ class Rtk internal constructor(private val native: RtkNative) {
         native.destroy()
     }
 
-    class RtkException(val result: Result, message: String) : Exception(message)
+    class RtkException(
+        val result: Result,
+        message: String
+    ) : Exception(message)
+
 }
 
 internal interface RtkNative {
     fun sendRtcmData(rtcmData: Rtk.RtcmData): Int
-
     fun destroy()
 }
 

@@ -5,44 +5,64 @@
 package io.mavsdk.kotlin.plugins.param_server
 
 import io.mavsdk.jni.plugins.param_server.NativeParamServer
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import kotlin.concurrent.read
 import kotlin.concurrent.write
+import java.util.concurrent.ConcurrentHashMap
 
 private fun ParamServer.IntParam.toNative(): NativeParamServer.IntParam =
-    NativeParamServer.IntParam(name, value)
+    NativeParamServer.IntParam(
+        name,
+        value
+    )
 
 private fun NativeParamServer.IntParam.toKotlin(): ParamServer.IntParam =
-    ParamServer.IntParam(name, value)
+    ParamServer.IntParam(
+        name,
+        value
+    )
 
 private fun ParamServer.FloatParam.toNative(): NativeParamServer.FloatParam =
-    NativeParamServer.FloatParam(name, value)
+    NativeParamServer.FloatParam(
+        name,
+        value
+    )
 
 private fun NativeParamServer.FloatParam.toKotlin(): ParamServer.FloatParam =
-    ParamServer.FloatParam(name, value)
+    ParamServer.FloatParam(
+        name,
+        value
+    )
 
 private fun ParamServer.CustomParam.toNative(): NativeParamServer.CustomParam =
-    NativeParamServer.CustomParam(name, value)
+    NativeParamServer.CustomParam(
+        name,
+        value
+    )
 
 private fun NativeParamServer.CustomParam.toKotlin(): ParamServer.CustomParam =
-    ParamServer.CustomParam(name, value)
+    ParamServer.CustomParam(
+        name,
+        value
+    )
 
 private fun ParamServer.AllParams.toNative(): NativeParamServer.AllParams =
     NativeParamServer.AllParams(
         intParams.map { it.toNative() }.toTypedArray(),
         floatParams.map { it.toNative() }.toTypedArray(),
-        customParams.map { it.toNative() }.toTypedArray(),
+        customParams.map { it.toNative() }.toTypedArray()
     )
 
 private fun NativeParamServer.AllParams.toKotlin(): ParamServer.AllParams =
     ParamServer.AllParams(
         intParams.map { it.toKotlin() },
         floatParams.map { it.toKotlin() },
-        customParams.map { it.toKotlin() },
+        customParams.map { it.toKotlin() }
     )
 
-private class ParamServerNativeImpl(private val handle: Long) : ParamServerNative {
+private class ParamServerNativeImpl(
+    private val handle: Long
+) : ParamServerNative {
     // The read lock keeps `handle` alive for the duration of a native call; destroy()
     // takes the write lock, which waits for in-flight calls to finish. Readers do not
     // exclude each other, so independent calls on this plugin still run concurrently
@@ -51,114 +71,136 @@ private class ParamServerNativeImpl(private val handle: Long) : ParamServerNativ
     @Volatile private var destroyed = false
     private val activeSubscriptions = ConcurrentHashMap<Long, () -> Unit>()
 
-    private inline fun <Value> withOpen(action: () -> Value): Value = lifecycle.read {
-        check(!destroyed) { "ParamServer is closed" }
-        action()
-    }
-
-    override fun setProtocol(extendedProtocol: Boolean): Int = withOpen {
-        NativeParamServer.setProtocol(handle, extendedProtocol)
-    }
-
-    override fun retrieveParamInt(name: String): Int = withOpen {
-        val value = NativeParamServer.retrieveParamInt(handle, name)
-        value
-    }
-
-    override fun provideParamInt(name: String, value: Int): Int = withOpen {
-        NativeParamServer.provideParamInt(handle, name, value)
-    }
-
-    override fun retrieveParamFloat(name: String): Float = withOpen {
-        val value = NativeParamServer.retrieveParamFloat(handle, name)
-        value
-    }
-
-    override fun provideParamFloat(name: String, value: Float): Int = withOpen {
-        NativeParamServer.provideParamFloat(handle, name, value)
-    }
-
-    override fun retrieveParamCustom(name: String): String = withOpen {
-        val value = NativeParamServer.retrieveParamCustom(handle, name)
-        value
-    }
-
-    override fun provideParamCustom(name: String, value: String): Int = withOpen {
-        NativeParamServer.provideParamCustom(handle, name, value)
-    }
-
-    override fun retrieveAllParams(): ParamServer.AllParams = withOpen {
-        val value = NativeParamServer.retrieveAllParams(handle)
-        value.toKotlin()
-    }
-
-    override fun subscribeChangedParamInt(callback: (ParamServer.IntParam) -> Unit): Long =
-        withOpen {
-            val subscriptionHandle =
-                NativeParamServer.subscribeChangedParamInt(
-                    handle,
-                    NativeParamServer.ChangedParamIntCallback { value ->
-                        callback(value.toKotlin())
-                    },
-                )
-            if (subscriptionHandle != 0L) {
-                activeSubscriptions[subscriptionHandle] = {
-                    NativeParamServer.unsubscribeChangedParamInt(handle, subscriptionHandle)
-                }
-            }
-            subscriptionHandle
+    private inline fun <Value> withOpen(action: () -> Value): Value =
+        lifecycle.read {
+            check(!destroyed) { "ParamServer is closed" }
+            action()
         }
+
+    override fun setProtocol(extendedProtocol: Boolean): Int =
+        withOpen {
+            NativeParamServer.setProtocol(handle, extendedProtocol)
+        }
+
+    override fun retrieveParamInt(name: String): Int =
+        withOpen {
+            val value = NativeParamServer.retrieveParamInt(
+                handle, name            )
+            value
+        }
+
+    override fun provideParamInt(name: String, value: Int): Int =
+        withOpen {
+            NativeParamServer.provideParamInt(handle, name, value)
+        }
+
+    override fun retrieveParamFloat(name: String): Float =
+        withOpen {
+            val value = NativeParamServer.retrieveParamFloat(
+                handle, name            )
+            value
+        }
+
+    override fun provideParamFloat(name: String, value: Float): Int =
+        withOpen {
+            NativeParamServer.provideParamFloat(handle, name, value)
+        }
+
+    override fun retrieveParamCustom(name: String): String =
+        withOpen {
+            val value = NativeParamServer.retrieveParamCustom(
+                handle, name            )
+            value
+        }
+
+    override fun provideParamCustom(name: String, value: String): Int =
+        withOpen {
+            NativeParamServer.provideParamCustom(handle, name, value)
+        }
+
+    override fun retrieveAllParams(): ParamServer.AllParams =
+        withOpen {
+            val value = NativeParamServer.retrieveAllParams(
+                handle            )
+            value.toKotlin()
+        }
+
+    override fun subscribeChangedParamInt(
+        callback: (ParamServer.IntParam) -> Unit
+    ): Long = withOpen {
+        val subscriptionHandle =
+            NativeParamServer.subscribeChangedParamInt(
+                handle,
+                NativeParamServer.ChangedParamIntCallback {
+                    value -> callback(value.toKotlin())
+                }
+            )
+        if (subscriptionHandle != 0L) {
+            activeSubscriptions[subscriptionHandle] = {
+                NativeParamServer.unsubscribeChangedParamInt(handle, subscriptionHandle)
+            }
+        }
+        subscriptionHandle
+    }
 
     override fun unsubscribeChangedParamInt(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
-    override fun subscribeChangedParamFloat(callback: (ParamServer.FloatParam) -> Unit): Long =
-        withOpen {
-            val subscriptionHandle =
-                NativeParamServer.subscribeChangedParamFloat(
-                    handle,
-                    NativeParamServer.ChangedParamFloatCallback { value ->
-                        callback(value.toKotlin())
-                    },
-                )
-            if (subscriptionHandle != 0L) {
-                activeSubscriptions[subscriptionHandle] = {
-                    NativeParamServer.unsubscribeChangedParamFloat(handle, subscriptionHandle)
+    override fun subscribeChangedParamFloat(
+        callback: (ParamServer.FloatParam) -> Unit
+    ): Long = withOpen {
+        val subscriptionHandle =
+            NativeParamServer.subscribeChangedParamFloat(
+                handle,
+                NativeParamServer.ChangedParamFloatCallback {
+                    value -> callback(value.toKotlin())
                 }
+            )
+        if (subscriptionHandle != 0L) {
+            activeSubscriptions[subscriptionHandle] = {
+                NativeParamServer.unsubscribeChangedParamFloat(handle, subscriptionHandle)
             }
-            subscriptionHandle
         }
+        subscriptionHandle
+    }
 
     override fun unsubscribeChangedParamFloat(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
-    override fun subscribeChangedParamCustom(callback: (ParamServer.CustomParam) -> Unit): Long =
-        withOpen {
-            val subscriptionHandle =
-                NativeParamServer.subscribeChangedParamCustom(
-                    handle,
-                    NativeParamServer.ChangedParamCustomCallback { value ->
-                        callback(value.toKotlin())
-                    },
-                )
-            if (subscriptionHandle != 0L) {
-                activeSubscriptions[subscriptionHandle] = {
-                    NativeParamServer.unsubscribeChangedParamCustom(handle, subscriptionHandle)
+    override fun subscribeChangedParamCustom(
+        callback: (ParamServer.CustomParam) -> Unit
+    ): Long = withOpen {
+        val subscriptionHandle =
+            NativeParamServer.subscribeChangedParamCustom(
+                handle,
+                NativeParamServer.ChangedParamCustomCallback {
+                    value -> callback(value.toKotlin())
                 }
+            )
+        if (subscriptionHandle != 0L) {
+            activeSubscriptions[subscriptionHandle] = {
+                NativeParamServer.unsubscribeChangedParamCustom(handle, subscriptionHandle)
             }
-            subscriptionHandle
         }
+        subscriptionHandle
+    }
 
     override fun unsubscribeChangedParamCustom(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
     override fun destroy() {

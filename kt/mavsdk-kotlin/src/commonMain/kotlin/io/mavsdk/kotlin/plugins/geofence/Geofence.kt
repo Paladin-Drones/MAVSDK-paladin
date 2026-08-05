@@ -5,14 +5,22 @@
 
 package io.mavsdk.kotlin.plugins.geofence
 
-import kotlin.coroutines.resume
-import kotlinx.coroutines.suspendCancellableCoroutine
 
-/** Enable setting a geofence. */
-class Geofence internal constructor(private val native: GeofenceNative) {
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
+
+
+/**
+ * Enable setting a geofence.
+ */
+class Geofence internal constructor(
+    private val native: GeofenceNative
+) {
     private var closed = false
 
-    /** Possible results returned for geofence requests. */
+    /**
+     * Possible results returned for geofence requests.
+     */
     enum class Result(val value: Int) {
         /** Unknown result */
         UNKNOWN(0),
@@ -29,19 +37,24 @@ class Geofence internal constructor(private val native: GeofenceNative) {
         /** Invalid argument */
         INVALID_ARGUMENT(6),
         /** No system connected */
-        NO_SYSTEM(7);
+        NO_SYSTEM(7),
+        ;
 
         companion object {
-            fun fromValue(value: Int): Result = entries.find { it.value == value } ?: UNKNOWN
+            fun fromValue(value: Int): Result =
+                entries.find { it.value == value } ?: UNKNOWN
         }
     }
 
-    /** Geofence types. */
+    /**
+     * Geofence types.
+     */
     enum class FenceType(val value: Int) {
         /** Type representing an inclusion fence */
         INCLUSION(0),
         /** Type representing an exclusion fence */
-        EXCLUSION(1);
+        EXCLUSION(1),
+        ;
 
         companion object {
             fun fromValue(value: Int): FenceType =
@@ -53,31 +66,46 @@ class Geofence internal constructor(private val native: GeofenceNative) {
      * Point type.
      *
      * @property latitudeDeg Latitude in degrees (range: -90 to +90)
+     *
      * @property longitudeDeg Longitude in degrees (range: -180 to +180)
      */
-    data class Point(val latitudeDeg: Double, val longitudeDeg: Double)
+    data class Point(
+        val latitudeDeg: Double,
+        val longitudeDeg: Double,
+    )
 
     /**
      * Polygon type.
      *
      * @property points Points defining the polygon
+     *
      * @property fenceType Fence type
      */
-    data class Polygon(val points: List<Point> = emptyList(), val fenceType: FenceType)
+    data class Polygon(
+        val points: List<Point> = emptyList(),
+        val fenceType: FenceType,
+    )
 
     /**
      * Circular type.
      *
      * @property point Point defining the center
+     *
      * @property radius Radius of the circular fence
+     *
      * @property fenceType Fence type
      */
-    data class Circle(val point: Point, val radius: Float, val fenceType: FenceType)
+    data class Circle(
+        val point: Point,
+        val radius: Float,
+        val fenceType: FenceType,
+    )
 
     /**
      * Geofence data type.
      *
      * @property polygons Polygon(s) representing the geofence(s)
+     *
      * @property circles Circle(s) representing the geofence(s)
      */
     data class GeofenceData(
@@ -85,19 +113,20 @@ class Geofence internal constructor(private val native: GeofenceNative) {
         val circles: List<Circle> = emptyList(),
     )
 
-    /**
+/**
      * Upload geofences.
-     *
-     * Polygon and Circular geofences are uploaded to a drone. Once uploaded, the geofence will
-     * remain on the drone even if a connection is lost.
+     * 
+     *  Polygon and Circular geofences are uploaded to a drone. Once uploaded, the geofence will remain
+     *  on the drone even if a connection is lost.
      *
      * @param geofenceData Circle(s) and/or Polygon(s) representing the geofence(s)
+     *
      * @return The result of the request.
      */
     suspend fun uploadGeofence(geofenceData: GeofenceData): Result =
         suspendCancellableCoroutine { continuation ->
             val callbackGuard = GeofenceCallbackGuard()
-            native.uploadGeofenceAsync(geofenceData) { result ->
+            native.uploadGeofenceAsync(geofenceData, ) { result ->
                 val parsedResult = Result.fromValue(result)
                 if (continuation.isActive && true && callbackGuard.tryClaim()) {
                     continuation.resume(parsedResult)
@@ -105,10 +134,10 @@ class Geofence internal constructor(private val native: GeofenceNative) {
             }
         }
 
-    /**
+/**
      * Download geofences from the vehicle.
-     *
-     * Downloads polygon and circular geofences from the vehicle.
+     * 
+     *  Downloads polygon and circular geofences from the vehicle.
      *
      * @return Downloaded geofence data
      */
@@ -125,7 +154,7 @@ class Geofence internal constructor(private val native: GeofenceNative) {
                             kotlin.Result.failure(
                                 GeofenceException(
                                     parsedResult,
-                                    "downloadGeofence failed: ${parsedResult.name}",
+                                    "downloadGeofence failed: ${parsedResult.name}"
                                 )
                             )
                         )
@@ -134,20 +163,21 @@ class Geofence internal constructor(private val native: GeofenceNative) {
             }
         }
 
-    /**
+/**
      * Clear all geofences saved on the vehicle.
      *
      * @return The result of the request.
      */
-    suspend fun clearGeofence(): Result = suspendCancellableCoroutine { continuation ->
-        val callbackGuard = GeofenceCallbackGuard()
-        native.clearGeofenceAsync() { result ->
-            val parsedResult = Result.fromValue(result)
-            if (continuation.isActive && true && callbackGuard.tryClaim()) {
-                continuation.resume(parsedResult)
+    suspend fun clearGeofence(): Result =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = GeofenceCallbackGuard()
+            native.clearGeofenceAsync() { result ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && true && callbackGuard.tryClaim()) {
+                    continuation.resume(parsedResult)
+                }
             }
         }
-    }
 
     internal fun destroy() {
         if (closed) return
@@ -155,16 +185,17 @@ class Geofence internal constructor(private val native: GeofenceNative) {
         native.destroy()
     }
 
-    class GeofenceException(val result: Result, message: String) : Exception(message)
+    class GeofenceException(
+        val result: Result,
+        message: String
+    ) : Exception(message)
+
 }
 
 internal interface GeofenceNative {
     fun uploadGeofenceAsync(geofenceData: Geofence.GeofenceData, callback: (Int) -> Unit)
-
     fun downloadGeofenceAsync(callback: (Int, Geofence.GeofenceData) -> Unit)
-
     fun clearGeofenceAsync(callback: (Int) -> Unit)
-
     fun destroy()
 }
 

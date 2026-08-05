@@ -16,7 +16,7 @@ private fun FollowMe.Config.toNative(): NativeFollowMe.Config =
         responsiveness,
         altitudeMode.value,
         maxTangentialVelMS,
-        followAngleDeg,
+        followAngleDeg
     )
 
 private fun NativeFollowMe.Config.toKotlin(): FollowMe.Config =
@@ -26,7 +26,7 @@ private fun NativeFollowMe.Config.toKotlin(): FollowMe.Config =
         responsiveness,
         FollowMe.FollowAltitudeMode.fromValue(altitudeMode),
         maxTangentialVelMS,
-        followAngleDeg,
+        followAngleDeg
     )
 
 private fun FollowMe.TargetLocation.toNative(): NativeFollowMe.TargetLocation =
@@ -36,7 +36,7 @@ private fun FollowMe.TargetLocation.toNative(): NativeFollowMe.TargetLocation =
         absoluteAltitudeM,
         velocityXMS,
         velocityYMS,
-        velocityZMS,
+        velocityZMS
     )
 
 private fun NativeFollowMe.TargetLocation.toKotlin(): FollowMe.TargetLocation =
@@ -46,48 +46,64 @@ private fun NativeFollowMe.TargetLocation.toKotlin(): FollowMe.TargetLocation =
         absoluteAltitudeM,
         velocityXMS,
         velocityYMS,
-        velocityZMS,
+        velocityZMS
     )
 
-private class FollowMeNativeImpl(private val handle: Long) : FollowMeNative {
+private class FollowMeNativeImpl(
+    private val handle: Long
+) : FollowMeNative {
     // The read lock keeps `handle` alive for the duration of a native call; destroy()
     // takes the write lock, which waits for in-flight calls to finish. Readers do not
     // exclude each other, so independent calls on this plugin still run concurrently
     // and cancelling a subscription does not queue behind a slow blocking call.
     private val lifecycle = ReentrantReadWriteLock()
     @Volatile private var destroyed = false
+    private inline fun <Value> withOpen(action: () -> Value): Value =
+        lifecycle.read {
+            check(!destroyed) { "FollowMe is closed" }
+            action()
+        }
 
-    private inline fun <Value> withOpen(action: () -> Value): Value = lifecycle.read {
-        check(!destroyed) { "FollowMe is closed" }
-        action()
-    }
+    override fun getConfig(): FollowMe.Config =
+        withOpen {
+            val value = NativeFollowMe.getConfig(
+                handle            )
+            value.toKotlin()
+        }
 
-    override fun getConfig(): FollowMe.Config = withOpen {
-        val value = NativeFollowMe.getConfig(handle)
-        value.toKotlin()
-    }
+    override fun setConfig(config: FollowMe.Config): Int =
+        withOpen {
+            NativeFollowMe.setConfig(handle, config.toNative())
+        }
 
-    override fun setConfig(config: FollowMe.Config): Int = withOpen {
-        NativeFollowMe.setConfig(handle, config.toNative())
-    }
+    override fun isActive(): Boolean =
+        withOpen {
+            val value = NativeFollowMe.isActive(
+                handle            )
+            value
+        }
 
-    override fun isActive(): Boolean = withOpen {
-        val value = NativeFollowMe.isActive(handle)
-        value
-    }
+    override fun setTargetLocation(location: FollowMe.TargetLocation): Int =
+        withOpen {
+            NativeFollowMe.setTargetLocation(handle, location.toNative())
+        }
 
-    override fun setTargetLocation(location: FollowMe.TargetLocation): Int = withOpen {
-        NativeFollowMe.setTargetLocation(handle, location.toNative())
-    }
+    override fun getLastLocation(): FollowMe.TargetLocation =
+        withOpen {
+            val value = NativeFollowMe.getLastLocation(
+                handle            )
+            value.toKotlin()
+        }
 
-    override fun getLastLocation(): FollowMe.TargetLocation = withOpen {
-        val value = NativeFollowMe.getLastLocation(handle)
-        value.toKotlin()
-    }
+    override fun start(): Int =
+        withOpen {
+            NativeFollowMe.start(handle)
+        }
 
-    override fun start(): Int = withOpen { NativeFollowMe.start(handle) }
-
-    override fun stop(): Int = withOpen { NativeFollowMe.stop(handle) }
+    override fun stop(): Int =
+        withOpen {
+            NativeFollowMe.stop(handle)
+        }
 
     override fun destroy() {
         lifecycle.write {

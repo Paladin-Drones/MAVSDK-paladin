@@ -5,11 +5,11 @@
 package io.mavsdk.kotlin.plugins.mission
 
 import io.mavsdk.jni.plugins.mission.NativeMission
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import kotlin.concurrent.read
 import kotlin.concurrent.write
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 
 private fun Mission.MissionItem.toNative(): NativeMission.MissionItem =
     NativeMission.MissionItem(
@@ -26,7 +26,7 @@ private fun Mission.MissionItem.toNative(): NativeMission.MissionItem =
         acceptanceRadiusM,
         yawDeg,
         cameraPhotoDistanceM,
-        vehicleAction.value,
+        vehicleAction.value
     )
 
 private fun NativeMission.MissionItem.toKotlin(): Mission.MissionItem =
@@ -44,34 +44,60 @@ private fun NativeMission.MissionItem.toKotlin(): Mission.MissionItem =
         acceptanceRadiusM,
         yawDeg,
         cameraPhotoDistanceM,
-        Mission.VehicleAction.fromValue(vehicleAction),
+        Mission.VehicleAction.fromValue(vehicleAction)
     )
 
 private fun Mission.MissionPlan.toNative(): NativeMission.MissionPlan =
-    NativeMission.MissionPlan(missionItems.map { it.toNative() }.toTypedArray())
+    NativeMission.MissionPlan(
+        missionItems.map { it.toNative() }.toTypedArray()
+    )
 
 private fun NativeMission.MissionPlan.toKotlin(): Mission.MissionPlan =
-    Mission.MissionPlan(missionItems.map { it.toKotlin() })
+    Mission.MissionPlan(
+        missionItems.map { it.toKotlin() }
+    )
 
 private fun Mission.MissionProgress.toNative(): NativeMission.MissionProgress =
-    NativeMission.MissionProgress(current, total)
+    NativeMission.MissionProgress(
+        current,
+        total
+    )
 
 private fun NativeMission.MissionProgress.toKotlin(): Mission.MissionProgress =
-    Mission.MissionProgress(current, total)
+    Mission.MissionProgress(
+        current,
+        total
+    )
 
 private fun Mission.ProgressData.toNative(): NativeMission.ProgressData =
-    NativeMission.ProgressData(progress)
+    NativeMission.ProgressData(
+        progress
+    )
 
 private fun NativeMission.ProgressData.toKotlin(): Mission.ProgressData =
-    Mission.ProgressData(progress)
+    Mission.ProgressData(
+        progress
+    )
 
 private fun Mission.ProgressDataOrMission.toNative(): NativeMission.ProgressDataOrMission =
-    NativeMission.ProgressDataOrMission(hasProgress, progress, hasMission, missionPlan.toNative())
+    NativeMission.ProgressDataOrMission(
+        hasProgress,
+        progress,
+        hasMission,
+        missionPlan.toNative()
+    )
 
 private fun NativeMission.ProgressDataOrMission.toKotlin(): Mission.ProgressDataOrMission =
-    Mission.ProgressDataOrMission(hasProgress, progress, hasMission, missionPlan.toKotlin())
+    Mission.ProgressDataOrMission(
+        hasProgress,
+        progress,
+        hasMission,
+        missionPlan.toKotlin()
+    )
 
-private class MissionNativeImpl(private val handle: Long) : MissionNative {
+private class MissionNativeImpl(
+    private val handle: Long
+) : MissionNative {
     // The read lock keeps `handle` alive for the duration of a native call; destroy()
     // takes the write lock, which waits for in-flight calls to finish. Readers do not
     // exclude each other, so independent calls on this plugin still run concurrently
@@ -80,45 +106,56 @@ private class MissionNativeImpl(private val handle: Long) : MissionNative {
     @Volatile private var destroyed = false
     private val activeSubscriptions = ConcurrentHashMap<Long, () -> Unit>()
 
-    private inline fun <Value> withOpen(action: () -> Value): Value = lifecycle.read {
-        check(!destroyed) { "Mission is closed" }
-        action()
-    }
+    private inline fun <Value> withOpen(action: () -> Value): Value =
+        lifecycle.read {
+            check(!destroyed) { "Mission is closed" }
+            action()
+        }
 
-    override fun uploadMissionAsync(missionPlan: Mission.MissionPlan, callback: (Int) -> Unit) {
+    override fun uploadMissionAsync(
+        missionPlan: Mission.MissionPlan,
+        callback: (Int) -> Unit
+    ) {
         withOpen {
             NativeMission.uploadMissionAsync(
                 handle,
                 missionPlan.toNative(),
-                NativeMission.UploadMissionCallback { result -> callback(result) },
+                NativeMission.UploadMissionCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
 
     override fun uploadMissionWithProgressAsync(
         missionPlan: Mission.MissionPlan,
-        callback: (Int, Mission.ProgressData) -> Unit,
+        callback: (Int, Mission.ProgressData) -> Unit
     ) {
         withOpen {
             NativeMission.uploadMissionWithProgressAsync(
                 handle,
                 missionPlan.toNative(),
-                NativeMission.UploadMissionWithProgressCallback { result, value ->
-                    callback(result, value.toKotlin())
-                },
+                NativeMission.UploadMissionWithProgressCallback {
+                    result, value -> callback(result, value.toKotlin())
+                }
             )
         }
     }
 
-    override fun cancelMissionUpload(): Int = withOpen { NativeMission.cancelMissionUpload(handle) }
+    override fun cancelMissionUpload(): Int =
+        withOpen {
+            NativeMission.cancelMissionUpload(handle)
+        }
 
-    override fun downloadMissionAsync(callback: (Int, Mission.MissionPlan) -> Unit) {
+    override fun downloadMissionAsync(
+        callback: (Int, Mission.MissionPlan) -> Unit
+    ) {
         withOpen {
             NativeMission.downloadMissionAsync(
                 handle,
-                NativeMission.DownloadMissionCallback { result, value ->
-                    callback(result, value.toKotlin())
-                },
+                NativeMission.DownloadMissionCallback {
+                    result, value -> callback(result, value.toKotlin())
+                }
             )
         }
     }
@@ -129,93 +166,123 @@ private class MissionNativeImpl(private val handle: Long) : MissionNative {
         withOpen {
             NativeMission.downloadMissionWithProgressAsync(
                 handle,
-                NativeMission.DownloadMissionWithProgressCallback { result, value ->
-                    callback(result, value.toKotlin())
-                },
+                NativeMission.DownloadMissionWithProgressCallback {
+                    result, value -> callback(result, value.toKotlin())
+                }
             )
         }
     }
 
-    override fun cancelMissionDownload(): Int = withOpen {
-        NativeMission.cancelMissionDownload(handle)
-    }
+    override fun cancelMissionDownload(): Int =
+        withOpen {
+            NativeMission.cancelMissionDownload(handle)
+        }
 
-    override fun startMissionAsync(callback: (Int) -> Unit) {
+    override fun startMissionAsync(
+        callback: (Int) -> Unit
+    ) {
         withOpen {
             NativeMission.startMissionAsync(
                 handle,
-                NativeMission.StartMissionCallback { result -> callback(result) },
+                NativeMission.StartMissionCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
 
-    override fun pauseMissionAsync(callback: (Int) -> Unit) {
+    override fun pauseMissionAsync(
+        callback: (Int) -> Unit
+    ) {
         withOpen {
             NativeMission.pauseMissionAsync(
                 handle,
-                NativeMission.PauseMissionCallback { result -> callback(result) },
+                NativeMission.PauseMissionCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
 
-    override fun clearMissionAsync(callback: (Int) -> Unit) {
+    override fun clearMissionAsync(
+        callback: (Int) -> Unit
+    ) {
         withOpen {
             NativeMission.clearMissionAsync(
                 handle,
-                NativeMission.ClearMissionCallback { result -> callback(result) },
+                NativeMission.ClearMissionCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
 
-    override fun setCurrentMissionItemAsync(index: Int, callback: (Int) -> Unit) {
+    override fun setCurrentMissionItemAsync(
+        index: Int,
+        callback: (Int) -> Unit
+    ) {
         withOpen {
             NativeMission.setCurrentMissionItemAsync(
                 handle,
                 index,
-                NativeMission.SetCurrentMissionItemCallback { result -> callback(result) },
+                NativeMission.SetCurrentMissionItemCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
 
-    override fun isMissionFinished(): Boolean = withOpen {
-        val value = NativeMission.isMissionFinished(handle)
-        value
-    }
-
-    override fun missionProgress(): Mission.MissionProgress = withOpen {
-        val value = NativeMission.missionProgress(handle)
-        value.toKotlin()
-    }
-
-    override fun subscribeMissionProgress(callback: (Mission.MissionProgress) -> Unit): Long =
+    override fun isMissionFinished(): Boolean =
         withOpen {
-            val subscriptionHandle =
-                NativeMission.subscribeMissionProgress(
-                    handle,
-                    NativeMission.MissionProgressCallback { value -> callback(value.toKotlin()) },
-                )
-            if (subscriptionHandle != 0L) {
-                activeSubscriptions[subscriptionHandle] = {
-                    NativeMission.unsubscribeMissionProgress(handle, subscriptionHandle)
-                }
-            }
-            subscriptionHandle
+            val value = NativeMission.isMissionFinished(
+                handle            )
+            value
         }
+
+    override fun missionProgress(): Mission.MissionProgress =
+        withOpen {
+            val value = NativeMission.missionProgress(
+                handle            )
+            value.toKotlin()
+        }
+
+    override fun subscribeMissionProgress(
+        callback: (Mission.MissionProgress) -> Unit
+    ): Long = withOpen {
+        val subscriptionHandle =
+            NativeMission.subscribeMissionProgress(
+                handle,
+                NativeMission.MissionProgressCallback {
+                    value -> callback(value.toKotlin())
+                }
+            )
+        if (subscriptionHandle != 0L) {
+            activeSubscriptions[subscriptionHandle] = {
+                NativeMission.unsubscribeMissionProgress(handle, subscriptionHandle)
+            }
+        }
+        subscriptionHandle
+    }
 
     override fun unsubscribeMissionProgress(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
-    override fun getReturnToLaunchAfterMission(): Boolean = withOpen {
-        val value = NativeMission.getReturnToLaunchAfterMission(handle)
-        value
-    }
+    override fun getReturnToLaunchAfterMission(): Boolean =
+        withOpen {
+            val value = NativeMission.getReturnToLaunchAfterMission(
+                handle            )
+            value
+        }
 
-    override fun setReturnToLaunchAfterMission(enable: Boolean): Int = withOpen {
-        NativeMission.setReturnToLaunchAfterMission(handle, enable)
-    }
+    override fun setReturnToLaunchAfterMission(enable: Boolean): Int =
+        withOpen {
+            NativeMission.setReturnToLaunchAfterMission(handle, enable)
+        }
 
     override fun destroy() {
         lifecycle.write {

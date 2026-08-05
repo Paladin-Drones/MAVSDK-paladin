@@ -5,28 +5,54 @@
 package io.mavsdk.kotlin.plugins.info
 
 import io.mavsdk.jni.plugins.info.NativeInfo
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import kotlin.concurrent.read
 import kotlin.concurrent.write
+import java.util.concurrent.ConcurrentHashMap
 
 private fun Info.FlightInfo.toNative(): NativeInfo.FlightInfo =
-    NativeInfo.FlightInfo(timeBootMs, flightUid, durationSinceArmingMs, durationSinceTakeoffMs)
+    NativeInfo.FlightInfo(
+        timeBootMs,
+        flightUid,
+        durationSinceArmingMs,
+        durationSinceTakeoffMs
+    )
 
 private fun NativeInfo.FlightInfo.toKotlin(): Info.FlightInfo =
-    Info.FlightInfo(timeBootMs, flightUid, durationSinceArmingMs, durationSinceTakeoffMs)
+    Info.FlightInfo(
+        timeBootMs,
+        flightUid,
+        durationSinceArmingMs,
+        durationSinceTakeoffMs
+    )
 
 private fun Info.Identification.toNative(): NativeInfo.Identification =
-    NativeInfo.Identification(hardwareUid, legacyUid)
+    NativeInfo.Identification(
+        hardwareUid,
+        legacyUid
+    )
 
 private fun NativeInfo.Identification.toKotlin(): Info.Identification =
-    Info.Identification(hardwareUid, legacyUid)
+    Info.Identification(
+        hardwareUid,
+        legacyUid
+    )
 
 private fun Info.Product.toNative(): NativeInfo.Product =
-    NativeInfo.Product(vendorId, vendorName, productId, productName)
+    NativeInfo.Product(
+        vendorId,
+        vendorName,
+        productId,
+        productName
+    )
 
 private fun NativeInfo.Product.toKotlin(): Info.Product =
-    Info.Product(vendorId, vendorName, productId, productName)
+    Info.Product(
+        vendorId,
+        vendorName,
+        productId,
+        productName
+    )
 
 private fun Info.Version.toNative(): NativeInfo.Version =
     NativeInfo.Version(
@@ -41,7 +67,7 @@ private fun Info.Version.toNative(): NativeInfo.Version =
         osSwPatch,
         flightSwGitHash,
         osSwGitHash,
-        flightSwVersionType.value,
+        flightSwVersionType.value
     )
 
 private fun NativeInfo.Version.toKotlin(): Info.Version =
@@ -57,10 +83,12 @@ private fun NativeInfo.Version.toKotlin(): Info.Version =
         osSwPatch,
         flightSwGitHash,
         osSwGitHash,
-        Info.FlightSoftwareVersionType.fromValue(flightSwVersionType),
+        Info.FlightSoftwareVersionType.fromValue(flightSwVersionType)
     )
 
-private class InfoNativeImpl(private val handle: Long) : InfoNative {
+private class InfoNativeImpl(
+    private val handle: Long
+) : InfoNative {
     // The read lock keeps `handle` alive for the duration of a native call; destroy()
     // takes the write lock, which waits for in-flight calls to finish. Readers do not
     // exclude each other, so independent calls on this plugin still run concurrently
@@ -69,36 +97,49 @@ private class InfoNativeImpl(private val handle: Long) : InfoNative {
     @Volatile private var destroyed = false
     private val activeSubscriptions = ConcurrentHashMap<Long, () -> Unit>()
 
-    private inline fun <Value> withOpen(action: () -> Value): Value = lifecycle.read {
-        check(!destroyed) { "Info is closed" }
-        action()
-    }
+    private inline fun <Value> withOpen(action: () -> Value): Value =
+        lifecycle.read {
+            check(!destroyed) { "Info is closed" }
+            action()
+        }
 
-    override fun getIdentification(): Info.Identification = withOpen {
-        val value = NativeInfo.getIdentification(handle)
-        value.toKotlin()
-    }
+    override fun getIdentification(): Info.Identification =
+        withOpen {
+            val value = NativeInfo.getIdentification(
+                handle            )
+            value.toKotlin()
+        }
 
-    override fun getProduct(): Info.Product = withOpen {
-        val value = NativeInfo.getProduct(handle)
-        value.toKotlin()
-    }
+    override fun getProduct(): Info.Product =
+        withOpen {
+            val value = NativeInfo.getProduct(
+                handle            )
+            value.toKotlin()
+        }
 
-    override fun getVersion(): Info.Version = withOpen {
-        val value = NativeInfo.getVersion(handle)
-        value.toKotlin()
-    }
+    override fun getVersion(): Info.Version =
+        withOpen {
+            val value = NativeInfo.getVersion(
+                handle            )
+            value.toKotlin()
+        }
 
-    override fun getSpeedFactor(): Double = withOpen {
-        val value = NativeInfo.getSpeedFactor(handle)
-        value
-    }
+    override fun getSpeedFactor(): Double =
+        withOpen {
+            val value = NativeInfo.getSpeedFactor(
+                handle            )
+            value
+        }
 
-    override fun subscribeFlightInformation(callback: (Info.FlightInfo) -> Unit): Long = withOpen {
+    override fun subscribeFlightInformation(
+        callback: (Info.FlightInfo) -> Unit
+    ): Long = withOpen {
         val subscriptionHandle =
             NativeInfo.subscribeFlightInformation(
                 handle,
-                NativeInfo.FlightInformationCallback { value -> callback(value.toKotlin()) },
+                NativeInfo.FlightInformationCallback {
+                    value -> callback(value.toKotlin())
+                }
             )
         if (subscriptionHandle != 0L) {
             activeSubscriptions[subscriptionHandle] = {
@@ -111,7 +152,9 @@ private class InfoNativeImpl(private val handle: Long) : InfoNative {
     override fun unsubscribeFlightInformation(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
     override fun destroy() {

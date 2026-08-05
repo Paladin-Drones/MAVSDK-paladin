@@ -5,20 +5,26 @@
 
 package io.mavsdk.kotlin.plugins.log_files
 
+
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.suspendCancellableCoroutine
+
 
 /**
- * Allow to download log files from the vehicle after a flight is complete. For log streaming during
- * flight check the logging plugin.
+ * Allow to download log files from the vehicle after a flight is complete.
+ *  For log streaming during flight check the logging plugin.
  */
-class LogFiles internal constructor(private val native: LogFilesNative) {
+class LogFiles internal constructor(
+    private val native: LogFilesNative
+) {
     private var closed = false
 
-    /** Possible results returned for calibration commands */
+    /**
+     * Possible results returned for calibration commands
+     */
     enum class Result(val value: Int) {
         /** Unknown result */
         UNKNOWN(0),
@@ -35,10 +41,12 @@ class LogFiles internal constructor(private val native: LogFilesNative) {
         /** File open failed */
         FILE_OPEN_FAILED(6),
         /** No system is connected */
-        NO_SYSTEM(7);
+        NO_SYSTEM(7),
+        ;
 
         companion object {
-            fun fromValue(value: Int): Result = entries.find { it.value == value } ?: UNKNOWN
+            fun fromValue(value: Int): Result =
+                entries.find { it.value == value } ?: UNKNOWN
         }
     }
 
@@ -47,18 +55,26 @@ class LogFiles internal constructor(private val native: LogFilesNative) {
      *
      * @property progress Progress from 0 to 1
      */
-    data class ProgressData(val progress: Float)
+    data class ProgressData(
+        val progress: Float,
+    )
 
     /**
      * Log file entry type.
      *
      * @property id ID of the log file, to specify a file to be downloaded
+     *
      * @property date Date of the log file in UTC in ISO 8601 format "yyyy-mm-ddThh:mm:ssZ"
+     *
      * @property sizeBytes Size of file in bytes
      */
-    data class Entry(val id: Int, val date: String, val sizeBytes: Int)
+    data class Entry(
+        val id: Int,
+        val date: String,
+        val sizeBytes: Int,
+    )
 
-    /**
+/**
      * Get List of log files.
      *
      * @return List of entries
@@ -76,7 +92,7 @@ class LogFiles internal constructor(private val native: LogFilesNative) {
                             kotlin.Result.failure(
                                 LogFilesException(
                                     parsedResult,
-                                    "getEntries failed: ${parsedResult.name}",
+                                    "getEntries failed: ${parsedResult.name}"
                                 )
                             )
                         )
@@ -85,16 +101,18 @@ class LogFiles internal constructor(private val native: LogFilesNative) {
             }
         }
 
-    /**
+/**
      * Download log file.
      *
      * @param entry Entry of the log file to download.
+     *
      * @param path Path of where to download log file to.
+     *
      * @return Progress if result is progress
      */
     fun downloadLogFile(entry: Entry, path: String): Flow<kotlin.Result<ProgressData>> =
         callbackFlow {
-            native.downloadLogFileAsync(entry, path) { result, value ->
+            native.downloadLogFileAsync(entry, path, ) { result, value ->
                 val parsedResult = Result.fromValue(result)
                 when {
                     parsedResult == Result.NEXT -> trySend(kotlin.Result.success(value))
@@ -104,7 +122,7 @@ class LogFiles internal constructor(private val native: LogFilesNative) {
                             kotlin.Result.failure(
                                 LogFilesException(
                                     parsedResult,
-                                    "downloadLogFile failed: ${parsedResult.name}",
+                                    "downloadLogFile failed: ${parsedResult.name}"
                                 )
                             )
                         )
@@ -115,12 +133,13 @@ class LogFiles internal constructor(private val native: LogFilesNative) {
             awaitClose {}
         }
 
-    /**
+/**
      * Erase all log files.
      *
      * @return The result of the request.
      */
-    fun eraseAllLogFiles(): Result = Result.fromValue(native.eraseAllLogFiles())
+    fun eraseAllLogFiles(): Result =
+        Result.fromValue(native.eraseAllLogFiles())
 
     internal fun destroy() {
         if (closed) return
@@ -128,20 +147,17 @@ class LogFiles internal constructor(private val native: LogFilesNative) {
         native.destroy()
     }
 
-    class LogFilesException(val result: Result, message: String) : Exception(message)
+    class LogFilesException(
+        val result: Result,
+        message: String
+    ) : Exception(message)
+
 }
 
 internal interface LogFilesNative {
     fun getEntriesAsync(callback: (Int, List<LogFiles.Entry>) -> Unit)
-
-    fun downloadLogFileAsync(
-        entry: LogFiles.Entry,
-        path: String,
-        callback: (Int, LogFiles.ProgressData) -> Unit,
-    )
-
+    fun downloadLogFileAsync(entry: LogFiles.Entry, path: String, callback: (Int, LogFiles.ProgressData) -> Unit)
     fun eraseAllLogFiles(): Int
-
     fun destroy()
 }
 

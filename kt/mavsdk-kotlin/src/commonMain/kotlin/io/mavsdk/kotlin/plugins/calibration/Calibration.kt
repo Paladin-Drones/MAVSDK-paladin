@@ -5,15 +5,23 @@
 
 package io.mavsdk.kotlin.plugins.calibration
 
+
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 
-/** Enable to calibrate sensors of a drone such as gyro, accelerometer, and magnetometer. */
-class Calibration internal constructor(private val native: CalibrationNative) {
+
+/**
+ * Enable to calibrate sensors of a drone such as gyro, accelerometer, and magnetometer.
+ */
+class Calibration internal constructor(
+    private val native: CalibrationNative
+) {
     private var closed = false
 
-    /** Possible results returned for calibration commands */
+    /**
+     * Possible results returned for calibration commands
+     */
     enum class Result(val value: Int) {
         /** Unknown result */
         UNKNOWN(0),
@@ -38,21 +46,26 @@ class Calibration internal constructor(private val native: CalibrationNative) {
         /** Calibration process failed since the vehicle is armed */
         FAILED_ARMED(10),
         /** Functionality not supported */
-        UNSUPPORTED(11);
+        UNSUPPORTED(11),
+        ;
 
         companion object {
-            fun fromValue(value: Int): Result = entries.find { it.value == value } ?: UNKNOWN
+            fun fromValue(value: Int): Result =
+                entries.find { it.value == value } ?: UNKNOWN
         }
     }
 
     /**
      * Progress data coming from calibration.
-     *
-     * Can be a progress percentage, or an instruction text.
+     * 
+     *  Can be a progress percentage, or an instruction text.
      *
      * @property hasProgress Whether this ProgressData contains a 'progress' status or not
+     *
      * @property progress Progress (percentage)
+     *
      * @property hasStatusText Whether this ProgressData contains a 'status_text' or not
+     *
      * @property statusText Instruction text
      */
     data class ProgressData(
@@ -62,147 +75,153 @@ class Calibration internal constructor(private val native: CalibrationNative) {
         val statusText: String,
     )
 
-    /**
+/**
      * Perform gyro calibration.
      *
      * @return Progress data
      */
-    fun calibrateGyro(): Flow<kotlin.Result<ProgressData>> = callbackFlow {
-        native.calibrateGyroAsync() { result, value ->
-            val parsedResult = Result.fromValue(result)
-            when {
-                parsedResult == Result.NEXT -> trySend(kotlin.Result.success(value))
-                parsedResult == Result.SUCCESS -> close()
-                else -> {
-                    trySend(
-                        kotlin.Result.failure(
-                            CalibrationException(
-                                parsedResult,
-                                "calibrateGyro failed: ${parsedResult.name}",
+    fun calibrateGyro(): Flow<kotlin.Result<ProgressData>> =
+        callbackFlow {
+            native.calibrateGyroAsync() { result, value ->
+                val parsedResult = Result.fromValue(result)
+                when {
+                    parsedResult == Result.NEXT -> trySend(kotlin.Result.success(value))
+                    parsedResult == Result.SUCCESS -> close()
+                    else -> {
+                        trySend(
+                            kotlin.Result.failure(
+                                CalibrationException(
+                                    parsedResult,
+                                    "calibrateGyro failed: ${parsedResult.name}"
+                                )
                             )
                         )
-                    )
-                    close()
+                        close()
+                    }
                 }
             }
+            awaitClose {}
         }
-        awaitClose {}
-    }
 
-    /**
+/**
      * Perform accelerometer calibration.
      *
      * @return Progress data
      */
-    fun calibrateAccelerometer(): Flow<kotlin.Result<ProgressData>> = callbackFlow {
-        native.calibrateAccelerometerAsync() { result, value ->
-            val parsedResult = Result.fromValue(result)
-            when {
-                parsedResult == Result.NEXT -> trySend(kotlin.Result.success(value))
-                parsedResult == Result.SUCCESS -> close()
-                else -> {
-                    trySend(
-                        kotlin.Result.failure(
-                            CalibrationException(
-                                parsedResult,
-                                "calibrateAccelerometer failed: ${parsedResult.name}",
+    fun calibrateAccelerometer(): Flow<kotlin.Result<ProgressData>> =
+        callbackFlow {
+            native.calibrateAccelerometerAsync() { result, value ->
+                val parsedResult = Result.fromValue(result)
+                when {
+                    parsedResult == Result.NEXT -> trySend(kotlin.Result.success(value))
+                    parsedResult == Result.SUCCESS -> close()
+                    else -> {
+                        trySend(
+                            kotlin.Result.failure(
+                                CalibrationException(
+                                    parsedResult,
+                                    "calibrateAccelerometer failed: ${parsedResult.name}"
+                                )
                             )
                         )
-                    )
-                    close()
+                        close()
+                    }
                 }
             }
+            awaitClose {}
         }
-        awaitClose {}
-    }
 
-    /**
+/**
      * Perform magnetometer calibration.
      *
      * @return Progress data
      */
-    fun calibrateMagnetometer(): Flow<kotlin.Result<ProgressData>> = callbackFlow {
-        native.calibrateMagnetometerAsync() { result, value ->
-            val parsedResult = Result.fromValue(result)
-            when {
-                parsedResult == Result.NEXT -> trySend(kotlin.Result.success(value))
-                parsedResult == Result.SUCCESS -> close()
-                else -> {
-                    trySend(
-                        kotlin.Result.failure(
-                            CalibrationException(
-                                parsedResult,
-                                "calibrateMagnetometer failed: ${parsedResult.name}",
+    fun calibrateMagnetometer(): Flow<kotlin.Result<ProgressData>> =
+        callbackFlow {
+            native.calibrateMagnetometerAsync() { result, value ->
+                val parsedResult = Result.fromValue(result)
+                when {
+                    parsedResult == Result.NEXT -> trySend(kotlin.Result.success(value))
+                    parsedResult == Result.SUCCESS -> close()
+                    else -> {
+                        trySend(
+                            kotlin.Result.failure(
+                                CalibrationException(
+                                    parsedResult,
+                                    "calibrateMagnetometer failed: ${parsedResult.name}"
+                                )
                             )
                         )
-                    )
-                    close()
+                        close()
+                    }
                 }
             }
+            awaitClose {}
         }
-        awaitClose {}
-    }
 
-    /**
+/**
      * Perform board level horizon calibration.
      *
      * @return Progress data
      */
-    fun calibrateLevelHorizon(): Flow<kotlin.Result<ProgressData>> = callbackFlow {
-        native.calibrateLevelHorizonAsync() { result, value ->
-            val parsedResult = Result.fromValue(result)
-            when {
-                parsedResult == Result.NEXT -> trySend(kotlin.Result.success(value))
-                parsedResult == Result.SUCCESS -> close()
-                else -> {
-                    trySend(
-                        kotlin.Result.failure(
-                            CalibrationException(
-                                parsedResult,
-                                "calibrateLevelHorizon failed: ${parsedResult.name}",
+    fun calibrateLevelHorizon(): Flow<kotlin.Result<ProgressData>> =
+        callbackFlow {
+            native.calibrateLevelHorizonAsync() { result, value ->
+                val parsedResult = Result.fromValue(result)
+                when {
+                    parsedResult == Result.NEXT -> trySend(kotlin.Result.success(value))
+                    parsedResult == Result.SUCCESS -> close()
+                    else -> {
+                        trySend(
+                            kotlin.Result.failure(
+                                CalibrationException(
+                                    parsedResult,
+                                    "calibrateLevelHorizon failed: ${parsedResult.name}"
+                                )
                             )
                         )
-                    )
-                    close()
+                        close()
+                    }
                 }
             }
+            awaitClose {}
         }
-        awaitClose {}
-    }
 
-    /**
+/**
      * Perform gimbal accelerometer calibration.
      *
      * @return Progress data
      */
-    fun calibrateGimbalAccelerometer(): Flow<kotlin.Result<ProgressData>> = callbackFlow {
-        native.calibrateGimbalAccelerometerAsync() { result, value ->
-            val parsedResult = Result.fromValue(result)
-            when {
-                parsedResult == Result.NEXT -> trySend(kotlin.Result.success(value))
-                parsedResult == Result.SUCCESS -> close()
-                else -> {
-                    trySend(
-                        kotlin.Result.failure(
-                            CalibrationException(
-                                parsedResult,
-                                "calibrateGimbalAccelerometer failed: ${parsedResult.name}",
+    fun calibrateGimbalAccelerometer(): Flow<kotlin.Result<ProgressData>> =
+        callbackFlow {
+            native.calibrateGimbalAccelerometerAsync() { result, value ->
+                val parsedResult = Result.fromValue(result)
+                when {
+                    parsedResult == Result.NEXT -> trySend(kotlin.Result.success(value))
+                    parsedResult == Result.SUCCESS -> close()
+                    else -> {
+                        trySend(
+                            kotlin.Result.failure(
+                                CalibrationException(
+                                    parsedResult,
+                                    "calibrateGimbalAccelerometer failed: ${parsedResult.name}"
+                                )
                             )
                         )
-                    )
-                    close()
+                        close()
+                    }
                 }
             }
+            awaitClose {}
         }
-        awaitClose {}
-    }
 
-    /**
+/**
      * Cancel ongoing calibration process.
      *
      * @return The result of the request.
      */
-    fun cancel(): Result = Result.fromValue(native.cancel())
+    fun cancel(): Result =
+        Result.fromValue(native.cancel())
 
     internal fun destroy() {
         if (closed) return
@@ -210,22 +229,20 @@ class Calibration internal constructor(private val native: CalibrationNative) {
         native.destroy()
     }
 
-    class CalibrationException(val result: Result, message: String) : Exception(message)
+    class CalibrationException(
+        val result: Result,
+        message: String
+    ) : Exception(message)
+
 }
 
 internal interface CalibrationNative {
     fun calibrateGyroAsync(callback: (Int, Calibration.ProgressData) -> Unit)
-
     fun calibrateAccelerometerAsync(callback: (Int, Calibration.ProgressData) -> Unit)
-
     fun calibrateMagnetometerAsync(callback: (Int, Calibration.ProgressData) -> Unit)
-
     fun calibrateLevelHorizonAsync(callback: (Int, Calibration.ProgressData) -> Unit)
-
     fun calibrateGimbalAccelerometerAsync(callback: (Int, Calibration.ProgressData) -> Unit)
-
     fun cancel(): Int
-
     fun destroy()
 }
 

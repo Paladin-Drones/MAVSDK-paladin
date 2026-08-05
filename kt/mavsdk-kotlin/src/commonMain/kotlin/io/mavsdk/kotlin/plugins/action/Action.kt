@@ -5,14 +5,22 @@
 
 package io.mavsdk.kotlin.plugins.action
 
-import kotlin.coroutines.resume
-import kotlinx.coroutines.suspendCancellableCoroutine
 
-/** Enable simple actions such as arming, taking off, and landing. */
-class Action internal constructor(private val native: ActionNative) {
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
+
+
+/**
+ * Enable simple actions such as arming, taking off, and landing.
+ */
+class Action internal constructor(
+    private val native: ActionNative
+) {
     private var closed = false
 
-    /** Possible results returned for action requests. */
+    /**
+     * Possible results returned for action requests.
+     */
     enum class Result(val value: Int) {
         /** Unknown result */
         UNKNOWN(0),
@@ -43,14 +51,18 @@ class Action internal constructor(private val native: ActionNative) {
         /** Action failed */
         FAILED(13),
         /** Invalid argument */
-        INVALID_ARGUMENT(14);
+        INVALID_ARGUMENT(14),
+        ;
 
         companion object {
-            fun fromValue(value: Int): Result = entries.find { it.value == value } ?: UNKNOWN
+            fun fromValue(value: Int): Result =
+                entries.find { it.value == value } ?: UNKNOWN
         }
     }
 
-    /** Yaw behaviour during orbit flight. */
+    /**
+     * Yaw behaviour during orbit flight.
+     */
     enum class OrbitYawBehavior(val value: Int) {
         /** Vehicle front points to the center (default) */
         HOLD_FRONT_TO_CIRCLE_CENTER(0),
@@ -61,7 +73,8 @@ class Action internal constructor(private val native: ActionNative) {
         /** Vehicle front follows flight path (tangential to circle) */
         HOLD_FRONT_TANGENT_TO_CIRCLE(3),
         /** Yaw controlled by RC input */
-        RC_CONTROLLED(4);
+        RC_CONTROLLED(4),
+        ;
 
         companion object {
             fun fromValue(value: Int): OrbitYawBehavior =
@@ -69,12 +82,15 @@ class Action internal constructor(private val native: ActionNative) {
         }
     }
 
-    /** Commanded values for relays */
+    /**
+     * Commanded values for relays
+     */
     enum class RelayCommand(val value: Int) {
         /** Turn the relay off */
         ON(0),
         /** Turn the relay on. */
-        OFF(1);
+        OFF(1),
+        ;
 
         companion object {
             fun fromValue(value: Int): RelayCommand =
@@ -82,292 +98,295 @@ class Action internal constructor(private val native: ActionNative) {
         }
     }
 
-    /**
+/**
      * Send command to arm the drone.
-     *
-     * Arming a drone normally causes motors to spin at idle. Before arming take all safety
-     * precautions and stand clear of the drone!
+     * 
+     *  Arming a drone normally causes motors to spin at idle.
+     *  Before arming take all safety precautions and stand clear of the drone!
      *
      * @return The result of the request.
      */
-    suspend fun arm(): Result = suspendCancellableCoroutine { continuation ->
-        val callbackGuard = ActionCallbackGuard()
-        native.armAsync() { result ->
-            val parsedResult = Result.fromValue(result)
-            if (continuation.isActive && true && callbackGuard.tryClaim()) {
-                continuation.resume(parsedResult)
+    suspend fun arm(): Result =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = ActionCallbackGuard()
+            native.armAsync() { result ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && true && callbackGuard.tryClaim()) {
+                    continuation.resume(parsedResult)
+                }
             }
         }
-    }
 
-    /**
+/**
      * Send command to force-arm the drone without any checks.
-     *
-     * Attention: this is not to be used for normal flying but only bench tests!
-     *
-     * Arming a drone normally causes motors to spin at idle. Before arming take all safety
-     * precautions and stand clear of the drone!
+     * 
+     *  Attention: this is not to be used for normal flying but only bench tests!
+     * 
+     *  Arming a drone normally causes motors to spin at idle.
+     *  Before arming take all safety precautions and stand clear of the drone!
      *
      * @return The result of the request.
      */
-    suspend fun armForce(): Result = suspendCancellableCoroutine { continuation ->
-        val callbackGuard = ActionCallbackGuard()
-        native.armForceAsync() { result ->
-            val parsedResult = Result.fromValue(result)
-            if (continuation.isActive && true && callbackGuard.tryClaim()) {
-                continuation.resume(parsedResult)
+    suspend fun armForce(): Result =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = ActionCallbackGuard()
+            native.armForceAsync() { result ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && true && callbackGuard.tryClaim()) {
+                    continuation.resume(parsedResult)
+                }
             }
         }
-    }
 
-    /**
+/**
      * Send command to disarm the drone.
-     *
-     * This will disarm a drone that considers itself landed. If flying, the drone should reject the
-     * disarm command. Disarming means that all motors will stop.
+     * 
+     *  This will disarm a drone that considers itself landed. If flying, the drone should
+     *  reject the disarm command. Disarming means that all motors will stop.
      *
      * @return The result of the request.
      */
-    suspend fun disarm(): Result = suspendCancellableCoroutine { continuation ->
-        val callbackGuard = ActionCallbackGuard()
-        native.disarmAsync() { result ->
-            val parsedResult = Result.fromValue(result)
-            if (continuation.isActive && true && callbackGuard.tryClaim()) {
-                continuation.resume(parsedResult)
+    suspend fun disarm(): Result =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = ActionCallbackGuard()
+            native.disarmAsync() { result ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && true && callbackGuard.tryClaim()) {
+                    continuation.resume(parsedResult)
+                }
             }
         }
-    }
 
-    /**
+/**
      * Send command to take off and hover.
-     *
-     * This switches the drone into position control mode and commands it to take off and hover at
-     * the takeoff altitude.
-     *
-     * Note that the vehicle must be armed before it can take off.
+     * 
+     *  This switches the drone into position control mode and commands
+     *  it to take off and hover at the takeoff altitude.
+     * 
+     *  Note that the vehicle must be armed before it can take off.
      *
      * @return The result of the request.
      */
-    suspend fun takeoff(): Result = suspendCancellableCoroutine { continuation ->
-        val callbackGuard = ActionCallbackGuard()
-        native.takeoffAsync() { result ->
-            val parsedResult = Result.fromValue(result)
-            if (continuation.isActive && true && callbackGuard.tryClaim()) {
-                continuation.resume(parsedResult)
+    suspend fun takeoff(): Result =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = ActionCallbackGuard()
+            native.takeoffAsync() { result ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && true && callbackGuard.tryClaim()) {
+                    continuation.resume(parsedResult)
+                }
             }
         }
-    }
 
-    /**
+/**
      * Send command to land at the current position.
-     *
-     * This switches the drone to 'Land' flight mode.
+     * 
+     *  This switches the drone to 'Land' flight mode.
      *
      * @return The result of the request.
      */
-    suspend fun land(): Result = suspendCancellableCoroutine { continuation ->
-        val callbackGuard = ActionCallbackGuard()
-        native.landAsync() { result ->
-            val parsedResult = Result.fromValue(result)
-            if (continuation.isActive && true && callbackGuard.tryClaim()) {
-                continuation.resume(parsedResult)
+    suspend fun land(): Result =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = ActionCallbackGuard()
+            native.landAsync() { result ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && true && callbackGuard.tryClaim()) {
+                    continuation.resume(parsedResult)
+                }
             }
         }
-    }
 
-    /**
+/**
      * Send command to reboot the drone components.
-     *
-     * This will reboot the autopilot, companion computer, camera and gimbal.
+     * 
+     *  This will reboot the autopilot, companion computer, camera and gimbal.
      *
      * @return The result of the request.
      */
-    suspend fun reboot(): Result = suspendCancellableCoroutine { continuation ->
-        val callbackGuard = ActionCallbackGuard()
-        native.rebootAsync() { result ->
-            val parsedResult = Result.fromValue(result)
-            if (continuation.isActive && true && callbackGuard.tryClaim()) {
-                continuation.resume(parsedResult)
+    suspend fun reboot(): Result =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = ActionCallbackGuard()
+            native.rebootAsync() { result ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && true && callbackGuard.tryClaim()) {
+                    continuation.resume(parsedResult)
+                }
             }
         }
-    }
 
-    /**
+/**
      * Send command to shut down the drone components.
-     *
-     * This will shut down the autopilot, onboard computer, camera and gimbal. This command should
-     * only be used when the autopilot is disarmed and autopilots commonly reject it if they are not
-     * already ready to shut down.
+     * 
+     *  This will shut down the autopilot, onboard computer, camera and gimbal.
+     *  This command should only be used when the autopilot is disarmed and autopilots commonly
+     *  reject it if they are not already ready to shut down.
      *
      * @return The result of the request.
      */
-    suspend fun shutdown(): Result = suspendCancellableCoroutine { continuation ->
-        val callbackGuard = ActionCallbackGuard()
-        native.shutdownAsync() { result ->
-            val parsedResult = Result.fromValue(result)
-            if (continuation.isActive && true && callbackGuard.tryClaim()) {
-                continuation.resume(parsedResult)
+    suspend fun shutdown(): Result =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = ActionCallbackGuard()
+            native.shutdownAsync() { result ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && true && callbackGuard.tryClaim()) {
+                    continuation.resume(parsedResult)
+                }
             }
         }
-    }
 
-    /**
+/**
      * Send command to terminate the drone.
-     *
-     * This will run the terminate routine as configured on the drone (e.g. disarm and open the
-     * parachute).
+     * 
+     *  This will run the terminate routine as configured on the drone (e.g. disarm and open the parachute).
      *
      * @return The result of the request.
      */
-    suspend fun terminate(): Result = suspendCancellableCoroutine { continuation ->
-        val callbackGuard = ActionCallbackGuard()
-        native.terminateAsync() { result ->
-            val parsedResult = Result.fromValue(result)
-            if (continuation.isActive && true && callbackGuard.tryClaim()) {
-                continuation.resume(parsedResult)
+    suspend fun terminate(): Result =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = ActionCallbackGuard()
+            native.terminateAsync() { result ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && true && callbackGuard.tryClaim()) {
+                    continuation.resume(parsedResult)
+                }
             }
         }
-    }
 
-    /**
+/**
      * Send command to kill the drone.
-     *
-     * This will disarm a drone irrespective of whether it is landed or flying. Note that the drone
-     * will fall out of the sky if this command is used while flying.
+     * 
+     *  This will disarm a drone irrespective of whether it is landed or flying.
+     *  Note that the drone will fall out of the sky if this command is used while flying.
      *
      * @return The result of the request.
      */
-    suspend fun kill(): Result = suspendCancellableCoroutine { continuation ->
-        val callbackGuard = ActionCallbackGuard()
-        native.killAsync() { result ->
-            val parsedResult = Result.fromValue(result)
-            if (continuation.isActive && true && callbackGuard.tryClaim()) {
-                continuation.resume(parsedResult)
+    suspend fun kill(): Result =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = ActionCallbackGuard()
+            native.killAsync() { result ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && true && callbackGuard.tryClaim()) {
+                    continuation.resume(parsedResult)
+                }
             }
         }
-    }
 
-    /**
+/**
      * Send command to return to the launch (takeoff) position and land.
-     *
-     * This switches the drone into
-     * [Return mode](https://docs.px4.io/main/en/flight_modes_mc/return.html) which generally means
-     * it will rise up to a certain altitude to clear any obstacles before heading back to the
-     * launch (takeoff) position and land there.
+     * 
+     *  This switches the drone into [Return mode](https://docs.px4.io/main/en/flight_modes_mc/return.html) which
+     *  generally means it will rise up to a certain altitude to clear any obstacles before heading
+     *  back to the launch (takeoff) position and land there.
      *
      * @return The result of the request.
      */
-    suspend fun returnToLaunch(): Result = suspendCancellableCoroutine { continuation ->
-        val callbackGuard = ActionCallbackGuard()
-        native.returnToLaunchAsync() { result ->
-            val parsedResult = Result.fromValue(result)
-            if (continuation.isActive && true && callbackGuard.tryClaim()) {
-                continuation.resume(parsedResult)
+    suspend fun returnToLaunch(): Result =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = ActionCallbackGuard()
+            native.returnToLaunchAsync() { result ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && true && callbackGuard.tryClaim()) {
+                    continuation.resume(parsedResult)
+                }
             }
         }
-    }
 
-    /**
+/**
      * Send command to move the vehicle to a specific global position.
-     *
-     * The latitude and longitude are given in degrees (WGS84 frame) and the altitude in meters AMSL
-     * (above mean sea level).
-     *
-     * The yaw angle is in degrees (frame is NED, 0 is North, positive is clockwise).
+     * 
+     *  The latitude and longitude are given in degrees (WGS84 frame) and the altitude
+     *  in meters AMSL (above mean sea level).
+     * 
+     *  The yaw angle is in degrees (frame is NED, 0 is North, positive is clockwise).
      *
      * @param latitudeDeg Latitude (in degrees)
+     *
      * @param longitudeDeg Longitude (in degrees)
+     *
      * @param absoluteAltitudeM Altitude AMSL (in meters)
+     *
      * @param yawDeg Yaw angle (in degrees, frame is NED, 0 is North, positive is clockwise)
+     *
      * @return The result of the request.
      */
-    suspend fun gotoLocation(
-        latitudeDeg: Double,
-        longitudeDeg: Double,
-        absoluteAltitudeM: Float,
-        yawDeg: Float,
-    ): Result = suspendCancellableCoroutine { continuation ->
-        val callbackGuard = ActionCallbackGuard()
-        native.gotoLocationAsync(latitudeDeg, longitudeDeg, absoluteAltitudeM, yawDeg) { result ->
-            val parsedResult = Result.fromValue(result)
-            if (continuation.isActive && true && callbackGuard.tryClaim()) {
-                continuation.resume(parsedResult)
+    suspend fun gotoLocation(latitudeDeg: Double, longitudeDeg: Double, absoluteAltitudeM: Float, yawDeg: Float): Result =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = ActionCallbackGuard()
+            native.gotoLocationAsync(latitudeDeg, longitudeDeg, absoluteAltitudeM, yawDeg, ) { result ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && true && callbackGuard.tryClaim()) {
+                    continuation.resume(parsedResult)
+                }
             }
         }
-    }
 
-    /**
+/**
      * Send command do orbit to the drone.
-     *
-     * This will run the orbit routine with the given parameters.
+     * 
+     *  This will run the orbit routine with the given parameters.
      *
      * @param radiusM Radius of circle (in meters)
+     *
      * @param velocityMs Tangential velocity (in m/s)
+     *
      * @param yawBehavior Yaw behavior of vehicle (ORBIT_YAW_BEHAVIOUR)
+     *
      * @param latitudeDeg Center point latitude in degrees. NAN: use current latitude for center
+     *
      * @param longitudeDeg Center point longitude in degrees. NAN: use current longitude for center
-     * @param absoluteAltitudeM Center point altitude in meters. NAN: use current altitude for
-     *   center
+     *
+     * @param absoluteAltitudeM Center point altitude in meters. NAN: use current altitude for center
+     *
      * @return The result of the request.
      */
-    suspend fun doOrbit(
-        radiusM: Float,
-        velocityMs: Float,
-        yawBehavior: OrbitYawBehavior,
-        latitudeDeg: Double,
-        longitudeDeg: Double,
-        absoluteAltitudeM: Double,
-    ): Result = suspendCancellableCoroutine { continuation ->
-        val callbackGuard = ActionCallbackGuard()
-        native.doOrbitAsync(
-            radiusM,
-            velocityMs,
-            yawBehavior,
-            latitudeDeg,
-            longitudeDeg,
-            absoluteAltitudeM,
-        ) { result ->
-            val parsedResult = Result.fromValue(result)
-            if (continuation.isActive && true && callbackGuard.tryClaim()) {
-                continuation.resume(parsedResult)
+    suspend fun doOrbit(radiusM: Float, velocityMs: Float, yawBehavior: OrbitYawBehavior, latitudeDeg: Double, longitudeDeg: Double, absoluteAltitudeM: Double): Result =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = ActionCallbackGuard()
+            native.doOrbitAsync(radiusM, velocityMs, yawBehavior, latitudeDeg, longitudeDeg, absoluteAltitudeM, ) { result ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && true && callbackGuard.tryClaim()) {
+                    continuation.resume(parsedResult)
+                }
             }
         }
-    }
 
-    /**
+/**
      * Send command to hold position (a.k.a. "Loiter").
-     *
-     * Sends a command to drone to change to Hold flight mode, causing the vehicle to stop and
-     * maintain its current GPS position and altitude.
-     *
-     * Note: this command is specific to the PX4 Autopilot flight stack as it implies a change to a
-     * PX4-specific mode.
+     * 
+     *  Sends a command to drone to change to Hold flight mode, causing the
+     *  vehicle to stop and maintain its current GPS position and altitude.
+     * 
+     *  Note: this command is specific to the PX4 Autopilot flight stack as
+     *  it implies a change to a PX4-specific mode.
      *
      * @return The result of the request.
      */
-    suspend fun hold(): Result = suspendCancellableCoroutine { continuation ->
-        val callbackGuard = ActionCallbackGuard()
-        native.holdAsync() { result ->
-            val parsedResult = Result.fromValue(result)
-            if (continuation.isActive && true && callbackGuard.tryClaim()) {
-                continuation.resume(parsedResult)
+    suspend fun hold(): Result =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = ActionCallbackGuard()
+            native.holdAsync() { result ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && true && callbackGuard.tryClaim()) {
+                    continuation.resume(parsedResult)
+                }
             }
         }
-    }
 
-    /**
+/**
      * Send command to set the value of an actuator.
-     *
-     * Note that the index of the actuator starts at 1 and that the value goes from -1 to 1.
+     * 
+     *  Note that the index of the actuator starts at 1 and that the value goes from -1 to 1.
      *
      * @param index Index of actuator (starting with 1)
+     *
      * @param value Value to set the actuator to (normalized from [-1..1])
+     *
      * @return The result of the request.
      */
     suspend fun setActuator(index: Int, value: Float): Result =
         suspendCancellableCoroutine { continuation ->
             val callbackGuard = ActionCallbackGuard()
-            native.setActuatorAsync(index, value) { result ->
+            native.setActuatorAsync(index, value, ) { result ->
                 val parsedResult = Result.fromValue(result)
                 if (continuation.isActive && true && callbackGuard.tryClaim()) {
                     continuation.resume(parsedResult)
@@ -375,20 +394,22 @@ class Action internal constructor(private val native: ActionNative) {
             }
         }
 
-    /**
+/**
      * Send command to set the value of a relay.
-     *
-     * The index of the relay starts at 0. For the relay value, 1=on, 0=off, others possible
-     * depending on system hardware
+     * 
+     *  The index of the relay starts at 0.
+     *  For the relay value, 1=on, 0=off, others possible depending on system hardware
      *
      * @param index Index of relay (starting with 0)
+     *
      * @param setting Value to set the relay to
+     *
      * @return The result of the request.
      */
     suspend fun setRelay(index: Int, setting: RelayCommand): Result =
         suspendCancellableCoroutine { continuation ->
             val callbackGuard = ActionCallbackGuard()
-            native.setRelayAsync(index, setting) { result ->
+            native.setRelayAsync(index, setting, ) { result ->
                 val parsedResult = Result.fromValue(result)
                 if (continuation.isActive && true && callbackGuard.tryClaim()) {
                     continuation.resume(parsedResult)
@@ -396,45 +417,47 @@ class Action internal constructor(private val native: ActionNative) {
             }
         }
 
-    /**
+/**
      * Send command to transition the drone to fixedwing.
-     *
-     * The associated action will only be executed for VTOL vehicles (on other vehicle types the
-     * command will fail). The command will succeed if called when the vehicle is already in
-     * fixedwing mode.
+     * 
+     *  The associated action will only be executed for VTOL vehicles (on other vehicle types the
+     *  command will fail). The command will succeed if called when the vehicle
+     *  is already in fixedwing mode.
      *
      * @return The result of the request.
      */
-    suspend fun transitionToFixedwing(): Result = suspendCancellableCoroutine { continuation ->
-        val callbackGuard = ActionCallbackGuard()
-        native.transitionToFixedwingAsync() { result ->
-            val parsedResult = Result.fromValue(result)
-            if (continuation.isActive && true && callbackGuard.tryClaim()) {
-                continuation.resume(parsedResult)
+    suspend fun transitionToFixedwing(): Result =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = ActionCallbackGuard()
+            native.transitionToFixedwingAsync() { result ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && true && callbackGuard.tryClaim()) {
+                    continuation.resume(parsedResult)
+                }
             }
         }
-    }
 
-    /**
+/**
      * Send command to transition the drone to multicopter.
-     *
-     * The associated action will only be executed for VTOL vehicles (on other vehicle types the
-     * command will fail). The command will succeed if called when the vehicle is already in
-     * multicopter mode.
+     * 
+     *  The associated action will only be executed for VTOL vehicles (on other vehicle types the
+     *  command will fail). The command will succeed if called when the vehicle
+     *  is already in multicopter mode.
      *
      * @return The result of the request.
      */
-    suspend fun transitionToMulticopter(): Result = suspendCancellableCoroutine { continuation ->
-        val callbackGuard = ActionCallbackGuard()
-        native.transitionToMulticopterAsync() { result ->
-            val parsedResult = Result.fromValue(result)
-            if (continuation.isActive && true && callbackGuard.tryClaim()) {
-                continuation.resume(parsedResult)
+    suspend fun transitionToMulticopter(): Result =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = ActionCallbackGuard()
+            native.transitionToMulticopterAsync() { result ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && true && callbackGuard.tryClaim()) {
+                    continuation.resume(parsedResult)
+                }
             }
         }
-    }
 
-    /**
+/**
      * Get the takeoff altitude (in meters above ground).
      *
      * @return Takeoff altitude relative to ground/takeoff location (in meters)
@@ -452,7 +475,7 @@ class Action internal constructor(private val native: ActionNative) {
                             kotlin.Result.failure(
                                 ActionException(
                                     parsedResult,
-                                    "getTakeoffAltitude failed: ${parsedResult.name}",
+                                    "getTakeoffAltitude failed: ${parsedResult.name}"
                                 )
                             )
                         )
@@ -461,16 +484,17 @@ class Action internal constructor(private val native: ActionNative) {
             }
         }
 
-    /**
+/**
      * Set takeoff altitude (in meters above ground).
      *
      * @param altitude Takeoff altitude relative to ground/takeoff location (in meters)
+     *
      * @return The result of the request.
      */
     suspend fun setTakeoffAltitude(altitude: Float): Result =
         suspendCancellableCoroutine { continuation ->
             val callbackGuard = ActionCallbackGuard()
-            native.setTakeoffAltitudeAsync(altitude) { result ->
+            native.setTakeoffAltitudeAsync(altitude, ) { result ->
                 val parsedResult = Result.fromValue(result)
                 if (continuation.isActive && true && callbackGuard.tryClaim()) {
                     continuation.resume(parsedResult)
@@ -478,7 +502,7 @@ class Action internal constructor(private val native: ActionNative) {
             }
         }
 
-    /**
+/**
      * Get the return to launch minimum return altitude (in meters).
      *
      * @return Return altitude relative to takeoff location (in meters)
@@ -496,7 +520,7 @@ class Action internal constructor(private val native: ActionNative) {
                             kotlin.Result.failure(
                                 ActionException(
                                     parsedResult,
-                                    "getReturnToLaunchAltitude failed: ${parsedResult.name}",
+                                    "getReturnToLaunchAltitude failed: ${parsedResult.name}"
                                 )
                             )
                         )
@@ -505,16 +529,17 @@ class Action internal constructor(private val native: ActionNative) {
             }
         }
 
-    /**
+/**
      * Set the return to launch minimum return altitude (in meters).
      *
      * @param relativeAltitudeM Return altitude relative to takeoff location (in meters)
+     *
      * @return The result of the request.
      */
     suspend fun setReturnToLaunchAltitude(relativeAltitudeM: Float): Result =
         suspendCancellableCoroutine { continuation ->
             val callbackGuard = ActionCallbackGuard()
-            native.setReturnToLaunchAltitudeAsync(relativeAltitudeM) { result ->
+            native.setReturnToLaunchAltitudeAsync(relativeAltitudeM, ) { result ->
                 val parsedResult = Result.fromValue(result)
                 if (continuation.isActive && true && callbackGuard.tryClaim()) {
                     continuation.resume(parsedResult)
@@ -522,19 +547,20 @@ class Action internal constructor(private val native: ActionNative) {
             }
         }
 
-    /**
+/**
      * Set current speed.
-     *
-     * This will set the speed during a mission, reposition, and similar. It is ephemeral, so not
-     * stored on the drone and does not survive a reboot.
+     * 
+     *  This will set the speed during a mission, reposition, and similar.
+     *  It is ephemeral, so not stored on the drone and does not survive a reboot.
      *
      * @param speedMS Speed in meters/second
+     *
      * @return The result of the request.
      */
     suspend fun setCurrentSpeed(speedMS: Float): Result =
         suspendCancellableCoroutine { continuation ->
             val callbackGuard = ActionCallbackGuard()
-            native.setCurrentSpeedAsync(speedMS) { result ->
+            native.setCurrentSpeedAsync(speedMS, ) { result ->
                 val parsedResult = Result.fromValue(result)
                 if (continuation.isActive && true && callbackGuard.tryClaim()) {
                     continuation.resume(parsedResult)
@@ -542,43 +568,39 @@ class Action internal constructor(private val native: ActionNative) {
             }
         }
 
-    /**
+/**
      * Set GPS Global Origin.
-     *
-     * Sets the GPS coordinates of the vehicle local origin (0,0,0) position.
+     * 
+     *  Sets the GPS coordinates of the vehicle local origin (0,0,0) position.
      *
      * @param latitudeDeg Latitude (in degrees)
+     *
      * @param longitudeDeg Longitude (in degrees)
+     *
      * @param absoluteAltitudeM Altitude AMSL (in meters)
+     *
      * @return The result of the request.
      */
-    fun setGpsGlobalOrigin(
-        latitudeDeg: Double,
-        longitudeDeg: Double,
-        absoluteAltitudeM: Float,
-    ): Result =
+    fun setGpsGlobalOrigin(latitudeDeg: Double, longitudeDeg: Double, absoluteAltitudeM: Float): Result =
         Result.fromValue(native.setGpsGlobalOrigin(latitudeDeg, longitudeDeg, absoluteAltitudeM))
 
-    /**
+/**
      * Set home.
-     *
-     * Sets the home position.
+     * 
+     *  Sets the home position.
      *
      * @param useCurrentLocation Use current location
+     *
      * @param latitudeDeg Latitude (in degrees)
+     *
      * @param longitudeDeg Longitude (in degrees)
+     *
      * @param absoluteAltitudeM Altitude AMSL (in meters)
+     *
      * @return The result of the request.
      */
-    fun setHome(
-        useCurrentLocation: Boolean,
-        latitudeDeg: Double,
-        longitudeDeg: Double,
-        absoluteAltitudeM: Float,
-    ): Result =
-        Result.fromValue(
-            native.setHome(useCurrentLocation, latitudeDeg, longitudeDeg, absoluteAltitudeM)
-        )
+    fun setHome(useCurrentLocation: Boolean, latitudeDeg: Double, longitudeDeg: Double, absoluteAltitudeM: Float): Result =
+        Result.fromValue(native.setHome(useCurrentLocation, latitudeDeg, longitudeDeg, absoluteAltitudeM))
 
     internal fun destroy() {
         if (closed) return
@@ -586,77 +608,38 @@ class Action internal constructor(private val native: ActionNative) {
         native.destroy()
     }
 
-    class ActionException(val result: Result, message: String) : Exception(message)
+    class ActionException(
+        val result: Result,
+        message: String
+    ) : Exception(message)
+
 }
 
 internal interface ActionNative {
     fun armAsync(callback: (Int) -> Unit)
-
     fun armForceAsync(callback: (Int) -> Unit)
-
     fun disarmAsync(callback: (Int) -> Unit)
-
     fun takeoffAsync(callback: (Int) -> Unit)
-
     fun landAsync(callback: (Int) -> Unit)
-
     fun rebootAsync(callback: (Int) -> Unit)
-
     fun shutdownAsync(callback: (Int) -> Unit)
-
     fun terminateAsync(callback: (Int) -> Unit)
-
     fun killAsync(callback: (Int) -> Unit)
-
     fun returnToLaunchAsync(callback: (Int) -> Unit)
-
-    fun gotoLocationAsync(
-        latitudeDeg: Double,
-        longitudeDeg: Double,
-        absoluteAltitudeM: Float,
-        yawDeg: Float,
-        callback: (Int) -> Unit,
-    )
-
-    fun doOrbitAsync(
-        radiusM: Float,
-        velocityMs: Float,
-        yawBehavior: Action.OrbitYawBehavior,
-        latitudeDeg: Double,
-        longitudeDeg: Double,
-        absoluteAltitudeM: Double,
-        callback: (Int) -> Unit,
-    )
-
+    fun gotoLocationAsync(latitudeDeg: Double, longitudeDeg: Double, absoluteAltitudeM: Float, yawDeg: Float, callback: (Int) -> Unit)
+    fun doOrbitAsync(radiusM: Float, velocityMs: Float, yawBehavior: Action.OrbitYawBehavior, latitudeDeg: Double, longitudeDeg: Double, absoluteAltitudeM: Double, callback: (Int) -> Unit)
     fun holdAsync(callback: (Int) -> Unit)
-
     fun setActuatorAsync(index: Int, value: Float, callback: (Int) -> Unit)
-
     fun setRelayAsync(index: Int, setting: Action.RelayCommand, callback: (Int) -> Unit)
-
     fun transitionToFixedwingAsync(callback: (Int) -> Unit)
-
     fun transitionToMulticopterAsync(callback: (Int) -> Unit)
-
     fun getTakeoffAltitudeAsync(callback: (Int, Float) -> Unit)
-
     fun setTakeoffAltitudeAsync(altitude: Float, callback: (Int) -> Unit)
-
     fun getReturnToLaunchAltitudeAsync(callback: (Int, Float) -> Unit)
-
     fun setReturnToLaunchAltitudeAsync(relativeAltitudeM: Float, callback: (Int) -> Unit)
-
     fun setCurrentSpeedAsync(speedMS: Float, callback: (Int) -> Unit)
-
     fun setGpsGlobalOrigin(latitudeDeg: Double, longitudeDeg: Double, absoluteAltitudeM: Float): Int
-
-    fun setHome(
-        useCurrentLocation: Boolean,
-        latitudeDeg: Double,
-        longitudeDeg: Double,
-        absoluteAltitudeM: Float,
-    ): Int
-
+    fun setHome(useCurrentLocation: Boolean, latitudeDeg: Double, longitudeDeg: Double, absoluteAltitudeM: Float): Int
     fun destroy()
 }
 

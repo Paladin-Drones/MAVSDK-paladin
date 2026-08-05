@@ -25,13 +25,13 @@ import kotlin.reflect.KClass
 /**
  * Plugin accessors for [ServerComponent].
  *
- * Each property returns the one canonical plugin instance for its owner, creating it on first
- * access and reusing it thereafter, so repeated reads are cheap and every caller shares the same
- * subscriptions. The instance is destroyed when its owner is closed; reading a property after that
- * throws [IllegalStateException].
+ * Each property returns the one canonical plugin instance for its owner, creating it
+ * on first access and reusing it thereafter, so repeated reads are cheap and every
+ * caller shares the same subscriptions. The instance is destroyed when its owner is
+ * closed; reading a property after that throws [IllegalStateException].
  *
- * This is an abstract class rather than an interface because the two hooks below must stay
- * `internal`, which Kotlin does not allow on interface members.
+ * This is an abstract class rather than an interface because the two hooks below must
+ * stay `internal`, which Kotlin does not allow on interface members.
  */
 abstract class ServerComponentPlugins internal constructor() {
 

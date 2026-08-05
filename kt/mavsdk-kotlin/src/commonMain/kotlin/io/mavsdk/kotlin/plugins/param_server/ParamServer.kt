@@ -5,15 +5,23 @@
 
 package io.mavsdk.kotlin.plugins.param_server
 
+
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 
-/** Provide raw access to retrieve and provide server parameters. */
-class ParamServer internal constructor(private val native: ParamServerNative) {
+
+/**
+ * Provide raw access to retrieve and provide server parameters.
+ */
+class ParamServer internal constructor(
+    private val native: ParamServerNative
+) {
     private var closed = false
 
-    /** Possible results returned for param requests. */
+    /**
+     * Possible results returned for param requests.
+     */
     enum class Result(val value: Int) {
         /** Unknown result */
         UNKNOWN(0),
@@ -30,10 +38,12 @@ class ParamServer internal constructor(private val native: ParamServerNative) {
         /** Parameter name too long (> 128) */
         PARAM_VALUE_TOO_LONG(6),
         /** New params have to be provided before the param set is locked down */
-        PARAM_PROVIDED_TOO_LATE(7);
+        PARAM_PROVIDED_TOO_LATE(7),
+        ;
 
         companion object {
-            fun fromValue(value: Int): Result = entries.find { it.value == value } ?: UNKNOWN
+            fun fromValue(value: Int): Result =
+                entries.find { it.value == value } ?: UNKNOWN
         }
     }
 
@@ -41,31 +51,45 @@ class ParamServer internal constructor(private val native: ParamServerNative) {
      * Type for integer parameters.
      *
      * @property name Name of the parameter
+     *
      * @property value Value of the parameter
      */
-    data class IntParam(val name: String, val value: Int)
+    data class IntParam(
+        val name: String,
+        val value: Int,
+    )
 
     /**
      * Type for float parameters.
      *
      * @property name Name of the parameter
+     *
      * @property value Value of the parameter
      */
-    data class FloatParam(val name: String, val value: Float)
+    data class FloatParam(
+        val name: String,
+        val value: Float,
+    )
 
     /**
      * Type for float parameters.
      *
      * @property name Name of the parameter
+     *
      * @property value Value of the parameter
      */
-    data class CustomParam(val name: String, val value: String)
+    data class CustomParam(
+        val name: String,
+        val value: String,
+    )
 
     /**
      * Type collecting all integer, float, and custom parameters.
      *
      * @property intParams Collection of all parameter names and values of type int
+     *
      * @property floatParams Collection of all parameter names and values of type float
+     *
      * @property customParams Collection of all parameter names and values of type custom
      */
     data class AllParams(
@@ -74,131 +98,157 @@ class ParamServer internal constructor(private val native: ParamServerNative) {
         val customParams: List<CustomParam> = emptyList(),
     )
 
-    /**
+/**
      * Set param protocol.
-     *
-     * The extended param protocol is used by default. This allows to use the previous/normal one.
-     *
-     * Note that camera definition files are meant to implement/use the extended protocol.
+     * 
+     *  The extended param protocol is used by default. This allows to use the previous/normal one.
+     * 
+     *  Note that camera definition files are meant to implement/use the extended protocol.
      *
      * @param extendedProtocol Use extended protocol
+     *
      * @return The result of the request.
      */
     fun setProtocol(extendedProtocol: Boolean): Result =
         Result.fromValue(native.setProtocol(extendedProtocol))
 
-    /**
+/**
      * Retrieve an int parameter.
-     *
-     * If the type is wrong, the result will be `WRONG_TYPE`.
+     * 
+     *  If the type is wrong, the result will be `WRONG_TYPE`.
      *
      * @param name Name of the parameter
+     *
      * @return Value of the requested parameter
      */
-    fun retrieveParamInt(name: String): Int = native.retrieveParamInt(name)
+    fun retrieveParamInt(name: String): Int =
+        native.retrieveParamInt(name)
 
-    /**
+/**
      * Provide an int parameter.
-     *
-     * If the type is wrong, the result will be `WRONG_TYPE`.
-     *
-     * Note that new params have to be provided upfront. Once a client has requested the param list,
-     * the indices are locked and no new params can be added. Providing an already-existing param
-     * still updates its value and announces the change to connected clients.
+     * 
+     *  If the type is wrong, the result will be `WRONG_TYPE`.
+     * 
+     *  Note that new params have to be provided upfront. Once a client has
+     *  requested the param list, the indices are locked and no new params can
+     *  be added. Providing an already-existing param still updates its value
+     *  and announces the change to connected clients.
      *
      * @param name Name of the parameter to provide
+     *
      * @param value Value the parameter should be set to
+     *
      * @return The result of the request.
      */
     fun provideParamInt(name: String, value: Int): Result =
         Result.fromValue(native.provideParamInt(name, value))
 
-    /**
+/**
      * Retrieve a float parameter.
-     *
-     * If the type is wrong, the result will be `WRONG_TYPE`.
+     * 
+     *  If the type is wrong, the result will be `WRONG_TYPE`.
      *
      * @param name Name of the parameter
+     *
      * @return Value of the requested parameter
      */
-    fun retrieveParamFloat(name: String): Float = native.retrieveParamFloat(name)
+    fun retrieveParamFloat(name: String): Float =
+        native.retrieveParamFloat(name)
 
-    /**
+/**
      * Provide a float parameter.
-     *
-     * If the type is wrong, the result will be `WRONG_TYPE`.
-     *
-     * Note that new params have to be provided upfront. Once a client has requested the param list,
-     * the indices are locked and no new params can be added. Providing an already-existing param
-     * still updates its value and announces the change to connected clients.
+     * 
+     *  If the type is wrong, the result will be `WRONG_TYPE`.
+     * 
+     *  Note that new params have to be provided upfront. Once a client has
+     *  requested the param list, the indices are locked and no new params can
+     *  be added. Providing an already-existing param still updates its value
+     *  and announces the change to connected clients.
      *
      * @param name Name of the parameter to provide
+     *
      * @param value Value the parameter should be set to
+     *
      * @return The result of the request.
      */
     fun provideParamFloat(name: String, value: Float): Result =
         Result.fromValue(native.provideParamFloat(name, value))
 
-    /**
+/**
      * Retrieve a custom parameter.
-     *
-     * If the type is wrong, the result will be `WRONG_TYPE`.
+     * 
+     *  If the type is wrong, the result will be `WRONG_TYPE`.
      *
      * @param name Name of the parameter
+     *
      * @return Value of the requested parameter
      */
-    fun retrieveParamCustom(name: String): String = native.retrieveParamCustom(name)
+    fun retrieveParamCustom(name: String): String =
+        native.retrieveParamCustom(name)
 
-    /**
+/**
      * Provide a custom parameter.
-     *
-     * If the type is wrong, the result will be `WRONG_TYPE`.
-     *
-     * Note that new params have to be provided upfront. Once a client has requested the param list,
-     * the indices are locked and no new params can be added. Providing an already-existing param
-     * still updates its value and announces the change to connected clients.
+     * 
+     *  If the type is wrong, the result will be `WRONG_TYPE`.
+     * 
+     *  Note that new params have to be provided upfront. Once a client has
+     *  requested the param list, the indices are locked and no new params can
+     *  be added. Providing an already-existing param still updates its value
+     *  and announces the change to connected clients.
      *
      * @param name Name of the parameter to provide
+     *
      * @param value Value the parameter should be set to
+     *
      * @return The result of the request.
      */
     fun provideParamCustom(name: String, value: String): Result =
         Result.fromValue(native.provideParamCustom(name, value))
 
-    /**
+/**
      * Retrieve all parameters.
      *
      * @return Collection of all parameters
      */
-    fun retrieveAllParams(): AllParams = native.retrieveAllParams()
+    fun retrieveAllParams(): AllParams =
+        native.retrieveAllParams()
 
-    /**
+/**
      * Subscribe to changed int param.
      *
      * @return Param that changed
      */
     fun subscribeChangedParamInt(): Flow<IntParam> = callbackFlow {
-        val subscriptionHandle = native.subscribeChangedParamInt() { value -> trySend(value) }
+        val subscriptionHandle = native.subscribeChangedParamInt(
+                    ) { value ->
+            trySend(value)
+        }
         awaitClose { native.unsubscribeChangedParamInt(subscriptionHandle) }
     }
 
-    /**
+/**
      * Subscribe to changed float param.
      *
      * @return Param that changed
      */
     fun subscribeChangedParamFloat(): Flow<FloatParam> = callbackFlow {
-        val subscriptionHandle = native.subscribeChangedParamFloat() { value -> trySend(value) }
+        val subscriptionHandle = native.subscribeChangedParamFloat(
+                    ) { value ->
+            trySend(value)
+        }
         awaitClose { native.unsubscribeChangedParamFloat(subscriptionHandle) }
     }
 
-    /**
+/**
      * Subscribe to changed custom param.
      *
      * @return Param that changed
      */
     fun subscribeChangedParamCustom(): Flow<CustomParam> = callbackFlow {
-        val subscriptionHandle = native.subscribeChangedParamCustom() { value -> trySend(value) }
+        val subscriptionHandle = native.subscribeChangedParamCustom(
+                    ) { value ->
+            trySend(value)
+        }
         awaitClose { native.unsubscribeChangedParamCustom(subscriptionHandle) }
     }
 
@@ -208,38 +258,28 @@ class ParamServer internal constructor(private val native: ParamServerNative) {
         native.destroy()
     }
 
-    class ParamServerException(val result: Result, message: String) : Exception(message)
+    class ParamServerException(
+        val result: Result,
+        message: String
+    ) : Exception(message)
+
 }
 
 internal interface ParamServerNative {
     fun setProtocol(extendedProtocol: Boolean): Int
-
     fun retrieveParamInt(name: String): Int
-
     fun provideParamInt(name: String, value: Int): Int
-
     fun retrieveParamFloat(name: String): Float
-
     fun provideParamFloat(name: String, value: Float): Int
-
     fun retrieveParamCustom(name: String): String
-
     fun provideParamCustom(name: String, value: String): Int
-
     fun retrieveAllParams(): ParamServer.AllParams
-
     fun subscribeChangedParamInt(callback: (ParamServer.IntParam) -> Unit): Long
-
     fun unsubscribeChangedParamInt(subscriptionHandle: Long)
-
     fun subscribeChangedParamFloat(callback: (ParamServer.FloatParam) -> Unit): Long
-
     fun unsubscribeChangedParamFloat(subscriptionHandle: Long)
-
     fun subscribeChangedParamCustom(callback: (ParamServer.CustomParam) -> Unit): Long
-
     fun unsubscribeChangedParamCustom(subscriptionHandle: Long)
-
     fun destroy()
 }
 

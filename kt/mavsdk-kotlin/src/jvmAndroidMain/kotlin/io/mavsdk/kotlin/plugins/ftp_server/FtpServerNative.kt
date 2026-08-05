@@ -9,22 +9,25 @@ import java.util.concurrent.locks.ReentrantReadWriteLock
 import kotlin.concurrent.read
 import kotlin.concurrent.write
 
-private class FtpServerNativeImpl(private val handle: Long) : FtpServerNative {
+private class FtpServerNativeImpl(
+    private val handle: Long
+) : FtpServerNative {
     // The read lock keeps `handle` alive for the duration of a native call; destroy()
     // takes the write lock, which waits for in-flight calls to finish. Readers do not
     // exclude each other, so independent calls on this plugin still run concurrently
     // and cancelling a subscription does not queue behind a slow blocking call.
     private val lifecycle = ReentrantReadWriteLock()
     @Volatile private var destroyed = false
+    private inline fun <Value> withOpen(action: () -> Value): Value =
+        lifecycle.read {
+            check(!destroyed) { "FtpServer is closed" }
+            action()
+        }
 
-    private inline fun <Value> withOpen(action: () -> Value): Value = lifecycle.read {
-        check(!destroyed) { "FtpServer is closed" }
-        action()
-    }
-
-    override fun setRootDir(path: String): Int = withOpen {
-        NativeFtpServer.setRootDir(handle, path)
-    }
+    override fun setRootDir(path: String): Int =
+        withOpen {
+            NativeFtpServer.setRootDir(handle, path)
+        }
 
     override fun destroy() {
         lifecycle.write {

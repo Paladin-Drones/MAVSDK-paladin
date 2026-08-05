@@ -5,11 +5,20 @@
 
 package io.mavsdk.kotlin.plugins.param
 
-/** Provide raw access to get and set parameters. */
-class Param internal constructor(private val native: ParamNative) {
+
+
+
+/**
+ * Provide raw access to get and set parameters.
+ */
+class Param internal constructor(
+    private val native: ParamNative
+) {
     private var closed = false
 
-    /** Possible results returned for param requests. */
+    /**
+     * Possible results returned for param requests.
+     */
     enum class Result(val value: Int) {
         /** Unknown result */
         UNKNOWN(0),
@@ -44,19 +53,24 @@ class Param internal constructor(private val native: ParamNative) {
         /** Parameter type does not match expected type */
         TYPE_MISMATCH(15),
         /** Parameter exists but reading failed */
-        READ_FAIL(16);
+        READ_FAIL(16),
+        ;
 
         companion object {
-            fun fromValue(value: Int): Result = entries.find { it.value == value } ?: UNKNOWN
+            fun fromValue(value: Int): Result =
+                entries.find { it.value == value } ?: UNKNOWN
         }
     }
 
-    /** Parameter version */
+    /**
+     * Parameter version
+     */
     enum class ProtocolVersion(val value: Int) {
         /** Original v1 version */
         V1(0),
         /** Extended param version */
-        EXT(1);
+        EXT(1),
+        ;
 
         companion object {
             fun fromValue(value: Int): ProtocolVersion =
@@ -68,31 +82,45 @@ class Param internal constructor(private val native: ParamNative) {
      * Type for integer parameters.
      *
      * @property name Name of the parameter
+     *
      * @property value Value of the parameter
      */
-    data class IntParam(val name: String, val value: Int)
+    data class IntParam(
+        val name: String,
+        val value: Int,
+    )
 
     /**
      * Type for float parameters.
      *
      * @property name Name of the parameter
+     *
      * @property value Value of the parameter
      */
-    data class FloatParam(val name: String, val value: Float)
+    data class FloatParam(
+        val name: String,
+        val value: Float,
+    )
 
     /**
      * Type for custom parameters
      *
      * @property name Name of the parameter
+     *
      * @property value Value of the parameter (max len 128 bytes)
      */
-    data class CustomParam(val name: String, val value: String)
+    data class CustomParam(
+        val name: String,
+        val value: String,
+    )
 
     /**
      * Type collecting all integer, float, and custom parameters.
      *
      * @property intParams Collection of all parameter names and values of type int
+     *
      * @property floatParams Collection of all parameter names and values of type float
+     *
      * @property customParams Collection of all parameter names and values of type custom
      */
     data class AllParams(
@@ -101,86 +129,101 @@ class Param internal constructor(private val native: ParamNative) {
         val customParams: List<CustomParam> = emptyList(),
     )
 
-    /**
+/**
      * Get an int parameter.
-     *
-     * If the type is wrong, the result will be `WRONG_TYPE`.
+     * 
+     *  If the type is wrong, the result will be `WRONG_TYPE`.
      *
      * @param name Name of the parameter
+     *
      * @return Value of the requested parameter
      */
-    fun getParamInt(name: String): Int = native.getParamInt(name)
+    fun getParamInt(name: String): Int =
+        native.getParamInt(name)
 
-    /**
+/**
      * Set an int parameter.
-     *
-     * If the type is wrong, the result will be `WRONG_TYPE`.
+     * 
+     *  If the type is wrong, the result will be `WRONG_TYPE`.
      *
      * @param name Name of the parameter to set
+     *
      * @param value Value the parameter should be set to
+     *
      * @return The result of the request.
      */
     fun setParamInt(name: String, value: Int): Result =
         Result.fromValue(native.setParamInt(name, value))
 
-    /**
+/**
      * Get a float parameter.
-     *
-     * If the type is wrong, the result will be `WRONG_TYPE`.
+     * 
+     *  If the type is wrong, the result will be `WRONG_TYPE`.
      *
      * @param name Name of the parameter
+     *
      * @return Value of the requested parameter
      */
-    fun getParamFloat(name: String): Float = native.getParamFloat(name)
+    fun getParamFloat(name: String): Float =
+        native.getParamFloat(name)
 
-    /**
+/**
      * Set a float parameter.
-     *
-     * If the type is wrong, the result will be `WRONG_TYPE`.
+     * 
+     *  If the type is wrong, the result will be `WRONG_TYPE`.
      *
      * @param name Name of the parameter to set
+     *
      * @param value Value the parameter should be set to
+     *
      * @return The result of the request.
      */
     fun setParamFloat(name: String, value: Float): Result =
         Result.fromValue(native.setParamFloat(name, value))
 
-    /**
+/**
      * Get a custom parameter.
-     *
-     * If the type is wrong, the result will be `WRONG_TYPE`.
+     * 
+     *  If the type is wrong, the result will be `WRONG_TYPE`.
      *
      * @param name Name of the parameter
+     *
      * @return Value of the requested parameter
      */
-    fun getParamCustom(name: String): String = native.getParamCustom(name)
+    fun getParamCustom(name: String): String =
+        native.getParamCustom(name)
 
-    /**
+/**
      * Set a custom parameter.
-     *
-     * If the type is wrong, the result will be `WRONG_TYPE`.
+     * 
+     *  If the type is wrong, the result will be `WRONG_TYPE`.
      *
      * @param name Name of the parameter to set
+     *
      * @param value Value the parameter should be set to
+     *
      * @return The result of the request.
      */
     fun setParamCustom(name: String, value: String): Result =
         Result.fromValue(native.setParamCustom(name, value))
 
-    /**
+/**
      * Get all parameters.
      *
      * @return Collection of all parameters
      */
-    fun getAllParams(): AllParams = native.getAllParams()
+    fun getAllParams(): AllParams =
+        native.getAllParams()
 
-    /**
+/**
      * Select component ID of parameter component to talk to and param protocol version.
-     *
-     * Default is the autopilot component (1), and Version (0).
+     * 
+     *  Default is the autopilot component (1), and Version (0).
      *
      * @param componentId MAVLink component Id of component to select
+     *
      * @param protocolVersion Protocol version
+     *
      * @return The result of the request.
      */
     fun selectComponent(componentId: Int, protocolVersion: ProtocolVersion): Result =
@@ -192,26 +235,22 @@ class Param internal constructor(private val native: ParamNative) {
         native.destroy()
     }
 
-    class ParamException(val result: Result, message: String) : Exception(message)
+    class ParamException(
+        val result: Result,
+        message: String
+    ) : Exception(message)
+
 }
 
 internal interface ParamNative {
     fun getParamInt(name: String): Int
-
     fun setParamInt(name: String, value: Int): Int
-
     fun getParamFloat(name: String): Float
-
     fun setParamFloat(name: String, value: Float): Int
-
     fun getParamCustom(name: String): String
-
     fun setParamCustom(name: String, value: String): Int
-
     fun getAllParams(): Param.AllParams
-
     fun selectComponent(componentId: Int, protocolVersion: Param.ProtocolVersion): Int
-
     fun destroy()
 }
 

@@ -5,15 +5,23 @@
 
 package io.mavsdk.kotlin.plugins.events
 
+
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 
-/** Get event notifications, such as takeoff, or arming checks */
-class Events internal constructor(private val native: EventsNative) {
+
+/**
+ * Get event notifications, such as takeoff, or arming checks
+ */
+class Events internal constructor(
+    private val native: EventsNative
+) {
     private var closed = false
 
-    /** Possible results returned */
+    /**
+     * Possible results returned
+     */
     enum class Result(val value: Int) {
         /** Successful result */
         SUCCESS(0),
@@ -32,14 +40,18 @@ class Events internal constructor(private val native: EventsNative) {
         /** No system available */
         NO_SYSTEM(7),
         /** Unknown result */
-        UNKNOWN(8);
+        UNKNOWN(8),
+        ;
 
         companion object {
-            fun fromValue(value: Int): Result = entries.find { it.value == value } ?: UNKNOWN
+            fun fromValue(value: Int): Result =
+                entries.find { it.value == value } ?: UNKNOWN
         }
     }
 
-    /** Log level type */
+    /**
+     * Log level type
+     */
     enum class LogLevel(val value: Int) {
         /** Emergency */
         EMERGENCY(0),
@@ -56,7 +68,8 @@ class Events internal constructor(private val native: EventsNative) {
         /** Info */
         INFO(6),
         /** Debug */
-        DEBUG(7);
+        DEBUG(7),
+        ;
 
         companion object {
             fun fromValue(value: Int): LogLevel =
@@ -68,10 +81,15 @@ class Events internal constructor(private val native: EventsNative) {
      * Event type
      *
      * @property compid The source component ID of the event
+     *
      * @property message Short, single-line message
+     *
      * @property description Detailed description (optional, might be multiple lines)
+     *
      * @property logLevel Log level of message
+     *
      * @property eventNamespace Namespace, e.g. "px4"
+     *
      * @property eventName Event name (unique within the namespace)
      */
     data class Event(
@@ -87,8 +105,11 @@ class Events internal constructor(private val native: EventsNative) {
      * Health and arming check problem type
      *
      * @property message Short, single-line message
+     *
      * @property description Detailed description (optional, might be multiple lines)
+     *
      * @property logLevel Log level of message
+     *
      * @property healthComponent Associated health component, e.g. "gps"
      */
     data class HealthAndArmingCheckProblem(
@@ -102,8 +123,9 @@ class Events internal constructor(private val native: EventsNative) {
      * Arming checks for a specific mode
      *
      * @property modeName Mode name, e.g. "Position"
-     * @property canArmOrRun If disarmed: indicates if arming is possible. If armed: indicates if
-     *   the mode can be selected
+     *
+     * @property canArmOrRun If disarmed: indicates if arming is possible. If armed: indicates if the mode can be selected
+     *
      * @property problems List of reported problems for the mode
      */
     data class HealthAndArmingCheckMode(
@@ -116,9 +138,13 @@ class Events internal constructor(private val native: EventsNative) {
      * Health component report type
      *
      * @property name Unique component name, e.g. "gps"
+     *
      * @property label Human readable label of the component, e.g. "GPS" or "Accelerometer"
+     *
      * @property isPresent If the component is present
+     *
      * @property hasError If the component has errors
+     *
      * @property hasWarning If the component has warnings
      */
     data class HealthComponentReport(
@@ -133,7 +159,9 @@ class Events internal constructor(private val native: EventsNative) {
      * Health and arming check report type
      *
      * @property currentModeIntention Report for currently intended mode
+     *
      * @property healthComponents Health components list (e.g. for "gps")
+     *
      * @property allProblems Complete list of problems
      */
     data class HealthAndArmingCheckReport(
@@ -142,27 +170,33 @@ class Events internal constructor(private val native: EventsNative) {
         val allProblems: List<HealthAndArmingCheckProblem> = emptyList(),
     )
 
-    /**
+/**
      * Subscribe to event updates.
      *
      * @return The event
      */
     fun subscribeEvents(): Flow<Event> = callbackFlow {
-        val subscriptionHandle = native.subscribeEvents() { value -> trySend(value) }
+        val subscriptionHandle = native.subscribeEvents(
+                    ) { value ->
+            trySend(value)
+        }
         awaitClose { native.unsubscribeEvents(subscriptionHandle) }
     }
 
-    /**
+/**
      * Subscribe to arming check updates.
      *
      * @return The report
      */
     fun subscribeHealthAndArmingChecks(): Flow<HealthAndArmingCheckReport> = callbackFlow {
-        val subscriptionHandle = native.subscribeHealthAndArmingChecks() { value -> trySend(value) }
+        val subscriptionHandle = native.subscribeHealthAndArmingChecks(
+                    ) { value ->
+            trySend(value)
+        }
         awaitClose { native.unsubscribeHealthAndArmingChecks(subscriptionHandle) }
     }
 
-    /**
+/**
      * Get the latest report.
      *
      * @return The report
@@ -176,20 +210,19 @@ class Events internal constructor(private val native: EventsNative) {
         native.destroy()
     }
 
-    class EventsException(val result: Result, message: String) : Exception(message)
+    class EventsException(
+        val result: Result,
+        message: String
+    ) : Exception(message)
+
 }
 
 internal interface EventsNative {
     fun subscribeEvents(callback: (Events.Event) -> Unit): Long
-
     fun unsubscribeEvents(subscriptionHandle: Long)
-
     fun subscribeHealthAndArmingChecks(callback: (Events.HealthAndArmingCheckReport) -> Unit): Long
-
     fun unsubscribeHealthAndArmingChecks(subscriptionHandle: Long)
-
     fun getHealthAndArmingChecksReport(): Events.HealthAndArmingCheckReport
-
     fun destroy()
 }
 

@@ -5,17 +5,25 @@
 
 package io.mavsdk.kotlin.plugins.mission
 
+
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.suspendCancellableCoroutine
 
-/** Enable waypoint missions. */
-class Mission internal constructor(private val native: MissionNative) {
+
+/**
+ * Enable waypoint missions.
+ */
+class Mission internal constructor(
+    private val native: MissionNative
+) {
     private var closed = false
 
-    /** Possible results returned for action requests. */
+    /**
+     * Possible results returned for action requests.
+     */
     enum class Result(val value: Int) {
         /** Unknown result */
         UNKNOWN(0),
@@ -48,14 +56,18 @@ class Mission internal constructor(private val native: MissionNative) {
         /** There was a protocol error */
         PROTOCOL_ERROR(14),
         /** The system does not support the MISSION_INT protocol */
-        INT_MESSAGES_NOT_SUPPORTED(15);
+        INT_MESSAGES_NOT_SUPPORTED(15),
+        ;
 
         companion object {
-            fun fromValue(value: Int): Result = entries.find { it.value == value } ?: UNKNOWN
+            fun fromValue(value: Int): Result =
+                entries.find { it.value == value } ?: UNKNOWN
         }
     }
 
-    /** Possible camera actions at a mission item. */
+    /**
+     * Possible camera actions at a mission item.
+     */
     enum class CameraAction(val value: Int) {
         /** No action */
         NONE(0),
@@ -72,7 +84,8 @@ class Mission internal constructor(private val native: MissionNative) {
         /** Start capturing photos at regular distance */
         START_PHOTO_DISTANCE(6),
         /** Stop capturing photos at regular distance */
-        STOP_PHOTO_DISTANCE(7);
+        STOP_PHOTO_DISTANCE(7),
+        ;
 
         companion object {
             fun fromValue(value: Int): CameraAction =
@@ -80,7 +93,9 @@ class Mission internal constructor(private val native: MissionNative) {
         }
     }
 
-    /** Possible vehicle actions at a mission item */
+    /**
+     * Possible vehicle actions at a mission item
+     */
     enum class VehicleAction(val value: Int) {
         /** No action */
         NONE(0),
@@ -91,7 +106,8 @@ class Mission internal constructor(private val native: MissionNative) {
         /** When a waypoint is reached vehicle will transition to fixed-wing mode */
         TRANSITION_TO_FW(3),
         /** When a waypoint is reached vehicle will transition to multi-copter mode */
-        TRANSITION_TO_MC(4);
+        TRANSITION_TO_MC(4),
+        ;
 
         companion object {
             fun fromValue(value: Int): VehicleAction =
@@ -101,27 +117,38 @@ class Mission internal constructor(private val native: MissionNative) {
 
     /**
      * Type representing a mission item.
-     *
-     * A MissionItem can contain a position and/or actions. Mission items are building blocks to
-     * assemble a mission, which can be sent to (or received from) a system. They cannot be used
-     * independently.
+     * 
+     *  A MissionItem can contain a position and/or actions.
+     *  Mission items are building blocks to assemble a mission,
+     *  which can be sent to (or received from) a system.
+     *  They cannot be used independently.
      *
      * @property latitudeDeg Latitude in degrees (range: -90 to +90)
+     *
      * @property longitudeDeg Longitude in degrees (range: -180 to +180)
+     *
      * @property relativeAltitudeM Altitude relative to takeoff altitude in metres
+     *
      * @property speedMS Speed to use after this mission item (in metres/second)
-     * @property isFlyThrough True will make the drone fly through without stopping, while false
-     *   will make the drone stop on the waypoint
+     *
+     * @property isFlyThrough True will make the drone fly through without stopping, while false will make the drone stop on the waypoint
+     *
      * @property gimbalPitchDeg Gimbal pitch (in degrees)
+     *
      * @property gimbalYawDeg Gimbal yaw (in degrees)
+     *
      * @property cameraAction Camera action to trigger at this mission item
+     *
      * @property loiterTimeS Loiter time (in seconds)
-     * @property cameraPhotoIntervalS Camera photo interval to use after this mission item (in
-     *   seconds)
+     *
+     * @property cameraPhotoIntervalS Camera photo interval to use after this mission item (in seconds)
+     *
      * @property acceptanceRadiusM Radius for completing a mission item (in metres)
+     *
      * @property yawDeg Absolute yaw angle (in degrees)
-     * @property cameraPhotoDistanceM Camera photo distance to use after this mission item (in
-     *   meters)
+     *
+     * @property cameraPhotoDistanceM Camera photo distance to use after this mission item (in meters)
+     *
      * @property vehicleAction Vehicle action to trigger at this mission item.
      */
     data class MissionItem(
@@ -146,30 +173,40 @@ class Mission internal constructor(private val native: MissionNative) {
      *
      * @property missionItems The mission items
      */
-    data class MissionPlan(val missionItems: List<MissionItem> = emptyList())
+    data class MissionPlan(
+        val missionItems: List<MissionItem> = emptyList(),
+    )
 
     /**
      * Mission progress type.
      *
-     * @property current Current mission item index (0-based), if equal to total, the mission is
-     *   finished
+     * @property current Current mission item index (0-based), if equal to total, the mission is finished
+     *
      * @property total Total number of mission items
      */
-    data class MissionProgress(val current: Int, val total: Int)
+    data class MissionProgress(
+        val current: Int,
+        val total: Int,
+    )
 
     /**
      * Progress data coming from mission upload.
      *
      * @property progress Progress (0..1.0)
      */
-    data class ProgressData(val progress: Float)
+    data class ProgressData(
+        val progress: Float,
+    )
 
     /**
      * Progress data coming from mission download, or the mission itself (if the transfer succeeds).
      *
      * @property hasProgress Whether this ProgressData contains a 'progress' status or not
+     *
      * @property progress Progress (0..1.0)
+     *
      * @property hasMission Whether this ProgressData contains a 'mission_plan' or not
+     *
      * @property missionPlan Mission plan
      */
     data class ProgressDataOrMission(
@@ -179,40 +216,40 @@ class Mission internal constructor(private val native: MissionNative) {
         val missionPlan: MissionPlan,
     )
 
-    /**
+/**
      * Upload a list of mission items to the system.
-     *
-     * The mission items are uploaded to a drone. Once uploaded the mission can be started and
-     * executed even if the connection is lost.
+     * 
+     *  The mission items are uploaded to a drone. Once uploaded the mission can be started and
+     *  executed even if the connection is lost.
      *
      * @param missionPlan The mission plan
+     *
      * @return The result of the request.
      */
     suspend fun uploadMission(missionPlan: MissionPlan): Result =
         suspendCancellableCoroutine { continuation ->
             val callbackGuard = MissionCallbackGuard()
-            native.uploadMissionAsync(missionPlan) { result ->
+            native.uploadMissionAsync(missionPlan, ) { result ->
                 val parsedResult = Result.fromValue(result)
-                if (
-                    continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()
-                ) {
+                if (continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()) {
                     continuation.resume(parsedResult)
                 }
             }
         }
 
-    /**
+/**
      * Upload a list of mission items to the system and report upload progress.
-     *
-     * The mission items are uploaded to a drone. Once uploaded the mission can be started and
-     * executed even if the connection is lost.
+     * 
+     *  The mission items are uploaded to a drone. Once uploaded the mission can be started and
+     *  executed even if the connection is lost.
      *
      * @param missionPlan The mission plan
+     *
      * @return The progress data
      */
     fun uploadMissionWithProgress(missionPlan: MissionPlan): Flow<kotlin.Result<ProgressData>> =
         callbackFlow {
-            native.uploadMissionWithProgressAsync(missionPlan) { result, value ->
+            native.uploadMissionWithProgressAsync(missionPlan, ) { result, value ->
                 val parsedResult = Result.fromValue(result)
                 when {
                     parsedResult == Result.NEXT -> trySend(kotlin.Result.success(value))
@@ -222,7 +259,7 @@ class Mission internal constructor(private val native: MissionNative) {
                             kotlin.Result.failure(
                                 MissionException(
                                     parsedResult,
-                                    "uploadMissionWithProgress failed: ${parsedResult.name}",
+                                    "uploadMissionWithProgress failed: ${parsedResult.name}"
                                 )
                             )
                         )
@@ -233,17 +270,19 @@ class Mission internal constructor(private val native: MissionNative) {
             awaitClose {}
         }
 
-    /**
+/**
      * Cancel an ongoing mission upload.
      *
      * @return The result of the request.
      */
-    fun cancelMissionUpload(): Result = Result.fromValue(native.cancelMissionUpload())
+    fun cancelMissionUpload(): Result =
+        Result.fromValue(native.cancelMissionUpload())
 
-    /**
+/**
      * Download a list of mission items from the system (asynchronous).
-     *
-     * Will fail if any of the downloaded mission items are not supported by the MAVSDK API.
+     * 
+     *  Will fail if any of the downloaded mission items are not supported
+     *  by the MAVSDK API.
      *
      * @return The mission plan
      */
@@ -260,7 +299,7 @@ class Mission internal constructor(private val native: MissionNative) {
                             kotlin.Result.failure(
                                 MissionException(
                                     parsedResult,
-                                    "downloadMission failed: ${parsedResult.name}",
+                                    "downloadMission failed: ${parsedResult.name}"
                                 )
                             )
                         )
@@ -269,159 +308,172 @@ class Mission internal constructor(private val native: MissionNative) {
             }
         }
 
-    /**
+/**
      * Download a list of mission items from the system (asynchronous) and report progress.
-     *
-     * Will fail if any of the downloaded mission items are not supported by the MAVSDK API.
+     * 
+     *  Will fail if any of the downloaded mission items are not supported
+     *  by the MAVSDK API.
      *
      * @return The progress data, or the mission plan (when the download is finished)
      */
-    fun downloadMissionWithProgress(): Flow<kotlin.Result<ProgressDataOrMission>> = callbackFlow {
-        native.downloadMissionWithProgressAsync() { result, value ->
-            val parsedResult = Result.fromValue(result)
-            when {
-                parsedResult == Result.NEXT -> trySend(kotlin.Result.success(value))
-                parsedResult == Result.SUCCESS -> close()
-                else -> {
-                    trySend(
-                        kotlin.Result.failure(
-                            MissionException(
-                                parsedResult,
-                                "downloadMissionWithProgress failed: ${parsedResult.name}",
+    fun downloadMissionWithProgress(): Flow<kotlin.Result<ProgressDataOrMission>> =
+        callbackFlow {
+            native.downloadMissionWithProgressAsync() { result, value ->
+                val parsedResult = Result.fromValue(result)
+                when {
+                    parsedResult == Result.NEXT -> trySend(kotlin.Result.success(value))
+                    parsedResult == Result.SUCCESS -> close()
+                    else -> {
+                        trySend(
+                            kotlin.Result.failure(
+                                MissionException(
+                                    parsedResult,
+                                    "downloadMissionWithProgress failed: ${parsedResult.name}"
+                                )
                             )
                         )
-                    )
-                    close()
+                        close()
+                    }
                 }
             }
+            awaitClose {}
         }
-        awaitClose {}
-    }
 
-    /**
+/**
      * Cancel an ongoing mission download.
      *
      * @return The result of the request.
      */
-    fun cancelMissionDownload(): Result = Result.fromValue(native.cancelMissionDownload())
+    fun cancelMissionDownload(): Result =
+        Result.fromValue(native.cancelMissionDownload())
 
-    /**
+/**
      * Start the mission.
-     *
-     * A mission must be uploaded to the vehicle before this can be called.
-     *
-     * @return The result of the request.
-     */
-    suspend fun startMission(): Result = suspendCancellableCoroutine { continuation ->
-        val callbackGuard = MissionCallbackGuard()
-        native.startMissionAsync() { result ->
-            val parsedResult = Result.fromValue(result)
-            if (continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()) {
-                continuation.resume(parsedResult)
-            }
-        }
-    }
-
-    /**
-     * Pause the mission.
-     *
-     * Pausing the mission puts the vehicle into
-     * [HOLD mode](https://docs.px4.io/main/en/flight_modes_mc/hold.html). A multicopter should just
-     * hover at the spot while a fixedwing vehicle should loiter around the location where it
-     * paused.
+     * 
+     *  A mission must be uploaded to the vehicle before this can be called.
      *
      * @return The result of the request.
      */
-    suspend fun pauseMission(): Result = suspendCancellableCoroutine { continuation ->
-        val callbackGuard = MissionCallbackGuard()
-        native.pauseMissionAsync() { result ->
-            val parsedResult = Result.fromValue(result)
-            if (continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()) {
-                continuation.resume(parsedResult)
-            }
-        }
-    }
-
-    /**
-     * Clear the mission saved on the vehicle.
-     *
-     * @return The result of the request.
-     */
-    suspend fun clearMission(): Result = suspendCancellableCoroutine { continuation ->
-        val callbackGuard = MissionCallbackGuard()
-        native.clearMissionAsync() { result ->
-            val parsedResult = Result.fromValue(result)
-            if (continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()) {
-                continuation.resume(parsedResult)
-            }
-        }
-    }
-
-    /**
-     * Sets the mission item index to go to.
-     *
-     * By setting the current index to 0, the mission is restarted from the beginning. If it is set
-     * to a specific index of a mission item, the mission will be set to this item.
-     *
-     * Note that this is not necessarily true for general missions using MAVLink if loop counters
-     * are used.
-     *
-     * @param index Index of the mission item to be set as the next one (0-based)
-     * @return The result of the request.
-     */
-    suspend fun setCurrentMissionItem(index: Int): Result =
+    suspend fun startMission(): Result =
         suspendCancellableCoroutine { continuation ->
             val callbackGuard = MissionCallbackGuard()
-            native.setCurrentMissionItemAsync(index) { result ->
+            native.startMissionAsync() { result ->
                 val parsedResult = Result.fromValue(result)
-                if (
-                    continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()
-                ) {
+                if (continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()) {
                     continuation.resume(parsedResult)
                 }
             }
         }
 
-    /**
+/**
+     * Pause the mission.
+     * 
+     *  Pausing the mission puts the vehicle into
+     *  [HOLD mode](https://docs.px4.io/main/en/flight_modes_mc/hold.html).
+     *  A multicopter should just hover at the spot while a fixedwing vehicle should loiter
+     *  around the location where it paused.
+     *
+     * @return The result of the request.
+     */
+    suspend fun pauseMission(): Result =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = MissionCallbackGuard()
+            native.pauseMissionAsync() { result ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()) {
+                    continuation.resume(parsedResult)
+                }
+            }
+        }
+
+/**
+     * Clear the mission saved on the vehicle.
+     *
+     * @return The result of the request.
+     */
+    suspend fun clearMission(): Result =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = MissionCallbackGuard()
+            native.clearMissionAsync() { result ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()) {
+                    continuation.resume(parsedResult)
+                }
+            }
+        }
+
+/**
+     * Sets the mission item index to go to.
+     * 
+     *  By setting the current index to 0, the mission is restarted from the beginning. If it is set
+     *  to a specific index of a mission item, the mission will be set to this item.
+     * 
+     *  Note that this is not necessarily true for general missions using MAVLink if loop counters
+     *  are used.
+     *
+     * @param index Index of the mission item to be set as the next one (0-based)
+     *
+     * @return The result of the request.
+     */
+    suspend fun setCurrentMissionItem(index: Int): Result =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = MissionCallbackGuard()
+            native.setCurrentMissionItemAsync(index, ) { result ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()) {
+                    continuation.resume(parsedResult)
+                }
+            }
+        }
+
+/**
      * Check if the mission has been finished.
      *
      * @return True if the mission is finished and the last mission item has been reached
      */
-    fun isMissionFinished(): Boolean = native.isMissionFinished()
+    fun isMissionFinished(): Boolean =
+        native.isMissionFinished()
 
-    /**
+/**
      * Subscribe to mission progress updates.
      *
      * @return Mission progress
      */
-    fun missionProgress(): MissionProgress = native.missionProgress()
+    fun missionProgress(): MissionProgress =
+        native.missionProgress()
 
-    /**
+/**
      * Subscribe to mission progress updates.
      *
      * @return Mission progress
      */
     fun subscribeMissionProgress(): Flow<MissionProgress> = callbackFlow {
-        val subscriptionHandle = native.subscribeMissionProgress() { value -> trySend(value) }
+        val subscriptionHandle = native.subscribeMissionProgress(
+                    ) { value ->
+            trySend(value)
+        }
         awaitClose { native.unsubscribeMissionProgress(subscriptionHandle) }
     }
 
-    /**
+/**
      * Get whether to trigger Return-to-Launch (RTL) after mission is complete.
-     *
-     * Before getting this option, it needs to be set, or a mission needs to be downloaded.
+     * 
+     *  Before getting this option, it needs to be set, or a mission
+     *  needs to be downloaded.
      *
      * @return If true, trigger an RTL at the end of the mission
      */
-    fun getReturnToLaunchAfterMission(): Boolean = native.getReturnToLaunchAfterMission()
+    fun getReturnToLaunchAfterMission(): Boolean =
+        native.getReturnToLaunchAfterMission()
 
-    /**
+/**
      * Set whether to trigger Return-to-Launch (RTL) after the mission is complete.
-     *
-     * This will only take effect for the next mission upload, meaning that the mission may have to
-     * be uploaded again.
+     * 
+     *  This will only take effect for the next mission upload, meaning that
+     *  the mission may have to be uploaded again.
      *
      * @param enable If true, trigger an RTL at the end of the mission
+     *
      * @return The result of the request.
      */
     fun setReturnToLaunchAfterMission(enable: Boolean): Result =
@@ -433,45 +485,30 @@ class Mission internal constructor(private val native: MissionNative) {
         native.destroy()
     }
 
-    class MissionException(val result: Result, message: String) : Exception(message)
+    class MissionException(
+        val result: Result,
+        message: String
+    ) : Exception(message)
+
 }
 
 internal interface MissionNative {
     fun uploadMissionAsync(missionPlan: Mission.MissionPlan, callback: (Int) -> Unit)
-
-    fun uploadMissionWithProgressAsync(
-        missionPlan: Mission.MissionPlan,
-        callback: (Int, Mission.ProgressData) -> Unit,
-    )
-
+    fun uploadMissionWithProgressAsync(missionPlan: Mission.MissionPlan, callback: (Int, Mission.ProgressData) -> Unit)
     fun cancelMissionUpload(): Int
-
     fun downloadMissionAsync(callback: (Int, Mission.MissionPlan) -> Unit)
-
     fun downloadMissionWithProgressAsync(callback: (Int, Mission.ProgressDataOrMission) -> Unit)
-
     fun cancelMissionDownload(): Int
-
     fun startMissionAsync(callback: (Int) -> Unit)
-
     fun pauseMissionAsync(callback: (Int) -> Unit)
-
     fun clearMissionAsync(callback: (Int) -> Unit)
-
     fun setCurrentMissionItemAsync(index: Int, callback: (Int) -> Unit)
-
     fun isMissionFinished(): Boolean
-
     fun missionProgress(): Mission.MissionProgress
-
     fun subscribeMissionProgress(callback: (Mission.MissionProgress) -> Unit): Long
-
     fun unsubscribeMissionProgress(subscriptionHandle: Long)
-
     fun getReturnToLaunchAfterMission(): Boolean
-
     fun setReturnToLaunchAfterMission(enable: Boolean): Int
-
     fun destroy()
 }
 

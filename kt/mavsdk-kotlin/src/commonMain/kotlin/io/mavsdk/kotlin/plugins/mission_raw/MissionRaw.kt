@@ -5,17 +5,25 @@
 
 package io.mavsdk.kotlin.plugins.mission_raw
 
+
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.suspendCancellableCoroutine
 
-/** Enable raw missions as exposed by MAVLink. */
-class MissionRaw internal constructor(private val native: MissionRawNative) {
+
+/**
+ * Enable raw missions as exposed by MAVLink.
+ */
+class MissionRaw internal constructor(
+    private val native: MissionRawNative
+) {
     private var closed = false
 
-    /** Possible results returned for action requests. */
+    /**
+     * Possible results returned for action requests.
+     */
     enum class Result(val value: Int) {
         /** Unknown result */
         UNKNOWN(0),
@@ -60,10 +68,12 @@ class MissionRaw internal constructor(private val native: MissionRawNative) {
         /** Failed to parse the Mission Planner plan */
         FAILED_TO_PARSE_MISSION_PLANNER_PLAN(20),
         /** Intermediate message showing progress */
-        NEXT(21);
+        NEXT(21),
+        ;
 
         companion object {
-            fun fromValue(value: Int): Result = entries.find { it.value == value } ?: UNKNOWN
+            fun fromValue(value: Int): Result =
+                entries.find { it.value == value } ?: UNKNOWN
         }
     }
 
@@ -71,19 +81,29 @@ class MissionRaw internal constructor(private val native: MissionRawNative) {
      * Mission item exactly identical to MAVLink MISSION_ITEM_INT.
      *
      * @property seq Sequence (uint16_t)
+     *
      * @property frame The coordinate system of the waypoint (actually uint8_t)
+     *
      * @property command The scheduled action for the waypoint (actually uint16_t)
+     *
      * @property current false:0, true:1 (actually uint8_t)
+     *
      * @property autocontinue Autocontinue to next waypoint (actually uint8_t)
+     *
      * @property param1 PARAM1, see MAV_CMD enum
+     *
      * @property param2 PARAM2, see MAV_CMD enum
+     *
      * @property param3 PARAM3, see MAV_CMD enum
+     *
      * @property param4 PARAM4, see MAV_CMD enum
+     *
      * @property x PARAM5 / local: x position in meters * 1e4, global: latitude in degrees * 10^7
-     * @property y PARAM6 / y position: local: x position in meters * 1e4, global: longitude in
-     *   degrees *10^7
-     * @property z PARAM7 / local: Z coordinate, global: altitude (relative or absolute, depending
-     *   on frame)
+     *
+     * @property y PARAM6 / y position: local: x position in meters * 1e4, global: longitude in degrees *10^7
+     *
+     * @property z PARAM7 / local: Z coordinate, global: altitude (relative or absolute, depending on frame)
+     *
      * @property missionType Mission type (actually uint8_t)
      */
     data class MissionItem(
@@ -107,22 +127,29 @@ class MissionRaw internal constructor(private val native: MissionRawNative) {
      *
      * @property missionItems The mission items
      */
-    data class MissionPlan(val missionItems: List<MissionItem> = emptyList())
+    data class MissionPlan(
+        val missionItems: List<MissionItem> = emptyList(),
+    )
 
     /**
      * Mission progress type.
      *
-     * @property current Current mission item index (0-based), if equal to total, the mission is
-     *   finished
+     * @property current Current mission item index (0-based), if equal to total, the mission is finished
+     *
      * @property total Total number of mission items
      */
-    data class MissionProgress(val current: Int, val total: Int)
+    data class MissionProgress(
+        val current: Int,
+        val total: Int,
+    )
 
     /**
      * Mission import data
      *
      * @property missionItems Mission items
+     *
      * @property geofenceItems Geofence items
+     *
      * @property rallyItems Rally items
      */
     data class MissionImportData(
@@ -136,39 +163,41 @@ class MissionRaw internal constructor(private val native: MissionRawNative) {
      *
      * @property progress Progress (0..1.0)
      */
-    data class ProgressData(val progress: Float)
+    data class ProgressData(
+        val progress: Float,
+    )
 
-    /**
+/**
      * Upload a list of raw mission items to the system.
-     *
-     * The raw mission items are uploaded to a drone. Once uploaded the mission can be started and
-     * executed even if the connection is lost.
+     * 
+     *  The raw mission items are uploaded to a drone. Once uploaded the mission
+     *  can be started and executed even if the connection is lost.
      *
      * @param missionItems The mission items
+     *
      * @return The result of the request.
      */
     suspend fun uploadMission(missionItems: List<MissionItem>): Result =
         suspendCancellableCoroutine { continuation ->
             val callbackGuard = MissionRawCallbackGuard()
-            native.uploadMissionAsync(missionItems) { result ->
+            native.uploadMissionAsync(missionItems, ) { result ->
                 val parsedResult = Result.fromValue(result)
-                if (
-                    continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()
-                ) {
+                if (continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()) {
                     continuation.resume(parsedResult)
                 }
             }
         }
 
-    /**
+/**
      * Upload a list of raw mission items and report upload progress.
      *
      * @param missionPlan The mission plan
+     *
      * @return The progress data
      */
     fun uploadMissionWithProgress(missionPlan: MissionPlan): Flow<kotlin.Result<ProgressData>> =
         callbackFlow {
-            native.uploadMissionWithProgressAsync(missionPlan) { result, value ->
+            native.uploadMissionWithProgressAsync(missionPlan, ) { result, value ->
                 val parsedResult = Result.fromValue(result)
                 when {
                     parsedResult == Result.NEXT -> trySend(kotlin.Result.success(value))
@@ -178,7 +207,7 @@ class MissionRaw internal constructor(private val native: MissionRawNative) {
                             kotlin.Result.failure(
                                 MissionRawException(
                                     parsedResult,
-                                    "uploadMissionWithProgress failed: ${parsedResult.name}",
+                                    "uploadMissionWithProgress failed: ${parsedResult.name}"
                                 )
                             )
                         )
@@ -189,52 +218,51 @@ class MissionRaw internal constructor(private val native: MissionRawNative) {
             awaitClose {}
         }
 
-    /**
+/**
      * Upload a list of geofence items to the system.
      *
      * @param missionItems The mission items
+     *
      * @return The result of the request.
      */
     suspend fun uploadGeofence(missionItems: List<MissionItem>): Result =
         suspendCancellableCoroutine { continuation ->
             val callbackGuard = MissionRawCallbackGuard()
-            native.uploadGeofenceAsync(missionItems) { result ->
+            native.uploadGeofenceAsync(missionItems, ) { result ->
                 val parsedResult = Result.fromValue(result)
-                if (
-                    continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()
-                ) {
+                if (continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()) {
                     continuation.resume(parsedResult)
                 }
             }
         }
 
-    /**
+/**
      * Upload a list of rally point items to the system.
      *
      * @param missionItems The mission items
+     *
      * @return The result of the request.
      */
     suspend fun uploadRallyPoints(missionItems: List<MissionItem>): Result =
         suspendCancellableCoroutine { continuation ->
             val callbackGuard = MissionRawCallbackGuard()
-            native.uploadRallyPointsAsync(missionItems) { result ->
+            native.uploadRallyPointsAsync(missionItems, ) { result ->
                 val parsedResult = Result.fromValue(result)
-                if (
-                    continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()
-                ) {
+                if (continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()) {
                     continuation.resume(parsedResult)
                 }
             }
         }
 
-    /**
+/**
      * Cancel an ongoing mission upload.
      *
      * @return The result of the request.
      */
-    fun cancelMissionUpload(): Result = Result.fromValue(native.cancelMissionUpload())
+    fun cancelMissionUpload(): Result =
+        Result.fromValue(native.cancelMissionUpload())
 
-    /**
+/**
      * Download a list of raw mission items from the system (asynchronous).
      *
      * @return The mission items
@@ -252,7 +280,7 @@ class MissionRaw internal constructor(private val native: MissionRawNative) {
                             kotlin.Result.failure(
                                 MissionRawException(
                                     parsedResult,
-                                    "downloadMission failed: ${parsedResult.name}",
+                                    "downloadMission failed: ${parsedResult.name}"
                                 )
                             )
                         )
@@ -261,7 +289,7 @@ class MissionRaw internal constructor(private val native: MissionRawNative) {
             }
         }
 
-    /**
+/**
      * Download a list of raw geofence items from the system (asynchronous).
      *
      * @return The geofence items
@@ -279,7 +307,7 @@ class MissionRaw internal constructor(private val native: MissionRawNative) {
                             kotlin.Result.failure(
                                 MissionRawException(
                                     parsedResult,
-                                    "downloadGeofence failed: ${parsedResult.name}",
+                                    "downloadGeofence failed: ${parsedResult.name}"
                                 )
                             )
                         )
@@ -288,7 +316,7 @@ class MissionRaw internal constructor(private val native: MissionRawNative) {
             }
         }
 
-    /**
+/**
      * Download a list of raw rallypoint items from the system (asynchronous).
      *
      * @return The rallypoint items
@@ -306,7 +334,7 @@ class MissionRaw internal constructor(private val native: MissionRawNative) {
                             kotlin.Result.failure(
                                 MissionRawException(
                                     parsedResult,
-                                    "downloadRallypoints failed: ${parsedResult.name}",
+                                    "downloadRallypoints failed: ${parsedResult.name}"
                                 )
                             )
                         )
@@ -315,180 +343,198 @@ class MissionRaw internal constructor(private val native: MissionRawNative) {
             }
         }
 
-    /**
+/**
      * Cancel an ongoing mission download.
      *
      * @return The result of the request.
      */
-    fun cancelMissionDownload(): Result = Result.fromValue(native.cancelMissionDownload())
+    fun cancelMissionDownload(): Result =
+        Result.fromValue(native.cancelMissionDownload())
 
-    /**
+/**
      * Start the mission.
-     *
-     * A mission must be uploaded to the vehicle before this can be called.
-     *
-     * @return The result of the request.
-     */
-    suspend fun startMission(): Result = suspendCancellableCoroutine { continuation ->
-        val callbackGuard = MissionRawCallbackGuard()
-        native.startMissionAsync() { result ->
-            val parsedResult = Result.fromValue(result)
-            if (continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()) {
-                continuation.resume(parsedResult)
-            }
-        }
-    }
-
-    /**
-     * Pause the mission.
-     *
-     * Pausing the mission puts the vehicle into
-     * [HOLD mode](https://docs.px4.io/main/en/flight_modes_mc/hold.html). A multicopter should just
-     * hover at the spot while a fixedwing vehicle should loiter around the location where it
-     * paused.
+     * 
+     *  A mission must be uploaded to the vehicle before this can be called.
      *
      * @return The result of the request.
      */
-    suspend fun pauseMission(): Result = suspendCancellableCoroutine { continuation ->
-        val callbackGuard = MissionRawCallbackGuard()
-        native.pauseMissionAsync() { result ->
-            val parsedResult = Result.fromValue(result)
-            if (continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()) {
-                continuation.resume(parsedResult)
-            }
-        }
-    }
-
-    /**
-     * Clear the mission saved on the vehicle.
-     *
-     * @return The result of the request.
-     */
-    suspend fun clearMission(): Result = suspendCancellableCoroutine { continuation ->
-        val callbackGuard = MissionRawCallbackGuard()
-        native.clearMissionAsync() { result ->
-            val parsedResult = Result.fromValue(result)
-            if (continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()) {
-                continuation.resume(parsedResult)
-            }
-        }
-    }
-
-    /**
-     * Sets the raw mission item index to go to.
-     *
-     * By setting the current index to 0, the mission is restarted from the beginning. If it is set
-     * to a specific index of a raw mission item, the mission will be set to this item.
-     *
-     * @param index Index of the mission item to be set as the next one (0-based)
-     * @return The result of the request.
-     */
-    suspend fun setCurrentMissionItem(index: Int): Result =
+    suspend fun startMission(): Result =
         suspendCancellableCoroutine { continuation ->
             val callbackGuard = MissionRawCallbackGuard()
-            native.setCurrentMissionItemAsync(index) { result ->
+            native.startMissionAsync() { result ->
                 val parsedResult = Result.fromValue(result)
-                if (
-                    continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()
-                ) {
+                if (continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()) {
                     continuation.resume(parsedResult)
                 }
             }
         }
 
-    /**
+/**
+     * Pause the mission.
+     * 
+     *  Pausing the mission puts the vehicle into
+     *  [HOLD mode](https://docs.px4.io/main/en/flight_modes_mc/hold.html).
+     *  A multicopter should just hover at the spot while a fixedwing vehicle should loiter
+     *  around the location where it paused.
+     *
+     * @return The result of the request.
+     */
+    suspend fun pauseMission(): Result =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = MissionRawCallbackGuard()
+            native.pauseMissionAsync() { result ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()) {
+                    continuation.resume(parsedResult)
+                }
+            }
+        }
+
+/**
+     * Clear the mission saved on the vehicle.
+     *
+     * @return The result of the request.
+     */
+    suspend fun clearMission(): Result =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = MissionRawCallbackGuard()
+            native.clearMissionAsync() { result ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()) {
+                    continuation.resume(parsedResult)
+                }
+            }
+        }
+
+/**
+     * Sets the raw mission item index to go to.
+     * 
+     *  By setting the current index to 0, the mission is restarted from the beginning. If it is set
+     *  to a specific index of a raw mission item, the mission will be set to this item.
+     *
+     * @param index Index of the mission item to be set as the next one (0-based)
+     *
+     * @return The result of the request.
+     */
+    suspend fun setCurrentMissionItem(index: Int): Result =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = MissionRawCallbackGuard()
+            native.setCurrentMissionItemAsync(index, ) { result ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && parsedResult != Result.NEXT && callbackGuard.tryClaim()) {
+                    continuation.resume(parsedResult)
+                }
+            }
+        }
+
+/**
      * Subscribe to mission progress updates.
      *
      * @return Mission progress
      */
-    fun missionProgress(): MissionProgress = native.missionProgress()
+    fun missionProgress(): MissionProgress =
+        native.missionProgress()
 
-    /**
+/**
      * Subscribe to mission progress updates.
      *
      * @return Mission progress
      */
     fun subscribeMissionProgress(): Flow<MissionProgress> = callbackFlow {
-        val subscriptionHandle = native.subscribeMissionProgress() { value -> trySend(value) }
+        val subscriptionHandle = native.subscribeMissionProgress(
+                    ) { value ->
+            trySend(value)
+        }
         awaitClose { native.unsubscribeMissionProgress(subscriptionHandle) }
     }
 
-    /**
+/**
      * Subscribes to mission changed.
+     * 
+     *  This notification can be used to be informed if a ground station has
+     *  been uploaded or changed by a ground station or companion computer.
+     * 
+     *  @param callback Callback to notify about change.
      *
-     * This notification can be used to be informed if a ground station has been uploaded or changed
-     * by a ground station or companion computer.
-     *
-     * @param callback Callback to notify about change.
      * @return Mission has changed
      */
     fun subscribeMissionChanged(): Flow<Boolean> = callbackFlow {
-        val subscriptionHandle = native.subscribeMissionChanged() { value -> trySend(value) }
+        val subscriptionHandle = native.subscribeMissionChanged(
+                    ) { value ->
+            trySend(value)
+        }
         awaitClose { native.unsubscribeMissionChanged(subscriptionHandle) }
     }
 
-    /**
+/**
      * Import a QGroundControl missions in JSON .plan format, from a file.
-     *
-     * Supported:
-     * - Waypoints
-     * - Survey Not supported:
-     * - Structure Scan
+     * 
+     *  Supported:
+     *  - Waypoints
+     *  - Survey
+     *  Not supported:
+     *  - Structure Scan
      *
      * @param qgcPlanPath File path of the QGC plan
+     *
      * @return The imported mission data
      */
     fun importQgroundcontrolMission(qgcPlanPath: String): MissionImportData =
         native.importQgroundcontrolMission(qgcPlanPath)
 
-    /**
+/**
      * Import a QGroundControl missions in JSON .plan format, from a string.
-     *
-     * Supported:
-     * - Waypoints
-     * - Survey Not supported:
-     * - Structure Scan
+     * 
+     *  Supported:
+     *  - Waypoints
+     *  - Survey
+     *  Not supported:
+     *  - Structure Scan
      *
      * @param qgcPlan QGC plan as string
+     *
      * @return The imported mission data
      */
     fun importQgroundcontrolMissionFromString(qgcPlan: String): MissionImportData =
         native.importQgroundcontrolMissionFromString(qgcPlan)
 
-    /**
+/**
      * Import a Mission Planner mission in QGC WPL 110 format, from a file.
-     *
-     * Supported:
-     * - Waypoints
-     * - ArduPilot home position handling
+     * 
+     *  Supported:
+     *  - Waypoints
+     *  - ArduPilot home position handling
      *
      * @param missionPlannerPath File path of the Mission Planner mission file
+     *
      * @return The imported mission data
      */
     fun importMissionPlannerMission(missionPlannerPath: String): MissionImportData =
         native.importMissionPlannerMission(missionPlannerPath)
 
-    /**
+/**
      * Import a Mission Planner mission in QGC WPL 110 format, from a string.
-     *
-     * Supported:
-     * - Waypoints
-     * - ArduPilot home position handling
+     * 
+     *  Supported:
+     *  - Waypoints
+     *  - ArduPilot home position handling
      *
      * @param missionPlannerMission Mission Planner mission as string
+     *
      * @return The imported mission data
      */
     fun importMissionPlannerMissionFromString(missionPlannerMission: String): MissionImportData =
         native.importMissionPlannerMissionFromString(missionPlannerMission)
 
-    /**
+/**
      * Check if the mission is finished.
-     *
-     * Returns true if the mission is finished, false otherwise.
+     * 
+     *  Returns true if the mission is finished, false otherwise.
      *
      * @return True if the mission is finished, false otherwise
      */
-    fun isMissionFinished(): Boolean = native.isMissionFinished()
+    fun isMissionFinished(): Boolean =
+        native.isMissionFinished()
 
     internal fun destroy() {
         if (closed) return
@@ -496,61 +542,37 @@ class MissionRaw internal constructor(private val native: MissionRawNative) {
         native.destroy()
     }
 
-    class MissionRawException(val result: Result, message: String) : Exception(message)
+    class MissionRawException(
+        val result: Result,
+        message: String
+    ) : Exception(message)
+
 }
 
 internal interface MissionRawNative {
     fun uploadMissionAsync(missionItems: List<MissionRaw.MissionItem>, callback: (Int) -> Unit)
-
-    fun uploadMissionWithProgressAsync(
-        missionPlan: MissionRaw.MissionPlan,
-        callback: (Int, MissionRaw.ProgressData) -> Unit,
-    )
-
+    fun uploadMissionWithProgressAsync(missionPlan: MissionRaw.MissionPlan, callback: (Int, MissionRaw.ProgressData) -> Unit)
     fun uploadGeofenceAsync(missionItems: List<MissionRaw.MissionItem>, callback: (Int) -> Unit)
-
     fun uploadRallyPointsAsync(missionItems: List<MissionRaw.MissionItem>, callback: (Int) -> Unit)
-
     fun cancelMissionUpload(): Int
-
     fun downloadMissionAsync(callback: (Int, List<MissionRaw.MissionItem>) -> Unit)
-
     fun downloadGeofenceAsync(callback: (Int, List<MissionRaw.MissionItem>) -> Unit)
-
     fun downloadRallypointsAsync(callback: (Int, List<MissionRaw.MissionItem>) -> Unit)
-
     fun cancelMissionDownload(): Int
-
     fun startMissionAsync(callback: (Int) -> Unit)
-
     fun pauseMissionAsync(callback: (Int) -> Unit)
-
     fun clearMissionAsync(callback: (Int) -> Unit)
-
     fun setCurrentMissionItemAsync(index: Int, callback: (Int) -> Unit)
-
     fun missionProgress(): MissionRaw.MissionProgress
-
     fun subscribeMissionProgress(callback: (MissionRaw.MissionProgress) -> Unit): Long
-
     fun unsubscribeMissionProgress(subscriptionHandle: Long)
-
     fun subscribeMissionChanged(callback: (Boolean) -> Unit): Long
-
     fun unsubscribeMissionChanged(subscriptionHandle: Long)
-
     fun importQgroundcontrolMission(qgcPlanPath: String): MissionRaw.MissionImportData
-
     fun importQgroundcontrolMissionFromString(qgcPlan: String): MissionRaw.MissionImportData
-
     fun importMissionPlannerMission(missionPlannerPath: String): MissionRaw.MissionImportData
-
-    fun importMissionPlannerMissionFromString(
-        missionPlannerMission: String
-    ): MissionRaw.MissionImportData
-
+    fun importMissionPlannerMissionFromString(missionPlannerMission: String): MissionRaw.MissionImportData
     fun isMissionFinished(): Boolean
-
     fun destroy()
 }
 

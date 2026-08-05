@@ -5,11 +5,20 @@
 
 package io.mavsdk.kotlin.plugins.failure
 
-/** Inject failures into system to test failsafes. */
-class Failure internal constructor(private val native: FailureNative) {
+
+
+
+/**
+ * Inject failures into system to test failsafes.
+ */
+class Failure internal constructor(
+    private val native: FailureNative
+) {
     private var closed = false
 
-    /** Possible results returned for failure requests. */
+    /**
+     * Possible results returned for failure requests.
+     */
     enum class Result(val value: Int) {
         /** Unknown result */
         UNKNOWN(0),
@@ -26,14 +35,18 @@ class Failure internal constructor(private val native: FailureNative) {
         /** Failure injection is disabled */
         DISABLED(6),
         /** Request timed out */
-        TIMEOUT(7);
+        TIMEOUT(7),
+        ;
 
         companion object {
-            fun fromValue(value: Int): Result = entries.find { it.value == value } ?: UNKNOWN
+            fun fromValue(value: Int): Result =
+                entries.find { it.value == value } ?: UNKNOWN
         }
     }
 
-    /** A failure unit. */
+    /**
+     * A failure unit.
+     */
     enum class FailureUnit(val value: Int) {
         /** Gyro */
         SENSOR_GYRO(0),
@@ -64,7 +77,8 @@ class Failure internal constructor(private val native: FailureNative) {
         /** RC signal */
         SYSTEM_RC_SIGNAL(13),
         /** MAVLink signal */
-        SYSTEM_MAVLINK_SIGNAL(14);
+        SYSTEM_MAVLINK_SIGNAL(14),
+        ;
 
         companion object {
             fun fromValue(value: Int): FailureUnit =
@@ -72,7 +86,9 @@ class Failure internal constructor(private val native: FailureNative) {
         }
     }
 
-    /** A failure type */
+    /**
+     * A failure type
+     */
     enum class FailureType(val value: Int) {
         /** No failure injected, used to reset a previous failure */
         OK(0),
@@ -89,7 +105,8 @@ class Failure internal constructor(private val native: FailureNative) {
         /** Data of unit is delayed in time */
         DELAYED(6),
         /** Unit is sometimes working, sometimes not */
-        INTERMITTENT(7);
+        INTERMITTENT(7),
+        ;
 
         companion object {
             fun fromValue(value: Int): FailureType =
@@ -97,12 +114,15 @@ class Failure internal constructor(private val native: FailureNative) {
         }
     }
 
-    /**
+/**
      * Injects a failure.
      *
      * @param failureUnit The failure unit to send
+     *
      * @param failureType The failure type to send
+     *
      * @param instance Instance to affect (0 for all)
+     *
      * @return The result of the request.
      */
     fun inject(failureUnit: FailureUnit, failureType: FailureType, instance: Int): Result =
@@ -114,16 +134,15 @@ class Failure internal constructor(private val native: FailureNative) {
         native.destroy()
     }
 
-    class FailureException(val result: Result, message: String) : Exception(message)
+    class FailureException(
+        val result: Result,
+        message: String
+    ) : Exception(message)
+
 }
 
 internal interface FailureNative {
-    fun inject(
-        failureUnit: Failure.FailureUnit,
-        failureType: Failure.FailureType,
-        instance: Int,
-    ): Int
-
+    fun inject(failureUnit: Failure.FailureUnit, failureType: Failure.FailureType, instance: Int): Int
     fun destroy()
 }
 

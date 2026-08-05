@@ -65,13 +65,13 @@ import kotlin.reflect.KClass
 /**
  * Plugin accessors for [System].
  *
- * Each property returns the one canonical plugin instance for its owner, creating it on first
- * access and reusing it thereafter, so repeated reads are cheap and every caller shares the same
- * subscriptions. The instance is destroyed when its owner is closed; reading a property after that
- * throws [IllegalStateException].
+ * Each property returns the one canonical plugin instance for its owner, creating it
+ * on first access and reusing it thereafter, so repeated reads are cheap and every
+ * caller shares the same subscriptions. The instance is destroyed when its owner is
+ * closed; reading a property after that throws [IllegalStateException].
  *
- * This is an abstract class rather than an interface because the two hooks below must stay
- * `internal`, which Kotlin does not allow on interface members.
+ * This is an abstract class rather than an interface because the two hooks below must
+ * stay `internal`, which Kotlin does not allow on interface members.
  */
 abstract class SystemPlugins internal constructor() {
 
@@ -87,7 +87,12 @@ abstract class SystemPlugins internal constructor() {
 
     /** The canonical Action plugin for this system. */
     val action: Action
-        get() = plugin(Action::class, { Action(createActionNative(getHandle())) }, Action::destroy)
+        get() =
+            plugin(
+                Action::class,
+                { Action(createActionNative(getHandle())) },
+                Action::destroy,
+            )
 
     /** The canonical Calibration plugin for this system. */
     val calibration: Calibration
@@ -100,7 +105,12 @@ abstract class SystemPlugins internal constructor() {
 
     /** The canonical Camera plugin for this system. */
     val camera: Camera
-        get() = plugin(Camera::class, { Camera(createCameraNative(getHandle())) }, Camera::destroy)
+        get() =
+            plugin(
+                Camera::class,
+                { Camera(createCameraNative(getHandle())) },
+                Camera::destroy,
+            )
 
     /** The canonical ComponentMetadata plugin for this system. */
     val componentMetadata: ComponentMetadata
@@ -113,12 +123,21 @@ abstract class SystemPlugins internal constructor() {
 
     /** The canonical Events plugin for this system. */
     val events: Events
-        get() = plugin(Events::class, { Events(createEventsNative(getHandle())) }, Events::destroy)
+        get() =
+            plugin(
+                Events::class,
+                { Events(createEventsNative(getHandle())) },
+                Events::destroy,
+            )
 
     /** The canonical Failure plugin for this system. */
     val failure: Failure
         get() =
-            plugin(Failure::class, { Failure(createFailureNative(getHandle())) }, Failure::destroy)
+            plugin(
+                Failure::class,
+                { Failure(createFailureNative(getHandle())) },
+                Failure::destroy,
+            )
 
     /** The canonical FollowMe plugin for this system. */
     val followMe: FollowMe
@@ -131,7 +150,12 @@ abstract class SystemPlugins internal constructor() {
 
     /** The canonical Ftp plugin for this system. */
     val ftp: Ftp
-        get() = plugin(Ftp::class, { Ftp(createFtpNative(getHandle())) }, Ftp::destroy)
+        get() =
+            plugin(
+                Ftp::class,
+                { Ftp(createFtpNative(getHandle())) },
+                Ftp::destroy,
+            )
 
     /** The canonical Geofence plugin for this system. */
     val geofence: Geofence
@@ -144,16 +168,30 @@ abstract class SystemPlugins internal constructor() {
 
     /** The canonical Gimbal plugin for this system. */
     val gimbal: Gimbal
-        get() = plugin(Gimbal::class, { Gimbal(createGimbalNative(getHandle())) }, Gimbal::destroy)
+        get() =
+            plugin(
+                Gimbal::class,
+                { Gimbal(createGimbalNative(getHandle())) },
+                Gimbal::destroy,
+            )
 
     /** The canonical Gripper plugin for this system. */
     val gripper: Gripper
         get() =
-            plugin(Gripper::class, { Gripper(createGripperNative(getHandle())) }, Gripper::destroy)
+            plugin(
+                Gripper::class,
+                { Gripper(createGripperNative(getHandle())) },
+                Gripper::destroy,
+            )
 
     /** The canonical Info plugin for this system. */
     val info: Info
-        get() = plugin(Info::class, { Info(createInfoNative(getHandle())) }, Info::destroy)
+        get() =
+            plugin(
+                Info::class,
+                { Info(createInfoNative(getHandle())) },
+                Info::destroy,
+            )
 
     /** The canonical LogFiles plugin for this system. */
     val logFiles: LogFiles
@@ -194,7 +232,11 @@ abstract class SystemPlugins internal constructor() {
     /** The canonical Mission plugin for this system. */
     val mission: Mission
         get() =
-            plugin(Mission::class, { Mission(createMissionNative(getHandle())) }, Mission::destroy)
+            plugin(
+                Mission::class,
+                { Mission(createMissionNative(getHandle())) },
+                Mission::destroy,
+            )
 
     /** The canonical MissionRaw plugin for this system. */
     val missionRaw: MissionRaw
@@ -207,7 +249,12 @@ abstract class SystemPlugins internal constructor() {
 
     /** The canonical Mocap plugin for this system. */
     val mocap: Mocap
-        get() = plugin(Mocap::class, { Mocap(createMocapNative(getHandle())) }, Mocap::destroy)
+        get() =
+            plugin(
+                Mocap::class,
+                { Mocap(createMocapNative(getHandle())) },
+                Mocap::destroy,
+            )
 
     /** The canonical Offboard plugin for this system. */
     val offboard: Offboard
@@ -220,11 +267,21 @@ abstract class SystemPlugins internal constructor() {
 
     /** The canonical Param plugin for this system. */
     val param: Param
-        get() = plugin(Param::class, { Param(createParamNative(getHandle())) }, Param::destroy)
+        get() =
+            plugin(
+                Param::class,
+                { Param(createParamNative(getHandle())) },
+                Param::destroy,
+            )
 
     /** The canonical Rtk plugin for this system. */
     val rtk: Rtk
-        get() = plugin(Rtk::class, { Rtk(createRtkNative(getHandle())) }, Rtk::destroy)
+        get() =
+            plugin(
+                Rtk::class,
+                { Rtk(createRtkNative(getHandle())) },
+                Rtk::destroy,
+            )
 
     /** The canonical ServerUtility plugin for this system. */
     val serverUtility: ServerUtility
@@ -237,7 +294,12 @@ abstract class SystemPlugins internal constructor() {
 
     /** The canonical Shell plugin for this system. */
     val shell: Shell
-        get() = plugin(Shell::class, { Shell(createShellNative(getHandle())) }, Shell::destroy)
+        get() =
+            plugin(
+                Shell::class,
+                { Shell(createShellNative(getHandle())) },
+                Shell::destroy,
+            )
 
     /** The canonical Telemetry plugin for this system. */
     val telemetry: Telemetry
@@ -259,9 +321,19 @@ abstract class SystemPlugins internal constructor() {
 
     /** The canonical Tune plugin for this system. */
     val tune: Tune
-        get() = plugin(Tune::class, { Tune(createTuneNative(getHandle())) }, Tune::destroy)
+        get() =
+            plugin(
+                Tune::class,
+                { Tune(createTuneNative(getHandle())) },
+                Tune::destroy,
+            )
 
     /** The canonical Winch plugin for this system. */
     val winch: Winch
-        get() = plugin(Winch::class, { Winch(createWinchNative(getHandle())) }, Winch::destroy)
+        get() =
+            plugin(
+                Winch::class,
+                { Winch(createWinchNative(getHandle())) },
+                Winch::destroy,
+            )
 }

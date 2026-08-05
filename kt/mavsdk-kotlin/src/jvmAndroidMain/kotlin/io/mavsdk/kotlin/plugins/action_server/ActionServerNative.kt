@@ -5,10 +5,10 @@
 package io.mavsdk.kotlin.plugins.action_server
 
 import io.mavsdk.jni.plugins.action_server.NativeActionServer
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import kotlin.concurrent.read
 import kotlin.concurrent.write
+import java.util.concurrent.ConcurrentHashMap
 
 private fun ActionServer.AllowableFlightModes.toNative(): NativeActionServer.AllowableFlightModes =
     NativeActionServer.AllowableFlightModes(
@@ -18,7 +18,7 @@ private fun ActionServer.AllowableFlightModes.toNative(): NativeActionServer.All
         canAutoRtlMode,
         canAutoTakeoffMode,
         canAutoLandMode,
-        canAutoLoiterMode,
+        canAutoLoiterMode
     )
 
 private fun NativeActionServer.AllowableFlightModes.toKotlin(): ActionServer.AllowableFlightModes =
@@ -29,16 +29,24 @@ private fun NativeActionServer.AllowableFlightModes.toKotlin(): ActionServer.All
         canAutoRtlMode,
         canAutoTakeoffMode,
         canAutoLandMode,
-        canAutoLoiterMode,
+        canAutoLoiterMode
     )
 
 private fun ActionServer.ArmDisarm.toNative(): NativeActionServer.ArmDisarm =
-    NativeActionServer.ArmDisarm(arm, force)
+    NativeActionServer.ArmDisarm(
+        arm,
+        force
+    )
 
 private fun NativeActionServer.ArmDisarm.toKotlin(): ActionServer.ArmDisarm =
-    ActionServer.ArmDisarm(arm, force)
+    ActionServer.ArmDisarm(
+        arm,
+        force
+    )
 
-private class ActionServerNativeImpl(private val handle: Long) : ActionServerNative {
+private class ActionServerNativeImpl(
+    private val handle: Long
+) : ActionServerNative {
     // The read lock keeps `handle` alive for the duration of a native call; destroy()
     // takes the write lock, which waits for in-flight calls to finish. Readers do not
     // exclude each other, so independent calls on this plugin still run concurrently
@@ -47,62 +55,73 @@ private class ActionServerNativeImpl(private val handle: Long) : ActionServerNat
     @Volatile private var destroyed = false
     private val activeSubscriptions = ConcurrentHashMap<Long, () -> Unit>()
 
-    private inline fun <Value> withOpen(action: () -> Value): Value = lifecycle.read {
-        check(!destroyed) { "ActionServer is closed" }
-        action()
-    }
-
-    override fun subscribeArmDisarm(callback: (Int, ActionServer.ArmDisarm) -> Unit): Long =
-        withOpen {
-            val subscriptionHandle =
-                NativeActionServer.subscribeArmDisarm(
-                    handle,
-                    NativeActionServer.ArmDisarmCallback { result, value ->
-                        callback(result, value.toKotlin())
-                    },
-                )
-            if (subscriptionHandle != 0L) {
-                activeSubscriptions[subscriptionHandle] = {
-                    NativeActionServer.unsubscribeArmDisarm(handle, subscriptionHandle)
-                }
-            }
-            subscriptionHandle
+    private inline fun <Value> withOpen(action: () -> Value): Value =
+        lifecycle.read {
+            check(!destroyed) { "ActionServer is closed" }
+            action()
         }
+
+    override fun subscribeArmDisarm(
+        callback: (Int, ActionServer.ArmDisarm) -> Unit
+    ): Long = withOpen {
+        val subscriptionHandle =
+            NativeActionServer.subscribeArmDisarm(
+                handle,
+                NativeActionServer.ArmDisarmCallback {
+                    result, value -> callback(result, value.toKotlin())
+                }
+            )
+        if (subscriptionHandle != 0L) {
+            activeSubscriptions[subscriptionHandle] = {
+                NativeActionServer.unsubscribeArmDisarm(handle, subscriptionHandle)
+            }
+        }
+        subscriptionHandle
+    }
 
     override fun unsubscribeArmDisarm(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
-    override fun subscribeFlightModeChange(callback: (Int, ActionServer.FlightMode) -> Unit): Long =
-        withOpen {
-            val subscriptionHandle =
-                NativeActionServer.subscribeFlightModeChange(
-                    handle,
-                    NativeActionServer.FlightModeChangeCallback { result, value ->
-                        callback(result, ActionServer.FlightMode.fromValue(value))
-                    },
-                )
-            if (subscriptionHandle != 0L) {
-                activeSubscriptions[subscriptionHandle] = {
-                    NativeActionServer.unsubscribeFlightModeChange(handle, subscriptionHandle)
+    override fun subscribeFlightModeChange(
+        callback: (Int, ActionServer.FlightMode) -> Unit
+    ): Long = withOpen {
+        val subscriptionHandle =
+            NativeActionServer.subscribeFlightModeChange(
+                handle,
+                NativeActionServer.FlightModeChangeCallback {
+                    result, value -> callback(result, ActionServer.FlightMode.fromValue(value))
                 }
+            )
+        if (subscriptionHandle != 0L) {
+            activeSubscriptions[subscriptionHandle] = {
+                NativeActionServer.unsubscribeFlightModeChange(handle, subscriptionHandle)
             }
-            subscriptionHandle
         }
+        subscriptionHandle
+    }
 
     override fun unsubscribeFlightModeChange(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
-    override fun subscribeTakeoff(callback: (Int, Boolean) -> Unit): Long = withOpen {
+    override fun subscribeTakeoff(
+        callback: (Int, Boolean) -> Unit
+    ): Long = withOpen {
         val subscriptionHandle =
             NativeActionServer.subscribeTakeoff(
                 handle,
-                NativeActionServer.TakeoffCallback { result, value -> callback(result, value) },
+                NativeActionServer.TakeoffCallback {
+                    result, value -> callback(result, value)
+                }
             )
         if (subscriptionHandle != 0L) {
             activeSubscriptions[subscriptionHandle] = {
@@ -115,14 +134,20 @@ private class ActionServerNativeImpl(private val handle: Long) : ActionServerNat
     override fun unsubscribeTakeoff(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
-    override fun subscribeLand(callback: (Int, Boolean) -> Unit): Long = withOpen {
+    override fun subscribeLand(
+        callback: (Int, Boolean) -> Unit
+    ): Long = withOpen {
         val subscriptionHandle =
             NativeActionServer.subscribeLand(
                 handle,
-                NativeActionServer.LandCallback { result, value -> callback(result, value) },
+                NativeActionServer.LandCallback {
+                    result, value -> callback(result, value)
+                }
             )
         if (subscriptionHandle != 0L) {
             activeSubscriptions[subscriptionHandle] = {
@@ -135,14 +160,20 @@ private class ActionServerNativeImpl(private val handle: Long) : ActionServerNat
     override fun unsubscribeLand(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
-    override fun subscribeReboot(callback: (Int, Boolean) -> Unit): Long = withOpen {
+    override fun subscribeReboot(
+        callback: (Int, Boolean) -> Unit
+    ): Long = withOpen {
         val subscriptionHandle =
             NativeActionServer.subscribeReboot(
                 handle,
-                NativeActionServer.RebootCallback { result, value -> callback(result, value) },
+                NativeActionServer.RebootCallback {
+                    result, value -> callback(result, value)
+                }
             )
         if (subscriptionHandle != 0L) {
             activeSubscriptions[subscriptionHandle] = {
@@ -155,14 +186,20 @@ private class ActionServerNativeImpl(private val handle: Long) : ActionServerNat
     override fun unsubscribeReboot(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
-    override fun subscribeShutdown(callback: (Int, Boolean) -> Unit): Long = withOpen {
+    override fun subscribeShutdown(
+        callback: (Int, Boolean) -> Unit
+    ): Long = withOpen {
         val subscriptionHandle =
             NativeActionServer.subscribeShutdown(
                 handle,
-                NativeActionServer.ShutdownCallback { result, value -> callback(result, value) },
+                NativeActionServer.ShutdownCallback {
+                    result, value -> callback(result, value)
+                }
             )
         if (subscriptionHandle != 0L) {
             activeSubscriptions[subscriptionHandle] = {
@@ -175,14 +212,20 @@ private class ActionServerNativeImpl(private val handle: Long) : ActionServerNat
     override fun unsubscribeShutdown(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
-    override fun subscribeTerminate(callback: (Int, Boolean) -> Unit): Long = withOpen {
+    override fun subscribeTerminate(
+        callback: (Int, Boolean) -> Unit
+    ): Long = withOpen {
         val subscriptionHandle =
             NativeActionServer.subscribeTerminate(
                 handle,
-                NativeActionServer.TerminateCallback { result, value -> callback(result, value) },
+                NativeActionServer.TerminateCallback {
+                    result, value -> callback(result, value)
+                }
             )
         if (subscriptionHandle != 0L) {
             activeSubscriptions[subscriptionHandle] = {
@@ -195,42 +238,52 @@ private class ActionServerNativeImpl(private val handle: Long) : ActionServerNat
     override fun unsubscribeTerminate(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
-    override fun setAllowTakeoff(allowTakeoff: Boolean): Int = withOpen {
-        NativeActionServer.setAllowTakeoff(handle, allowTakeoff)
-    }
+    override fun setAllowTakeoff(allowTakeoff: Boolean): Int =
+        withOpen {
+            NativeActionServer.setAllowTakeoff(handle, allowTakeoff)
+        }
 
-    override fun setArmable(armable: Boolean, forceArmable: Boolean): Int = withOpen {
-        NativeActionServer.setArmable(handle, armable, forceArmable)
-    }
+    override fun setArmable(armable: Boolean, forceArmable: Boolean): Int =
+        withOpen {
+            NativeActionServer.setArmable(handle, armable, forceArmable)
+        }
 
-    override fun setDisarmable(disarmable: Boolean, forceDisarmable: Boolean): Int = withOpen {
-        NativeActionServer.setDisarmable(handle, disarmable, forceDisarmable)
-    }
+    override fun setDisarmable(disarmable: Boolean, forceDisarmable: Boolean): Int =
+        withOpen {
+            NativeActionServer.setDisarmable(handle, disarmable, forceDisarmable)
+        }
 
     override fun setAllowableFlightModes(flightModes: ActionServer.AllowableFlightModes): Int =
         withOpen {
             NativeActionServer.setAllowableFlightModes(handle, flightModes.toNative())
         }
 
-    override fun getAllowableFlightModes(): ActionServer.AllowableFlightModes = withOpen {
-        val value = NativeActionServer.getAllowableFlightModes(handle)
-        value.toKotlin()
-    }
+    override fun getAllowableFlightModes(): ActionServer.AllowableFlightModes =
+        withOpen {
+            val value = NativeActionServer.getAllowableFlightModes(
+                handle            )
+            value.toKotlin()
+        }
 
-    override fun setArmedState(isArmed: Boolean): Int = withOpen {
-        NativeActionServer.setArmedState(handle, isArmed)
-    }
+    override fun setArmedState(isArmed: Boolean): Int =
+        withOpen {
+            NativeActionServer.setArmedState(handle, isArmed)
+        }
 
-    override fun setFlightMode(flightMode: ActionServer.FlightMode): Int = withOpen {
-        NativeActionServer.setFlightMode(handle, flightMode.value)
-    }
+    override fun setFlightMode(flightMode: ActionServer.FlightMode): Int =
+        withOpen {
+            NativeActionServer.setFlightMode(handle, flightMode.value)
+        }
 
-    override fun setFlightModeInternal(flightMode: ActionServer.FlightMode): Int = withOpen {
-        NativeActionServer.setFlightModeInternal(handle, flightMode.value)
-    }
+    override fun setFlightModeInternal(flightMode: ActionServer.FlightMode): Int =
+        withOpen {
+            NativeActionServer.setFlightModeInternal(handle, flightMode.value)
+        }
 
     override fun destroy() {
         lifecycle.write {

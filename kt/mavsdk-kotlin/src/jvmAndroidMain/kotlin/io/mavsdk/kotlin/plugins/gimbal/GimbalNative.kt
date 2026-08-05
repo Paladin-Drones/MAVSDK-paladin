@@ -5,28 +5,55 @@
 package io.mavsdk.kotlin.plugins.gimbal
 
 import io.mavsdk.jni.plugins.gimbal.NativeGimbal
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import kotlin.concurrent.read
 import kotlin.concurrent.write
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 
 private fun Gimbal.Quaternion.toNative(): NativeGimbal.Quaternion =
-    NativeGimbal.Quaternion(w, x, y, z)
+    NativeGimbal.Quaternion(
+        w,
+        x,
+        y,
+        z
+    )
 
-private fun NativeGimbal.Quaternion.toKotlin(): Gimbal.Quaternion = Gimbal.Quaternion(w, x, y, z)
+private fun NativeGimbal.Quaternion.toKotlin(): Gimbal.Quaternion =
+    Gimbal.Quaternion(
+        w,
+        x,
+        y,
+        z
+    )
 
 private fun Gimbal.EulerAngle.toNative(): NativeGimbal.EulerAngle =
-    NativeGimbal.EulerAngle(rollDeg, pitchDeg, yawDeg)
+    NativeGimbal.EulerAngle(
+        rollDeg,
+        pitchDeg,
+        yawDeg
+    )
 
 private fun NativeGimbal.EulerAngle.toKotlin(): Gimbal.EulerAngle =
-    Gimbal.EulerAngle(rollDeg, pitchDeg, yawDeg)
+    Gimbal.EulerAngle(
+        rollDeg,
+        pitchDeg,
+        yawDeg
+    )
 
 private fun Gimbal.AngularVelocityBody.toNative(): NativeGimbal.AngularVelocityBody =
-    NativeGimbal.AngularVelocityBody(rollRadS, pitchRadS, yawRadS)
+    NativeGimbal.AngularVelocityBody(
+        rollRadS,
+        pitchRadS,
+        yawRadS
+    )
 
 private fun NativeGimbal.AngularVelocityBody.toKotlin(): Gimbal.AngularVelocityBody =
-    Gimbal.AngularVelocityBody(rollRadS, pitchRadS, yawRadS)
+    Gimbal.AngularVelocityBody(
+        rollRadS,
+        pitchRadS,
+        yawRadS
+    )
 
 private fun Gimbal.Attitude.toNative(): NativeGimbal.Attitude =
     NativeGimbal.Attitude(
@@ -36,7 +63,7 @@ private fun Gimbal.Attitude.toNative(): NativeGimbal.Attitude =
         eulerAngleNorth.toNative(),
         quaternionNorth.toNative(),
         angularVelocity.toNative(),
-        timestampUs,
+        timestampUs
     )
 
 private fun NativeGimbal.Attitude.toKotlin(): Gimbal.Attitude =
@@ -47,7 +74,7 @@ private fun NativeGimbal.Attitude.toKotlin(): Gimbal.Attitude =
         eulerAngleNorth.toKotlin(),
         quaternionNorth.toKotlin(),
         angularVelocity.toKotlin(),
-        timestampUs,
+        timestampUs
     )
 
 private fun Gimbal.GimbalItem.toNative(): NativeGimbal.GimbalItem =
@@ -57,7 +84,7 @@ private fun Gimbal.GimbalItem.toNative(): NativeGimbal.GimbalItem =
         modelName,
         customName,
         gimbalManagerComponentId,
-        gimbalDeviceId,
+        gimbalDeviceId
     )
 
 private fun NativeGimbal.GimbalItem.toKotlin(): Gimbal.GimbalItem =
@@ -67,14 +94,18 @@ private fun NativeGimbal.GimbalItem.toKotlin(): Gimbal.GimbalItem =
         modelName,
         customName,
         gimbalManagerComponentId,
-        gimbalDeviceId,
+        gimbalDeviceId
     )
 
 private fun Gimbal.GimbalList.toNative(): NativeGimbal.GimbalList =
-    NativeGimbal.GimbalList(gimbals.map { it.toNative() }.toTypedArray())
+    NativeGimbal.GimbalList(
+        gimbals.map { it.toNative() }.toTypedArray()
+    )
 
 private fun NativeGimbal.GimbalList.toKotlin(): Gimbal.GimbalList =
-    Gimbal.GimbalList(gimbals.map { it.toKotlin() })
+    Gimbal.GimbalList(
+        gimbals.map { it.toKotlin() }
+    )
 
 private fun Gimbal.ControlStatus.toNative(): NativeGimbal.ControlStatus =
     NativeGimbal.ControlStatus(
@@ -83,7 +114,7 @@ private fun Gimbal.ControlStatus.toNative(): NativeGimbal.ControlStatus =
         sysidPrimaryControl,
         compidPrimaryControl,
         sysidSecondaryControl,
-        compidSecondaryControl,
+        compidSecondaryControl
     )
 
 private fun NativeGimbal.ControlStatus.toKotlin(): Gimbal.ControlStatus =
@@ -93,10 +124,12 @@ private fun NativeGimbal.ControlStatus.toKotlin(): Gimbal.ControlStatus =
         sysidPrimaryControl,
         compidPrimaryControl,
         sysidSecondaryControl,
-        compidSecondaryControl,
+        compidSecondaryControl
     )
 
-private class GimbalNativeImpl(private val handle: Long) : GimbalNative {
+private class GimbalNativeImpl(
+    private val handle: Long
+) : GimbalNative {
     // The read lock keeps `handle` alive for the duration of a native call; destroy()
     // takes the write lock, which waits for in-flight calls to finish. Readers do not
     // exclude each other, so independent calls on this plugin still run concurrently
@@ -105,10 +138,11 @@ private class GimbalNativeImpl(private val handle: Long) : GimbalNative {
     @Volatile private var destroyed = false
     private val activeSubscriptions = ConcurrentHashMap<Long, () -> Unit>()
 
-    private inline fun <Value> withOpen(action: () -> Value): Value = lifecycle.read {
-        check(!destroyed) { "Gimbal is closed" }
-        action()
-    }
+    private inline fun <Value> withOpen(action: () -> Value): Value =
+        lifecycle.read {
+            check(!destroyed) { "Gimbal is closed" }
+            action()
+        }
 
     override fun setAnglesAsync(
         gimbalId: Int,
@@ -117,7 +151,7 @@ private class GimbalNativeImpl(private val handle: Long) : GimbalNative {
         yawDeg: Float,
         gimbalMode: Gimbal.GimbalMode,
         sendMode: Gimbal.SendMode,
-        callback: (Int) -> Unit,
+        callback: (Int) -> Unit
     ) {
         withOpen {
             NativeGimbal.setAnglesAsync(
@@ -128,7 +162,9 @@ private class GimbalNativeImpl(private val handle: Long) : GimbalNative {
                 yawDeg,
                 gimbalMode.value,
                 sendMode.value,
-                NativeGimbal.SetAnglesCallback { result -> callback(result) },
+                NativeGimbal.SetAnglesCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
@@ -140,7 +176,7 @@ private class GimbalNativeImpl(private val handle: Long) : GimbalNative {
         yawRateDegS: Float,
         gimbalMode: Gimbal.GimbalMode,
         sendMode: Gimbal.SendMode,
-        callback: (Int) -> Unit,
+        callback: (Int) -> Unit
     ) {
         withOpen {
             NativeGimbal.setAngularRatesAsync(
@@ -151,7 +187,9 @@ private class GimbalNativeImpl(private val handle: Long) : GimbalNative {
                 yawRateDegS,
                 gimbalMode.value,
                 sendMode.value,
-                NativeGimbal.SetAngularRatesCallback { result -> callback(result) },
+                NativeGimbal.SetAngularRatesCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
@@ -161,7 +199,7 @@ private class GimbalNativeImpl(private val handle: Long) : GimbalNative {
         latitudeDeg: Double,
         longitudeDeg: Double,
         altitudeM: Float,
-        callback: (Int) -> Unit,
+        callback: (Int) -> Unit
     ) {
         withOpen {
             NativeGimbal.setRoiLocationAsync(
@@ -170,7 +208,9 @@ private class GimbalNativeImpl(private val handle: Long) : GimbalNative {
                 latitudeDeg,
                 longitudeDeg,
                 altitudeM,
-                NativeGimbal.SetRoiLocationCallback { result -> callback(result) },
+                NativeGimbal.SetRoiLocationCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
@@ -178,38 +218,51 @@ private class GimbalNativeImpl(private val handle: Long) : GimbalNative {
     override fun takeControlAsync(
         gimbalId: Int,
         controlMode: Gimbal.ControlMode,
-        callback: (Int) -> Unit,
+        callback: (Int) -> Unit
     ) {
         withOpen {
             NativeGimbal.takeControlAsync(
                 handle,
                 gimbalId,
                 controlMode.value,
-                NativeGimbal.TakeControlCallback { result -> callback(result) },
+                NativeGimbal.TakeControlCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
 
-    override fun releaseControlAsync(gimbalId: Int, callback: (Int) -> Unit) {
+    override fun releaseControlAsync(
+        gimbalId: Int,
+        callback: (Int) -> Unit
+    ) {
         withOpen {
             NativeGimbal.releaseControlAsync(
                 handle,
                 gimbalId,
-                NativeGimbal.ReleaseControlCallback { result -> callback(result) },
+                NativeGimbal.ReleaseControlCallback {
+                    result -> callback(result)
+                }
             )
         }
     }
 
-    override fun gimbalList(): Gimbal.GimbalList = withOpen {
-        val value = NativeGimbal.gimbalList(handle)
-        value.toKotlin()
-    }
+    override fun gimbalList(): Gimbal.GimbalList =
+        withOpen {
+            val value = NativeGimbal.gimbalList(
+                handle            )
+            value.toKotlin()
+        }
 
-    override fun subscribeGimbalList(callback: (Gimbal.GimbalList) -> Unit): Long = withOpen {
+    override fun subscribeGimbalList(
+        callback: (Gimbal.GimbalList) -> Unit
+    ): Long = withOpen {
         val subscriptionHandle =
             NativeGimbal.subscribeGimbalList(
                 handle,
-                NativeGimbal.GimbalListCallback { value -> callback(value.toKotlin()) },
+                NativeGimbal.GimbalListCallback {
+                    value -> callback(value.toKotlin())
+                }
             )
         if (subscriptionHandle != 0L) {
             activeSubscriptions[subscriptionHandle] = {
@@ -222,14 +275,20 @@ private class GimbalNativeImpl(private val handle: Long) : GimbalNative {
     override fun unsubscribeGimbalList(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
-    override fun subscribeControlStatus(callback: (Gimbal.ControlStatus) -> Unit): Long = withOpen {
+    override fun subscribeControlStatus(
+        callback: (Gimbal.ControlStatus) -> Unit
+    ): Long = withOpen {
         val subscriptionHandle =
             NativeGimbal.subscribeControlStatus(
                 handle,
-                NativeGimbal.ControlStatusCallback { value -> callback(value.toKotlin()) },
+                NativeGimbal.ControlStatusCallback {
+                    value -> callback(value.toKotlin())
+                }
             )
         if (subscriptionHandle != 0L) {
             activeSubscriptions[subscriptionHandle] = {
@@ -242,19 +301,27 @@ private class GimbalNativeImpl(private val handle: Long) : GimbalNative {
     override fun unsubscribeControlStatus(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
-    override fun getControlStatus(gimbalId: Int): Gimbal.ControlStatus = withOpen {
-        val value = NativeGimbal.getControlStatus(handle, gimbalId)
-        value.toKotlin()
-    }
+    override fun getControlStatus(gimbalId: Int): Gimbal.ControlStatus =
+        withOpen {
+            val value = NativeGimbal.getControlStatus(
+                handle, gimbalId            )
+            value.toKotlin()
+        }
 
-    override fun subscribeAttitude(callback: (Gimbal.Attitude) -> Unit): Long = withOpen {
+    override fun subscribeAttitude(
+        callback: (Gimbal.Attitude) -> Unit
+    ): Long = withOpen {
         val subscriptionHandle =
             NativeGimbal.subscribeAttitude(
                 handle,
-                NativeGimbal.AttitudeCallback { value -> callback(value.toKotlin()) },
+                NativeGimbal.AttitudeCallback {
+                    value -> callback(value.toKotlin())
+                }
             )
         if (subscriptionHandle != 0L) {
             activeSubscriptions[subscriptionHandle] = {
@@ -267,13 +334,17 @@ private class GimbalNativeImpl(private val handle: Long) : GimbalNative {
     override fun unsubscribeAttitude(subscriptionHandle: Long) {
         // No destroyed check: flow cancellation races teardown, and destroy() already
         // drained the map, so this is a no-op rather than an error after close.
-        lifecycle.read { activeSubscriptions.remove(subscriptionHandle)?.invoke() }
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
     }
 
-    override fun getAttitude(gimbalId: Int): Gimbal.Attitude = withOpen {
-        val value = NativeGimbal.getAttitude(handle, gimbalId)
-        value.toKotlin()
-    }
+    override fun getAttitude(gimbalId: Int): Gimbal.Attitude =
+        withOpen {
+            val value = NativeGimbal.getAttitude(
+                handle, gimbalId            )
+            value.toKotlin()
+        }
 
     override fun destroy() {
         lifecycle.write {

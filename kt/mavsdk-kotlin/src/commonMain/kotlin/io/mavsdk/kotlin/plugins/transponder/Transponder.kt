@@ -5,17 +5,26 @@
 
 package io.mavsdk.kotlin.plugins.transponder
 
+
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.suspendCancellableCoroutine
 
-/** Allow users to get ADS-B information and set ADS-B update rates. */
-class Transponder internal constructor(private val native: TransponderNative) {
+
+/**
+ * Allow users to get ADS-B information
+ *  and set ADS-B update rates.
+ */
+class Transponder internal constructor(
+    private val native: TransponderNative
+) {
     private var closed = false
 
-    /** Possible results returned for transponder requests. */
+    /**
+     * Possible results returned for transponder requests.
+     */
     enum class Result(val value: Int) {
         /** Unknown result */
         UNKNOWN(0),
@@ -30,14 +39,18 @@ class Transponder internal constructor(private val native: TransponderNative) {
         /** Command refused by vehicle */
         COMMAND_DENIED(5),
         /** Request timed out */
-        TIMEOUT(6);
+        TIMEOUT(6),
+        ;
 
         companion object {
-            fun fromValue(value: Int): Result = entries.find { it.value == value } ?: UNKNOWN
+            fun fromValue(value: Int): Result =
+                entries.find { it.value == value } ?: UNKNOWN
         }
     }
 
-    /** ADSB classification for the type of vehicle emitting the transponder signal. */
+    /**
+     * ADSB classification for the type of vehicle emitting the transponder signal.
+     */
     enum class AdsbEmitterType(val value: Int) {
         /** No emitter info. */
         NO_INFO(0),
@@ -78,7 +91,8 @@ class Transponder internal constructor(private val native: TransponderNative) {
         /** Service surface emitter. */
         SERVICE_SURFACE(18),
         /** Point obstacle emitter. */
-        POINT_OBSTACLE(19);
+        POINT_OBSTACLE(19),
+        ;
 
         companion object {
             fun fromValue(value: Int): AdsbEmitterType =
@@ -86,12 +100,15 @@ class Transponder internal constructor(private val native: TransponderNative) {
         }
     }
 
-    /** Altitude type used in AdsbVehicle message */
+    /**
+     * Altitude type used in AdsbVehicle message
+     */
     enum class AdsbAltitudeType(val value: Int) {
         /** Altitude reported from a Baro source using QNH reference */
         PRESSURE_QNH(0),
         /** Altitude reported from a GNSS source */
-        GEOMETRIC(1);
+        GEOMETRIC(1),
+        ;
 
         companion object {
             fun fromValue(value: Int): AdsbAltitudeType =
@@ -102,18 +119,28 @@ class Transponder internal constructor(private val native: TransponderNative) {
     /**
      * ADSB Vehicle type.
      *
-     * @property icaoAddress ICAO (International Civil Aviation Organization) unique worldwide
-     *   identifier
+     * @property icaoAddress ICAO (International Civil Aviation Organization) unique worldwide identifier
+     *
      * @property latitudeDeg Latitude in degrees (range: -90 to +90)
+     *
      * @property longitudeDeg Longitude in degrees (range: -180 to +180).
+     *
      * @property altitudeType ADSB altitude type.
+     *
      * @property absoluteAltitudeM Altitude in metres according to altitude_type
+     *
      * @property headingDeg Course over ground, in degrees
+     *
      * @property horizontalVelocityMS The horizontal velocity in metres/second
+     *
      * @property verticalVelocityMS The vertical velocity in metres/second. Positive is up.
+     *
      * @property callsign The callsign
+     *
      * @property emitterType ADSB emitter type.
+     *
      * @property squawk Squawk code.
+     *
      * @property tslcS Time Since Last Communication in seconds.
      */
     data class AdsbVehicle(
@@ -131,33 +158,38 @@ class Transponder internal constructor(private val native: TransponderNative) {
         val tslcS: Int,
     )
 
-    /**
+/**
      * Subscribe to 'transponder' updates.
      *
      * @return The next detection
      */
-    fun transponder(): AdsbVehicle = native.transponder()
+    fun transponder(): AdsbVehicle =
+        native.transponder()
 
-    /**
+/**
      * Subscribe to 'transponder' updates.
      *
      * @return The next detection
      */
     fun subscribeTransponder(): Flow<AdsbVehicle> = callbackFlow {
-        val subscriptionHandle = native.subscribeTransponder() { value -> trySend(value) }
+        val subscriptionHandle = native.subscribeTransponder(
+                    ) { value ->
+            trySend(value)
+        }
         awaitClose { native.unsubscribeTransponder(subscriptionHandle) }
     }
 
-    /**
+/**
      * Set rate to 'transponder' updates.
      *
      * @param rateHz The requested rate (in Hertz)
+     *
      * @return The result of the request.
      */
     suspend fun setRateTransponder(rateHz: Double): Result =
         suspendCancellableCoroutine { continuation ->
             val callbackGuard = TransponderCallbackGuard()
-            native.setRateTransponderAsync(rateHz) { result ->
+            native.setRateTransponderAsync(rateHz, ) { result ->
                 val parsedResult = Result.fromValue(result)
                 if (continuation.isActive && true && callbackGuard.tryClaim()) {
                     continuation.resume(parsedResult)
@@ -171,18 +203,18 @@ class Transponder internal constructor(private val native: TransponderNative) {
         native.destroy()
     }
 
-    class TransponderException(val result: Result, message: String) : Exception(message)
+    class TransponderException(
+        val result: Result,
+        message: String
+    ) : Exception(message)
+
 }
 
 internal interface TransponderNative {
     fun transponder(): Transponder.AdsbVehicle
-
     fun subscribeTransponder(callback: (Transponder.AdsbVehicle) -> Unit): Long
-
     fun unsubscribeTransponder(subscriptionHandle: Long)
-
     fun setRateTransponderAsync(rateHz: Double, callback: (Int) -> Unit)
-
     fun destroy()
 }
 
