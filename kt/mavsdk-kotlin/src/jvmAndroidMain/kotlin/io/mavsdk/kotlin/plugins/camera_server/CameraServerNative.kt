@@ -108,6 +108,18 @@ private fun NativeCameraServer.CaptureInfo.toKotlin(): CameraServer.CaptureInfo 
         fileUrl
     )
 
+private fun CameraServer.CameraSource.toNative(): NativeCameraServer.CameraSource =
+    NativeCameraServer.CameraSource(
+        primarySource.value,
+        secondarySource.value
+    )
+
+private fun NativeCameraServer.CameraSource.toKotlin(): CameraServer.CameraSource =
+    CameraServer.CameraSource(
+        CameraServer.Source.fromValue(primarySource),
+        CameraServer.Source.fromValue(secondarySource)
+    )
+
 private fun CameraServer.StorageInformation.toNative(): NativeCameraServer.StorageInformation =
     NativeCameraServer.StorageInformation(
         usedStorageMib,
@@ -398,6 +410,37 @@ private class CameraServerNativeImpl(
     override fun respondSetMode(setModeFeedback: CameraServer.CameraFeedback): Int =
         withOpen {
             NativeCameraServer.respondSetMode(handle, setModeFeedback.value)
+        }
+
+    override fun subscribeSetSource(
+        callback: (CameraServer.CameraSource) -> Unit
+    ): Long = withOpen {
+        val subscriptionHandle =
+            NativeCameraServer.subscribeSetSource(
+                handle,
+                NativeCameraServer.SetSourceCallback {
+                    value -> callback(value.toKotlin())
+                }
+            )
+        if (subscriptionHandle != 0L) {
+            activeSubscriptions[subscriptionHandle] = {
+                NativeCameraServer.unsubscribeSetSource(handle, subscriptionHandle)
+            }
+        }
+        subscriptionHandle
+    }
+
+    override fun unsubscribeSetSource(subscriptionHandle: Long) {
+        // No destroyed check: flow cancellation races teardown, and destroy() already
+        // drained the map, so this is a no-op rather than an error after close.
+        lifecycle.read {
+            activeSubscriptions.remove(subscriptionHandle)?.invoke()
+        }
+    }
+
+    override fun respondSetSource(setSourceFeedback: CameraServer.CameraFeedback): Int =
+        withOpen {
+            NativeCameraServer.respondSetSource(handle, setSourceFeedback.value)
         }
 
     override fun subscribeStorageInformation(

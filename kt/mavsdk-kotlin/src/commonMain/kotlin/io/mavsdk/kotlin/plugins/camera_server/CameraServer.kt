@@ -88,6 +88,26 @@ class CameraServer internal constructor(
     }
 
     /**
+     * Camera source type.
+     */
+    enum class Source(val value: Int) {
+        /** Default camera source */
+        DEFAULT(0),
+        /** RGB camera source */
+        RGB(1),
+        /** IR camera source */
+        IR(2),
+        /** NDVI camera source */
+        NDVI(3),
+        ;
+
+        companion object {
+            fun fromValue(value: Int): Source =
+                entries.find { it.value == value } ?: entries.first()
+        }
+    }
+
+    /**
      * Storage status type.
      */
     enum class StorageStatus(val value: Int) {
@@ -289,6 +309,18 @@ class CameraServer internal constructor(
         val isSuccess: Boolean,
         val index: Int,
         val fileUrl: String,
+    )
+
+    /**
+     * Camera source message
+     *
+     * @property primarySource Primary Source.
+     *
+     * @property secondarySource Secondary Source. If non-zero the second source will be displayed as picture-in-picture.
+     */
+    data class CameraSource(
+        val primarySource: Source,
+        val secondarySource: Source,
     )
 
     /**
@@ -547,6 +579,29 @@ class CameraServer internal constructor(
      */
     fun respondSetMode(setModeFeedback: CameraFeedback): Result =
         Result.fromValue(native.respondSetMode(setModeFeedback))
+
+/**
+     * Subscribe to set camera source requests. Each request received should be responded to using RespondSetSource
+     *
+     * @return 
+     */
+    fun subscribeSetSource(): Flow<CameraSource> = callbackFlow {
+        val subscriptionHandle = native.subscribeSetSource(
+                    ) { value ->
+            trySend(value)
+        }
+        awaitClose { native.unsubscribeSetSource(subscriptionHandle) }
+    }
+
+/**
+     * Respond to set camera source from SubscribeSetSource.
+     *
+     * @param setSourceFeedback the feedback
+     *
+     * @return The result of the request.
+     */
+    fun respondSetSource(setSourceFeedback: CameraFeedback): Result =
+        Result.fromValue(native.respondSetSource(setSourceFeedback))
 
 /**
      * Subscribe to camera storage information requests. Each request received should response to using RespondStorageInformation
@@ -898,6 +953,9 @@ internal interface CameraServerNative {
     fun subscribeSetMode(callback: (CameraServer.Mode) -> Unit): Long
     fun unsubscribeSetMode(subscriptionHandle: Long)
     fun respondSetMode(setModeFeedback: CameraServer.CameraFeedback): Int
+    fun subscribeSetSource(callback: (CameraServer.CameraSource) -> Unit): Long
+    fun unsubscribeSetSource(subscriptionHandle: Long)
+    fun respondSetSource(setSourceFeedback: CameraServer.CameraFeedback): Int
     fun subscribeStorageInformation(callback: (Int) -> Unit): Long
     fun unsubscribeStorageInformation(subscriptionHandle: Long)
     fun respondStorageInformation(storageInformationFeedback: CameraServer.CameraFeedback, storageInformation: CameraServer.StorageInformation): Int

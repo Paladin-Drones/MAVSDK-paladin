@@ -136,6 +136,19 @@ public final class NativeCameraServer {
         }
     }
 
+    public static final class CameraSource {
+        public final int primarySource;
+        public final int secondarySource;
+
+        public CameraSource(
+            int primarySource,
+            int secondarySource
+        ) {
+            this.primarySource = primarySource;
+            this.secondarySource = secondarySource;
+        }
+    }
+
     public static final class StorageInformation {
         public final float usedStorageMib;
         public final float availableStorageMib;
@@ -258,6 +271,11 @@ public final class NativeCameraServer {
     }
 
     @FunctionalInterface
+    public interface SetSourceCallback {
+        void invoke(CameraSource value);
+    }
+
+    @FunctionalInterface
     public interface StorageInformationCallback {
         void invoke(int value);
     }
@@ -357,6 +375,12 @@ public final class NativeCameraServer {
     public static native void unsubscribeSetMode(long pluginHandle, long subscriptionHandle);
 
     public static native int respondSetMode(long pluginHandle, int setModeFeedback);
+
+    public static native long subscribeSetSource(long pluginHandle, SetSourceCallback callback);
+
+    public static native void unsubscribeSetSource(long pluginHandle, long subscriptionHandle);
+
+    public static native int respondSetSource(long pluginHandle, int setSourceFeedback);
 
     public static native long subscribeStorageInformation(long pluginHandle, StorageInformationCallback callback);
 

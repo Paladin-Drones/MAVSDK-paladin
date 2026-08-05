@@ -185,6 +185,18 @@ private fun NativeCamera.PossibleSettingOptionsUpdate.toKotlin(): Camera.Possibl
         settingOptions.map { it.toKotlin() }
     )
 
+private fun Camera.CameraSource.toNative(): NativeCamera.CameraSource =
+    NativeCamera.CameraSource(
+        primarySource.value,
+        secondarySource.value
+    )
+
+private fun NativeCamera.CameraSource.toKotlin(): Camera.CameraSource =
+    Camera.CameraSource(
+        Camera.Source.fromValue(primarySource),
+        Camera.Source.fromValue(secondarySource)
+    )
+
 private fun Camera.Position.toNative(): NativeCamera.Position =
     NativeCamera.Position(
         latitudeDeg,
@@ -404,6 +416,23 @@ private class CameraNativeImpl(
                 componentId,
                 mode.value,
                 NativeCamera.SetModeCallback {
+                    result -> callback(result)
+                }
+            )
+        }
+    }
+
+    override fun setSourceAsync(
+        componentId: Int,
+        cameraSource: Camera.CameraSource,
+        callback: (Int) -> Unit
+    ) {
+        withOpen {
+            NativeCamera.setSourceAsync(
+                handle,
+                componentId,
+                cameraSource.toNative(),
+                NativeCamera.SetSourceCallback {
                     result -> callback(result)
                 }
             )

@@ -39,6 +39,8 @@ struct CurrentSettingsUpdateFromJava;
 struct CurrentSettingsUpdateArrayFromJava;
 struct PossibleSettingOptionsUpdateFromJava;
 struct PossibleSettingOptionsUpdateArrayFromJava;
+struct CameraSourceFromJava;
+struct CameraSourceArrayFromJava;
 struct PositionFromJava;
 struct PositionArrayFromJava;
 struct QuaternionFromJava;
@@ -325,6 +327,30 @@ struct PossibleSettingOptionsUpdateArrayFromJava {
         for (jsize i = 0; i < count; ++i) {
             jobject element = env->GetObjectArrayElement(array, i);
             auto holder = std::make_unique<PossibleSettingOptionsUpdateFromJava>(env, element);
+            values.push_back(holder->value);
+            holders.push_back(std::move(holder));
+            env->DeleteLocalRef(element);
+        }
+    }
+};
+struct CameraSourceFromJava {
+    mavsdk_camera_camera_source_t value{};
+
+    CameraSourceFromJava(JNIEnv* env, jobject object);
+    ~CameraSourceFromJava();
+};
+
+struct CameraSourceArrayFromJava {
+    std::vector<std::unique_ptr<CameraSourceFromJava>> holders;
+    std::vector<mavsdk_camera_camera_source_t> values;
+
+    CameraSourceArrayFromJava(JNIEnv* env, jobjectArray array) {
+        const jsize count = array ? env->GetArrayLength(array) : 0;
+        holders.reserve(static_cast<size_t>(count));
+        values.reserve(static_cast<size_t>(count));
+        for (jsize i = 0; i < count; ++i) {
+            jobject element = env->GetObjectArrayElement(array, i);
+            auto holder = std::make_unique<CameraSourceFromJava>(env, element);
             values.push_back(holder->value);
             holders.push_back(std::move(holder));
             env->DeleteLocalRef(element);
@@ -841,6 +867,23 @@ PossibleSettingOptionsUpdateFromJava::PossibleSettingOptionsUpdateFromJava(JNIEn
 }
 
 PossibleSettingOptionsUpdateFromJava::~PossibleSettingOptionsUpdateFromJava() = default;
+CameraSourceFromJava::CameraSourceFromJava(JNIEnv* env, jobject object) {
+    if (!object) {
+        return;
+    }
+    jclass clazz = env->GetObjectClass(object);
+    jfieldID primary_sourceField = env->GetFieldID(
+        clazz, "primarySource", "I");
+    value.primary_source =
+        static_cast<mavsdk_camera_camera_source_source_t>(env->GetIntField(object, primary_sourceField));
+    jfieldID secondary_sourceField = env->GetFieldID(
+        clazz, "secondarySource", "I");
+    value.secondary_source =
+        static_cast<mavsdk_camera_camera_source_source_t>(env->GetIntField(object, secondary_sourceField));
+    env->DeleteLocalRef(clazz);
+}
+
+CameraSourceFromJava::~CameraSourceFromJava() = default;
 PositionFromJava::PositionFromJava(JNIEnv* env, jobject object) {
     if (!object) {
         return;
@@ -1112,6 +1155,12 @@ jobject toJavaPossibleSettingOptionsUpdate(
 jobjectArray toJavaPossibleSettingOptionsUpdateArray(
     JNIEnv* env,
     const mavsdk_camera_possible_setting_options_update_t* values,
+    size_t count);
+jobject toJavaCameraSource(
+    JNIEnv* env, const mavsdk_camera_camera_source_t& value);
+jobjectArray toJavaCameraSourceArray(
+    JNIEnv* env,
+    const mavsdk_camera_camera_source_t* values,
     size_t count);
 jobject toJavaPosition(
     JNIEnv* env, const mavsdk_camera_position_t& value);
@@ -1593,6 +1642,40 @@ jobjectArray toJavaPossibleSettingOptionsUpdateArray(
     }
     return result;
 }
+jobject toJavaCameraSource(
+    JNIEnv* env, const mavsdk_camera_camera_source_t& value) {
+    jclass carrierClass = findClass(env, "io/mavsdk/jni/plugins/camera/NativeCamera$CameraSource");
+    if (!carrierClass) {
+        return nullptr;
+    }
+    jmethodID constructor = env->GetMethodID(
+        carrierClass, "<init>", "(II)V");
+    if (!constructor) {
+        return nullptr;
+    }
+    jobject result = env->NewObject(carrierClass, constructor
+        , static_cast<jint>(value.primary_source)
+        , static_cast<jint>(value.secondary_source)
+    );
+    return result;
+}
+
+jobjectArray toJavaCameraSourceArray(
+    JNIEnv* env,
+    const mavsdk_camera_camera_source_t* values,
+    size_t count) {
+    jclass elementClass = findClass(env, "io/mavsdk/jni/plugins/camera/NativeCamera$CameraSource");
+    if (!elementClass) {
+        return nullptr;
+    }
+    jobjectArray result = env->NewObjectArray(static_cast<jsize>(count), elementClass, nullptr);
+    for (size_t i = 0; i < count; ++i) {
+        jobject item = toJavaCameraSource(env, values[i]);
+        env->SetObjectArrayElement(result, static_cast<jsize>(i), item);
+        env->DeleteLocalRef(item);
+    }
+    return result;
+}
 jobject toJavaPosition(
     JNIEnv* env, const mavsdk_camera_position_t& value) {
     jclass carrierClass = findClass(env, "io/mavsdk/jni/plugins/camera/NativeCamera$Position");
@@ -2006,6 +2089,39 @@ struct SetModeCallbackWrapper {
     jmethodID invokeMethod;
 
     SetModeCallbackWrapper(JNIEnv* env, jobject callbackObject)
+        : callback(env, callbackObject), invokeMethod(nullptr) {
+        if (callback.isValid()) {
+            jclass callbackClass = env->GetObjectClass(callbackObject);
+            invokeMethod = env->GetMethodID(callbackClass, "invoke", "(I)V");
+            env->DeleteLocalRef(callbackClass);
+        }
+    }
+
+    void operator()(
+        const mavsdk_camera_result_t result    ) const {
+
+        if (!callback.isValid() || !invokeMethod || !g_jvm) {
+            return;
+        }
+        JavaVMAttacher attacher(g_jvm);
+        JNIEnv* env = attacher.getEnv();
+        if (!env) {
+            return;
+        }
+        env->CallVoidMethod(callback.get(), invokeMethod
+            , static_cast<jint>(result)
+        );
+        if (env->ExceptionCheck()) {
+            env->ExceptionDescribe();
+            env->ExceptionClear();
+        }
+    }
+};
+struct SetSourceCallbackWrapper {
+    GlobalRefHolder callback;
+    jmethodID invokeMethod;
+
+    SetSourceCallbackWrapper(JNIEnv* env, jobject callbackObject)
         : callback(env, callbackObject), invokeMethod(nullptr) {
         if (callback.isValid()) {
             jclass callbackClass = env->GetObjectClass(callbackObject);
@@ -3219,6 +3335,56 @@ Java_io_mavsdk_jni_plugins_camera_NativeCamera_setModeAsync(
         [](const mavsdk_camera_result_t result, void* userData) {
             auto* callbackWrapper =
                 static_cast<SetModeCallbackWrapper*>(userData);
+            (*callbackWrapper)(result);
+            if (result != MAVSDK_CAMERA_RESULT_IN_PROGRESS) {
+                delete callbackWrapper;
+            }
+        },
+        wrapper);
+}
+
+JNIEXPORT
+jint
+JNICALL Java_io_mavsdk_jni_plugins_camera_NativeCamera_setSource(
+    JNIEnv* env,
+    jclass,
+    jlong handle,
+    jint component_id,
+    jobject camera_source) {
+    if (!requireHandle(env, handle, "Camera plugin")) {
+        return {};
+    }
+    CameraSourceFromJava
+        camera_sourceValue(env, camera_source);
+    mavsdk_camera_result_t result =
+        mavsdk_camera_set_source(
+            reinterpret_cast<mavsdk_camera_t>(handle),
+            static_cast<int32_t>(component_id),
+            camera_sourceValue.value);
+    return static_cast<jint>(result);
+}
+
+JNIEXPORT void JNICALL
+Java_io_mavsdk_jni_plugins_camera_NativeCamera_setSourceAsync(
+    JNIEnv* env,
+    jclass,
+    jlong handle,
+    jint component_id,
+    jobject camera_source,
+    jobject callback) {
+    if (!requireHandle(env, handle, "Camera plugin") || !callback) {
+        return;
+    }
+    CameraSourceFromJava
+        camera_sourceValue(env, camera_source);
+    auto* wrapper = new SetSourceCallbackWrapper(env, callback);
+    mavsdk_camera_set_source_async(
+        reinterpret_cast<mavsdk_camera_t>(handle),
+        static_cast<int32_t>(component_id),
+        camera_sourceValue.value,
+        [](const mavsdk_camera_result_t result, void* userData) {
+            auto* callbackWrapper =
+                static_cast<SetSourceCallbackWrapper*>(userData);
             (*callbackWrapper)(result);
             if (result != MAVSDK_CAMERA_RESULT_IN_PROGRESS) {
                 delete callbackWrapper;

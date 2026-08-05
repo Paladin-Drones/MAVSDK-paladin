@@ -495,6 +495,24 @@ struct SubscribeStartVideoRequestDefaultTypeInternal {
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 SubscribeStartVideoRequestDefaultTypeInternal _SubscribeStartVideoRequest_default_instance_;
               template <typename>
+PROTOBUF_CONSTEXPR SubscribeSetSourceRequest::SubscribeSetSourceRequest(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::internal::ZeroFieldsBase(_class_data_.base()){}
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::internal::ZeroFieldsBase() {
+}
+#endif  // PROTOBUF_CUSTOM_VTABLE
+struct SubscribeSetSourceRequestDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR SubscribeSetSourceRequestDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~SubscribeSetSourceRequestDefaultTypeInternal() {}
+  union {
+    SubscribeSetSourceRequest _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 SubscribeSetSourceRequestDefaultTypeInternal _SubscribeSetSourceRequest_default_instance_;
+              template <typename>
 PROTOBUF_CONSTEXPR SubscribeSetModeRequest::SubscribeSetModeRequest(::_pbi::ConstantInitialized)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
     : ::google::protobuf::internal::ZeroFieldsBase(_class_data_.base()){}
@@ -1172,6 +1190,31 @@ struct RespondStartVideoRequestDefaultTypeInternal {
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 RespondStartVideoRequestDefaultTypeInternal _RespondStartVideoRequest_default_instance_;
 
+inline constexpr RespondSetSourceRequest::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : set_source_feedback_{static_cast< ::mavsdk::rpc::camera_server::CameraFeedback >(0)},
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR RespondSetSourceRequest::RespondSetSourceRequest(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct RespondSetSourceRequestDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR RespondSetSourceRequestDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~RespondSetSourceRequestDefaultTypeInternal() {}
+  union {
+    RespondSetSourceRequest _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 RespondSetSourceRequestDefaultTypeInternal _RespondSetSourceRequest_default_instance_;
+
 inline constexpr RespondSetModeRequest::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
       : set_mode_feedback_{static_cast< ::mavsdk::rpc::camera_server::CameraFeedback >(0)},
@@ -1453,6 +1496,32 @@ struct CaptureStatusDefaultTypeInternal {
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 CaptureStatusDefaultTypeInternal _CaptureStatus_default_instance_;
 
+inline constexpr CameraSource::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : primary_source_{static_cast< ::mavsdk::rpc::camera_server::CameraSource_Source >(0)},
+        secondary_source_{static_cast< ::mavsdk::rpc::camera_server::CameraSource_Source >(0)},
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR CameraSource::CameraSource(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct CameraSourceDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR CameraSourceDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~CameraSourceDefaultTypeInternal() {}
+  union {
+    CameraSource _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 CameraSourceDefaultTypeInternal _CameraSource_default_instance_;
+
 inline constexpr CameraServerResult::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
       : result_str_(
@@ -1655,6 +1724,31 @@ struct SetTrackingPointStatusRequestDefaultTypeInternal {
 
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 SetTrackingPointStatusRequestDefaultTypeInternal _SetTrackingPointStatusRequest_default_instance_;
+
+inline constexpr SetSourceResponse::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        camera_source_{nullptr} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR SetSourceResponse::SetSourceResponse(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct SetSourceResponseDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR SetSourceResponseDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~SetSourceResponseDefaultTypeInternal() {}
+  union {
+    SetSourceResponse _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 SetSourceResponseDefaultTypeInternal _SetSourceResponse_default_instance_;
 
 inline constexpr SetPositionResponse::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
@@ -2207,6 +2301,31 @@ struct RespondStartVideoResponseDefaultTypeInternal {
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 RespondStartVideoResponseDefaultTypeInternal _RespondStartVideoResponse_default_instance_;
 
+inline constexpr RespondSetSourceResponse::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        camera_server_result_{nullptr} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR RespondSetSourceResponse::RespondSetSourceResponse(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct RespondSetSourceResponseDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR RespondSetSourceResponseDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~RespondSetSourceResponseDefaultTypeInternal() {}
+  union {
+    RespondSetSourceResponse _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 RespondSetSourceResponseDefaultTypeInternal _RespondSetSourceResponse_default_instance_;
+
 inline constexpr RespondSetModeResponse::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
@@ -2393,7 +2512,7 @@ PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
 }  // namespace camera_server
 }  // namespace rpc
 }  // namespace mavsdk
-static const ::_pb::EnumDescriptor* file_level_enum_descriptors_camera_5fserver_2fcamera_5fserver_2eproto[7];
+static const ::_pb::EnumDescriptor* file_level_enum_descriptors_camera_5fserver_2fcamera_5fserver_2eproto[8];
 static constexpr const ::_pb::ServiceDescriptor**
     file_level_service_descriptors_camera_5fserver_2fcamera_5fserver_2eproto = nullptr;
 const ::uint32_t
@@ -2676,6 +2795,43 @@ const ::uint32_t
         ~0u,  // no _split_
         ~0u,  // no sizeof(Split)
         PROTOBUF_FIELD_OFFSET(::mavsdk::rpc::camera_server::RespondSetModeResponse, _impl_.camera_server_result_),
+        0,
+        ~0u,  // no _has_bits_
+        PROTOBUF_FIELD_OFFSET(::mavsdk::rpc::camera_server::SubscribeSetSourceRequest, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::mavsdk::rpc::camera_server::SetSourceResponse, _impl_._has_bits_),
+        PROTOBUF_FIELD_OFFSET(::mavsdk::rpc::camera_server::SetSourceResponse, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::mavsdk::rpc::camera_server::SetSourceResponse, _impl_.camera_source_),
+        0,
+        ~0u,  // no _has_bits_
+        PROTOBUF_FIELD_OFFSET(::mavsdk::rpc::camera_server::RespondSetSourceRequest, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::mavsdk::rpc::camera_server::RespondSetSourceRequest, _impl_.set_source_feedback_),
+        PROTOBUF_FIELD_OFFSET(::mavsdk::rpc::camera_server::RespondSetSourceResponse, _impl_._has_bits_),
+        PROTOBUF_FIELD_OFFSET(::mavsdk::rpc::camera_server::RespondSetSourceResponse, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::mavsdk::rpc::camera_server::RespondSetSourceResponse, _impl_.camera_server_result_),
         0,
         ~0u,  // no _has_bits_
         PROTOBUF_FIELD_OFFSET(::mavsdk::rpc::camera_server::SubscribeStorageInformationRequest, _internal_metadata_),
@@ -3057,6 +3213,16 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::mavsdk::rpc::camera_server::CameraServerResult, _impl_.result_),
         PROTOBUF_FIELD_OFFSET(::mavsdk::rpc::camera_server::CameraServerResult, _impl_.result_str_),
         ~0u,  // no _has_bits_
+        PROTOBUF_FIELD_OFFSET(::mavsdk::rpc::camera_server::CameraSource, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::mavsdk::rpc::camera_server::CameraSource, _impl_.primary_source_),
+        PROTOBUF_FIELD_OFFSET(::mavsdk::rpc::camera_server::CameraSource, _impl_.secondary_source_),
+        ~0u,  // no _has_bits_
         PROTOBUF_FIELD_OFFSET(::mavsdk::rpc::camera_server::StorageInformation, _internal_metadata_),
         ~0u,  // no _extensions_
         ~0u,  // no _oneof_case_
@@ -3384,74 +3550,79 @@ static const ::_pbi::MigrationSchema
         {250, -1, -1, sizeof(::mavsdk::rpc::camera_server::SetModeResponse)},
         {259, -1, -1, sizeof(::mavsdk::rpc::camera_server::RespondSetModeRequest)},
         {268, 277, -1, sizeof(::mavsdk::rpc::camera_server::RespondSetModeResponse)},
-        {278, -1, -1, sizeof(::mavsdk::rpc::camera_server::SubscribeStorageInformationRequest)},
-        {286, -1, -1, sizeof(::mavsdk::rpc::camera_server::StorageInformationResponse)},
-        {295, 305, -1, sizeof(::mavsdk::rpc::camera_server::RespondStorageInformationRequest)},
-        {307, 316, -1, sizeof(::mavsdk::rpc::camera_server::RespondStorageInformationResponse)},
-        {317, -1, -1, sizeof(::mavsdk::rpc::camera_server::SubscribeCaptureStatusRequest)},
-        {325, -1, -1, sizeof(::mavsdk::rpc::camera_server::CaptureStatusResponse)},
-        {334, 344, -1, sizeof(::mavsdk::rpc::camera_server::RespondCaptureStatusRequest)},
-        {346, 355, -1, sizeof(::mavsdk::rpc::camera_server::RespondCaptureStatusResponse)},
-        {356, -1, -1, sizeof(::mavsdk::rpc::camera_server::SubscribeFormatStorageRequest)},
-        {364, -1, -1, sizeof(::mavsdk::rpc::camera_server::FormatStorageResponse)},
-        {373, -1, -1, sizeof(::mavsdk::rpc::camera_server::RespondFormatStorageRequest)},
-        {382, 391, -1, sizeof(::mavsdk::rpc::camera_server::RespondFormatStorageResponse)},
-        {392, -1, -1, sizeof(::mavsdk::rpc::camera_server::SubscribeResetSettingsRequest)},
-        {400, -1, -1, sizeof(::mavsdk::rpc::camera_server::ResetSettingsResponse)},
-        {409, -1, -1, sizeof(::mavsdk::rpc::camera_server::RespondResetSettingsRequest)},
-        {418, 427, -1, sizeof(::mavsdk::rpc::camera_server::RespondResetSettingsResponse)},
-        {428, -1, -1, sizeof(::mavsdk::rpc::camera_server::SubscribeZoomInStartRequest)},
-        {436, -1, -1, sizeof(::mavsdk::rpc::camera_server::ZoomInStartResponse)},
-        {445, -1, -1, sizeof(::mavsdk::rpc::camera_server::RespondZoomInStartRequest)},
-        {454, 463, -1, sizeof(::mavsdk::rpc::camera_server::RespondZoomInStartResponse)},
-        {464, -1, -1, sizeof(::mavsdk::rpc::camera_server::SubscribeZoomOutStartRequest)},
-        {472, -1, -1, sizeof(::mavsdk::rpc::camera_server::ZoomOutStartResponse)},
-        {481, -1, -1, sizeof(::mavsdk::rpc::camera_server::RespondZoomOutStartRequest)},
-        {490, 499, -1, sizeof(::mavsdk::rpc::camera_server::RespondZoomOutStartResponse)},
-        {500, -1, -1, sizeof(::mavsdk::rpc::camera_server::SubscribeZoomStopRequest)},
-        {508, -1, -1, sizeof(::mavsdk::rpc::camera_server::ZoomStopResponse)},
-        {517, -1, -1, sizeof(::mavsdk::rpc::camera_server::RespondZoomStopRequest)},
-        {526, 535, -1, sizeof(::mavsdk::rpc::camera_server::RespondZoomStopResponse)},
-        {536, -1, -1, sizeof(::mavsdk::rpc::camera_server::SubscribeZoomRangeRequest)},
-        {544, -1, -1, sizeof(::mavsdk::rpc::camera_server::ZoomRangeResponse)},
-        {553, -1, -1, sizeof(::mavsdk::rpc::camera_server::RespondZoomRangeRequest)},
-        {562, 571, -1, sizeof(::mavsdk::rpc::camera_server::RespondZoomRangeResponse)},
-        {572, -1, -1, sizeof(::mavsdk::rpc::camera_server::Information)},
-        {593, -1, -1, sizeof(::mavsdk::rpc::camera_server::VideoStreaming)},
-        {603, -1, -1, sizeof(::mavsdk::rpc::camera_server::Position)},
-        {615, -1, -1, sizeof(::mavsdk::rpc::camera_server::Quaternion)},
-        {627, 641, -1, sizeof(::mavsdk::rpc::camera_server::CaptureInfo)},
-        {647, -1, -1, sizeof(::mavsdk::rpc::camera_server::CameraServerResult)},
-        {657, -1, -1, sizeof(::mavsdk::rpc::camera_server::StorageInformation)},
-        {673, -1, -1, sizeof(::mavsdk::rpc::camera_server::CaptureStatus)},
-        {687, 696, -1, sizeof(::mavsdk::rpc::camera_server::SetTrackingPointStatusRequest)},
-        {697, -1, -1, sizeof(::mavsdk::rpc::camera_server::SetTrackingPointStatusResponse)},
-        {705, 714, -1, sizeof(::mavsdk::rpc::camera_server::SetTrackingRectangleStatusRequest)},
-        {715, -1, -1, sizeof(::mavsdk::rpc::camera_server::SetTrackingRectangleStatusResponse)},
-        {723, -1, -1, sizeof(::mavsdk::rpc::camera_server::SetTrackingOffStatusRequest)},
-        {731, -1, -1, sizeof(::mavsdk::rpc::camera_server::SetTrackingOffStatusResponse)},
-        {739, -1, -1, sizeof(::mavsdk::rpc::camera_server::SubscribeTrackingPointCommandRequest)},
-        {747, 756, -1, sizeof(::mavsdk::rpc::camera_server::TrackingPointCommandResponse)},
-        {757, -1, -1, sizeof(::mavsdk::rpc::camera_server::SubscribeTrackingRectangleCommandRequest)},
-        {765, 774, -1, sizeof(::mavsdk::rpc::camera_server::TrackingRectangleCommandResponse)},
-        {775, -1, -1, sizeof(::mavsdk::rpc::camera_server::SubscribeTrackingOffCommandRequest)},
-        {783, -1, -1, sizeof(::mavsdk::rpc::camera_server::TrackingOffCommandResponse)},
-        {792, -1, -1, sizeof(::mavsdk::rpc::camera_server::RespondTrackingPointCommandRequest)},
-        {801, 810, -1, sizeof(::mavsdk::rpc::camera_server::RespondTrackingPointCommandResponse)},
-        {811, -1, -1, sizeof(::mavsdk::rpc::camera_server::RespondTrackingRectangleCommandRequest)},
-        {820, 829, -1, sizeof(::mavsdk::rpc::camera_server::RespondTrackingRectangleCommandResponse)},
-        {830, -1, -1, sizeof(::mavsdk::rpc::camera_server::RespondTrackingOffCommandRequest)},
-        {839, 848, -1, sizeof(::mavsdk::rpc::camera_server::RespondTrackingOffCommandResponse)},
-        {849, 858, -1, sizeof(::mavsdk::rpc::camera_server::SetPositionRequest)},
-        {859, 868, -1, sizeof(::mavsdk::rpc::camera_server::SetPositionResponse)},
-        {869, 878, -1, sizeof(::mavsdk::rpc::camera_server::SetAttitudeQuaternionRequest)},
-        {879, 888, -1, sizeof(::mavsdk::rpc::camera_server::SetAttitudeQuaternionResponse)},
-        {889, -1, -1, sizeof(::mavsdk::rpc::camera_server::SetZoomFactorRequest)},
-        {898, 907, -1, sizeof(::mavsdk::rpc::camera_server::SetZoomFactorResponse)},
-        {908, -1, -1, sizeof(::mavsdk::rpc::camera_server::SetFieldOfViewRequest)},
-        {918, 927, -1, sizeof(::mavsdk::rpc::camera_server::SetFieldOfViewResponse)},
-        {928, -1, -1, sizeof(::mavsdk::rpc::camera_server::TrackPoint)},
-        {939, -1, -1, sizeof(::mavsdk::rpc::camera_server::TrackRectangle)},
+        {278, -1, -1, sizeof(::mavsdk::rpc::camera_server::SubscribeSetSourceRequest)},
+        {286, 295, -1, sizeof(::mavsdk::rpc::camera_server::SetSourceResponse)},
+        {296, -1, -1, sizeof(::mavsdk::rpc::camera_server::RespondSetSourceRequest)},
+        {305, 314, -1, sizeof(::mavsdk::rpc::camera_server::RespondSetSourceResponse)},
+        {315, -1, -1, sizeof(::mavsdk::rpc::camera_server::SubscribeStorageInformationRequest)},
+        {323, -1, -1, sizeof(::mavsdk::rpc::camera_server::StorageInformationResponse)},
+        {332, 342, -1, sizeof(::mavsdk::rpc::camera_server::RespondStorageInformationRequest)},
+        {344, 353, -1, sizeof(::mavsdk::rpc::camera_server::RespondStorageInformationResponse)},
+        {354, -1, -1, sizeof(::mavsdk::rpc::camera_server::SubscribeCaptureStatusRequest)},
+        {362, -1, -1, sizeof(::mavsdk::rpc::camera_server::CaptureStatusResponse)},
+        {371, 381, -1, sizeof(::mavsdk::rpc::camera_server::RespondCaptureStatusRequest)},
+        {383, 392, -1, sizeof(::mavsdk::rpc::camera_server::RespondCaptureStatusResponse)},
+        {393, -1, -1, sizeof(::mavsdk::rpc::camera_server::SubscribeFormatStorageRequest)},
+        {401, -1, -1, sizeof(::mavsdk::rpc::camera_server::FormatStorageResponse)},
+        {410, -1, -1, sizeof(::mavsdk::rpc::camera_server::RespondFormatStorageRequest)},
+        {419, 428, -1, sizeof(::mavsdk::rpc::camera_server::RespondFormatStorageResponse)},
+        {429, -1, -1, sizeof(::mavsdk::rpc::camera_server::SubscribeResetSettingsRequest)},
+        {437, -1, -1, sizeof(::mavsdk::rpc::camera_server::ResetSettingsResponse)},
+        {446, -1, -1, sizeof(::mavsdk::rpc::camera_server::RespondResetSettingsRequest)},
+        {455, 464, -1, sizeof(::mavsdk::rpc::camera_server::RespondResetSettingsResponse)},
+        {465, -1, -1, sizeof(::mavsdk::rpc::camera_server::SubscribeZoomInStartRequest)},
+        {473, -1, -1, sizeof(::mavsdk::rpc::camera_server::ZoomInStartResponse)},
+        {482, -1, -1, sizeof(::mavsdk::rpc::camera_server::RespondZoomInStartRequest)},
+        {491, 500, -1, sizeof(::mavsdk::rpc::camera_server::RespondZoomInStartResponse)},
+        {501, -1, -1, sizeof(::mavsdk::rpc::camera_server::SubscribeZoomOutStartRequest)},
+        {509, -1, -1, sizeof(::mavsdk::rpc::camera_server::ZoomOutStartResponse)},
+        {518, -1, -1, sizeof(::mavsdk::rpc::camera_server::RespondZoomOutStartRequest)},
+        {527, 536, -1, sizeof(::mavsdk::rpc::camera_server::RespondZoomOutStartResponse)},
+        {537, -1, -1, sizeof(::mavsdk::rpc::camera_server::SubscribeZoomStopRequest)},
+        {545, -1, -1, sizeof(::mavsdk::rpc::camera_server::ZoomStopResponse)},
+        {554, -1, -1, sizeof(::mavsdk::rpc::camera_server::RespondZoomStopRequest)},
+        {563, 572, -1, sizeof(::mavsdk::rpc::camera_server::RespondZoomStopResponse)},
+        {573, -1, -1, sizeof(::mavsdk::rpc::camera_server::SubscribeZoomRangeRequest)},
+        {581, -1, -1, sizeof(::mavsdk::rpc::camera_server::ZoomRangeResponse)},
+        {590, -1, -1, sizeof(::mavsdk::rpc::camera_server::RespondZoomRangeRequest)},
+        {599, 608, -1, sizeof(::mavsdk::rpc::camera_server::RespondZoomRangeResponse)},
+        {609, -1, -1, sizeof(::mavsdk::rpc::camera_server::Information)},
+        {630, -1, -1, sizeof(::mavsdk::rpc::camera_server::VideoStreaming)},
+        {640, -1, -1, sizeof(::mavsdk::rpc::camera_server::Position)},
+        {652, -1, -1, sizeof(::mavsdk::rpc::camera_server::Quaternion)},
+        {664, 678, -1, sizeof(::mavsdk::rpc::camera_server::CaptureInfo)},
+        {684, -1, -1, sizeof(::mavsdk::rpc::camera_server::CameraServerResult)},
+        {694, -1, -1, sizeof(::mavsdk::rpc::camera_server::CameraSource)},
+        {704, -1, -1, sizeof(::mavsdk::rpc::camera_server::StorageInformation)},
+        {720, -1, -1, sizeof(::mavsdk::rpc::camera_server::CaptureStatus)},
+        {734, 743, -1, sizeof(::mavsdk::rpc::camera_server::SetTrackingPointStatusRequest)},
+        {744, -1, -1, sizeof(::mavsdk::rpc::camera_server::SetTrackingPointStatusResponse)},
+        {752, 761, -1, sizeof(::mavsdk::rpc::camera_server::SetTrackingRectangleStatusRequest)},
+        {762, -1, -1, sizeof(::mavsdk::rpc::camera_server::SetTrackingRectangleStatusResponse)},
+        {770, -1, -1, sizeof(::mavsdk::rpc::camera_server::SetTrackingOffStatusRequest)},
+        {778, -1, -1, sizeof(::mavsdk::rpc::camera_server::SetTrackingOffStatusResponse)},
+        {786, -1, -1, sizeof(::mavsdk::rpc::camera_server::SubscribeTrackingPointCommandRequest)},
+        {794, 803, -1, sizeof(::mavsdk::rpc::camera_server::TrackingPointCommandResponse)},
+        {804, -1, -1, sizeof(::mavsdk::rpc::camera_server::SubscribeTrackingRectangleCommandRequest)},
+        {812, 821, -1, sizeof(::mavsdk::rpc::camera_server::TrackingRectangleCommandResponse)},
+        {822, -1, -1, sizeof(::mavsdk::rpc::camera_server::SubscribeTrackingOffCommandRequest)},
+        {830, -1, -1, sizeof(::mavsdk::rpc::camera_server::TrackingOffCommandResponse)},
+        {839, -1, -1, sizeof(::mavsdk::rpc::camera_server::RespondTrackingPointCommandRequest)},
+        {848, 857, -1, sizeof(::mavsdk::rpc::camera_server::RespondTrackingPointCommandResponse)},
+        {858, -1, -1, sizeof(::mavsdk::rpc::camera_server::RespondTrackingRectangleCommandRequest)},
+        {867, 876, -1, sizeof(::mavsdk::rpc::camera_server::RespondTrackingRectangleCommandResponse)},
+        {877, -1, -1, sizeof(::mavsdk::rpc::camera_server::RespondTrackingOffCommandRequest)},
+        {886, 895, -1, sizeof(::mavsdk::rpc::camera_server::RespondTrackingOffCommandResponse)},
+        {896, 905, -1, sizeof(::mavsdk::rpc::camera_server::SetPositionRequest)},
+        {906, 915, -1, sizeof(::mavsdk::rpc::camera_server::SetPositionResponse)},
+        {916, 925, -1, sizeof(::mavsdk::rpc::camera_server::SetAttitudeQuaternionRequest)},
+        {926, 935, -1, sizeof(::mavsdk::rpc::camera_server::SetAttitudeQuaternionResponse)},
+        {936, -1, -1, sizeof(::mavsdk::rpc::camera_server::SetZoomFactorRequest)},
+        {945, 954, -1, sizeof(::mavsdk::rpc::camera_server::SetZoomFactorResponse)},
+        {955, -1, -1, sizeof(::mavsdk::rpc::camera_server::SetFieldOfViewRequest)},
+        {965, 974, -1, sizeof(::mavsdk::rpc::camera_server::SetFieldOfViewResponse)},
+        {975, -1, -1, sizeof(::mavsdk::rpc::camera_server::TrackPoint)},
+        {986, -1, -1, sizeof(::mavsdk::rpc::camera_server::TrackRectangle)},
 };
 static const ::_pb::Message* const file_default_instances[] = {
     &::mavsdk::rpc::camera_server::_SetInformationRequest_default_instance_._instance,
@@ -3484,6 +3655,10 @@ static const ::_pb::Message* const file_default_instances[] = {
     &::mavsdk::rpc::camera_server::_SetModeResponse_default_instance_._instance,
     &::mavsdk::rpc::camera_server::_RespondSetModeRequest_default_instance_._instance,
     &::mavsdk::rpc::camera_server::_RespondSetModeResponse_default_instance_._instance,
+    &::mavsdk::rpc::camera_server::_SubscribeSetSourceRequest_default_instance_._instance,
+    &::mavsdk::rpc::camera_server::_SetSourceResponse_default_instance_._instance,
+    &::mavsdk::rpc::camera_server::_RespondSetSourceRequest_default_instance_._instance,
+    &::mavsdk::rpc::camera_server::_RespondSetSourceResponse_default_instance_._instance,
     &::mavsdk::rpc::camera_server::_SubscribeStorageInformationRequest_default_instance_._instance,
     &::mavsdk::rpc::camera_server::_StorageInformationResponse_default_instance_._instance,
     &::mavsdk::rpc::camera_server::_RespondStorageInformationRequest_default_instance_._instance,
@@ -3522,6 +3697,7 @@ static const ::_pb::Message* const file_default_instances[] = {
     &::mavsdk::rpc::camera_server::_Quaternion_default_instance_._instance,
     &::mavsdk::rpc::camera_server::_CaptureInfo_default_instance_._instance,
     &::mavsdk::rpc::camera_server::_CameraServerResult_default_instance_._instance,
+    &::mavsdk::rpc::camera_server::_CameraSource_default_instance_._instance,
     &::mavsdk::rpc::camera_server::_StorageInformation_default_instance_._instance,
     &::mavsdk::rpc::camera_server::_CaptureStatus_default_instance_._instance,
     &::mavsdk::rpc::camera_server::_SetTrackingPointStatusRequest_default_instance_._instance,
@@ -3615,340 +3791,360 @@ const char descriptor_table_protodef_camera_5fserver_2fcamera_5fserver_2eproto[]
     "vsdk.rpc.camera_server.CameraFeedback\"d\n"
     "\026RespondSetModeResponse\022J\n\024camera_server"
     "_result\030\001 \001(\0132,.mavsdk.rpc.camera_server"
-    ".CameraServerResult\"$\n\"SubscribeStorageI"
-    "nformationRequest\"0\n\032StorageInformationR"
-    "esponse\022\022\n\nstorage_id\030\001 \001(\005\"\275\001\n RespondS"
-    "torageInformationRequest\022N\n\034storage_info"
-    "rmation_feedback\030\001 \001(\0162(.mavsdk.rpc.came"
-    "ra_server.CameraFeedback\022I\n\023storage_info"
-    "rmation\030\002 \001(\0132,.mavsdk.rpc.camera_server"
-    ".StorageInformation\"o\n!RespondStorageInf"
-    "ormationResponse\022J\n\024camera_server_result"
-    "\030\001 \001(\0132,.mavsdk.rpc.camera_server.Camera"
-    "ServerResult\"\037\n\035SubscribeCaptureStatusRe"
-    "quest\")\n\025CaptureStatusResponse\022\020\n\010reserv"
-    "ed\030\001 \001(\005\"\251\001\n\033RespondCaptureStatusRequest"
-    "\022I\n\027capture_status_feedback\030\001 \001(\0162(.mavs"
-    "dk.rpc.camera_server.CameraFeedback\022\?\n\016c"
-    "apture_status\030\002 \001(\0132\'.mavsdk.rpc.camera_"
-    "server.CaptureStatus\"j\n\034RespondCaptureSt"
-    "atusResponse\022J\n\024camera_server_result\030\001 \001"
-    "(\0132,.mavsdk.rpc.camera_server.CameraServ"
-    "erResult\"\037\n\035SubscribeFormatStorageReques"
-    "t\"+\n\025FormatStorageResponse\022\022\n\nstorage_id"
-    "\030\001 \001(\005\"h\n\033RespondFormatStorageRequest\022I\n"
-    "\027format_storage_feedback\030\001 \001(\0162(.mavsdk."
-    "rpc.camera_server.CameraFeedback\"j\n\034Resp"
-    "ondFormatStorageResponse\022J\n\024camera_serve"
-    "r_result\030\001 \001(\0132,.mavsdk.rpc.camera_serve"
-    "r.CameraServerResult\"\037\n\035SubscribeResetSe"
-    "ttingsRequest\")\n\025ResetSettingsResponse\022\020"
-    "\n\010reserved\030\001 \001(\005\"h\n\033RespondResetSettings"
-    "Request\022I\n\027reset_settings_feedback\030\001 \001(\016"
-    "2(.mavsdk.rpc.camera_server.CameraFeedba"
-    "ck\"j\n\034RespondResetSettingsResponse\022J\n\024ca"
-    "mera_server_result\030\001 \001(\0132,.mavsdk.rpc.ca"
-    "mera_server.CameraServerResult\"\035\n\033Subscr"
-    "ibeZoomInStartRequest\"\'\n\023ZoomInStartResp"
-    "onse\022\020\n\010reserved\030\001 \001(\005\"e\n\031RespondZoomInS"
-    "tartRequest\022H\n\026zoom_in_start_feedback\030\001 "
+    ".CameraServerResult\"\033\n\031SubscribeSetSourc"
+    "eRequest\"R\n\021SetSourceResponse\022=\n\rcamera_"
+    "source\030\001 \001(\0132&.mavsdk.rpc.camera_server."
+    "CameraSource\"`\n\027RespondSetSourceRequest\022"
+    "E\n\023set_source_feedback\030\001 \001(\0162(.mavsdk.rp"
+    "c.camera_server.CameraFeedback\"f\n\030Respon"
+    "dSetSourceResponse\022J\n\024camera_server_resu"
+    "lt\030\001 \001(\0132,.mavsdk.rpc.camera_server.Came"
+    "raServerResult\"$\n\"SubscribeStorageInform"
+    "ationRequest\"0\n\032StorageInformationRespon"
+    "se\022\022\n\nstorage_id\030\001 \001(\005\"\275\001\n RespondStorag"
+    "eInformationRequest\022N\n\034storage_informati"
+    "on_feedback\030\001 \001(\0162(.mavsdk.rpc.camera_se"
+    "rver.CameraFeedback\022I\n\023storage_informati"
+    "on\030\002 \001(\0132,.mavsdk.rpc.camera_server.Stor"
+    "ageInformation\"o\n!RespondStorageInformat"
+    "ionResponse\022J\n\024camera_server_result\030\001 \001("
+    "\0132,.mavsdk.rpc.camera_server.CameraServe"
+    "rResult\"\037\n\035SubscribeCaptureStatusRequest"
+    "\")\n\025CaptureStatusResponse\022\020\n\010reserved\030\001 "
+    "\001(\005\"\251\001\n\033RespondCaptureStatusRequest\022I\n\027c"
+    "apture_status_feedback\030\001 \001(\0162(.mavsdk.rp"
+    "c.camera_server.CameraFeedback\022\?\n\016captur"
+    "e_status\030\002 \001(\0132\'.mavsdk.rpc.camera_serve"
+    "r.CaptureStatus\"j\n\034RespondCaptureStatusR"
+    "esponse\022J\n\024camera_server_result\030\001 \001(\0132,."
+    "mavsdk.rpc.camera_server.CameraServerRes"
+    "ult\"\037\n\035SubscribeFormatStorageRequest\"+\n\025"
+    "FormatStorageResponse\022\022\n\nstorage_id\030\001 \001("
+    "\005\"h\n\033RespondFormatStorageRequest\022I\n\027form"
+    "at_storage_feedback\030\001 \001(\0162(.mavsdk.rpc.c"
+    "amera_server.CameraFeedback\"j\n\034RespondFo"
+    "rmatStorageResponse\022J\n\024camera_server_res"
+    "ult\030\001 \001(\0132,.mavsdk.rpc.camera_server.Cam"
+    "eraServerResult\"\037\n\035SubscribeResetSetting"
+    "sRequest\")\n\025ResetSettingsResponse\022\020\n\010res"
+    "erved\030\001 \001(\005\"h\n\033RespondResetSettingsReque"
+    "st\022I\n\027reset_settings_feedback\030\001 \001(\0162(.ma"
+    "vsdk.rpc.camera_server.CameraFeedback\"j\n"
+    "\034RespondResetSettingsResponse\022J\n\024camera_"
+    "server_result\030\001 \001(\0132,.mavsdk.rpc.camera_"
+    "server.CameraServerResult\"\035\n\033SubscribeZo"
+    "omInStartRequest\"\'\n\023ZoomInStartResponse\022"
+    "\020\n\010reserved\030\001 \001(\005\"e\n\031RespondZoomInStartR"
+    "equest\022H\n\026zoom_in_start_feedback\030\001 \001(\0162("
+    ".mavsdk.rpc.camera_server.CameraFeedback"
+    "\"h\n\032RespondZoomInStartResponse\022J\n\024camera"
+    "_server_result\030\001 \001(\0132,.mavsdk.rpc.camera"
+    "_server.CameraServerResult\"\036\n\034SubscribeZ"
+    "oomOutStartRequest\"(\n\024ZoomOutStartRespon"
+    "se\022\020\n\010reserved\030\001 \001(\005\"g\n\032RespondZoomOutSt"
+    "artRequest\022I\n\027zoom_out_start_feedback\030\001 "
     "\001(\0162(.mavsdk.rpc.camera_server.CameraFee"
-    "dback\"h\n\032RespondZoomInStartResponse\022J\n\024c"
-    "amera_server_result\030\001 \001(\0132,.mavsdk.rpc.c"
-    "amera_server.CameraServerResult\"\036\n\034Subsc"
-    "ribeZoomOutStartRequest\"(\n\024ZoomOutStartR"
-    "esponse\022\020\n\010reserved\030\001 \001(\005\"g\n\032RespondZoom"
-    "OutStartRequest\022I\n\027zoom_out_start_feedba"
-    "ck\030\001 \001(\0162(.mavsdk.rpc.camera_server.Came"
-    "raFeedback\"i\n\033RespondZoomOutStartRespons"
-    "e\022J\n\024camera_server_result\030\001 \001(\0132,.mavsdk"
-    ".rpc.camera_server.CameraServerResult\"\032\n"
-    "\030SubscribeZoomStopRequest\"$\n\020ZoomStopRes"
-    "ponse\022\020\n\010reserved\030\001 \001(\005\"^\n\026RespondZoomSt"
-    "opRequest\022D\n\022zoom_stop_feedback\030\001 \001(\0162(."
-    "mavsdk.rpc.camera_server.CameraFeedback\""
-    "e\n\027RespondZoomStopResponse\022J\n\024camera_ser"
-    "ver_result\030\001 \001(\0132,.mavsdk.rpc.camera_ser"
-    "ver.CameraServerResult\"\033\n\031SubscribeZoomR"
-    "angeRequest\"#\n\021ZoomRangeResponse\022\016\n\006fact"
-    "or\030\001 \001(\002\"`\n\027RespondZoomRangeRequest\022E\n\023z"
-    "oom_range_feedback\030\001 \001(\0162(.mavsdk.rpc.ca"
-    "mera_server.CameraFeedback\"f\n\030RespondZoo"
-    "mRangeResponse\022J\n\024camera_server_result\030\001"
-    " \001(\0132,.mavsdk.rpc.camera_server.CameraSe"
-    "rverResult\"\214\003\n\013Information\022\023\n\013vendor_nam"
-    "e\030\001 \001(\t\022\022\n\nmodel_name\030\002 \001(\t\022\030\n\020firmware_"
-    "version\030\003 \001(\t\022\027\n\017focal_length_mm\030\004 \001(\002\022!"
-    "\n\031horizontal_sensor_size_mm\030\005 \001(\002\022\037\n\027ver"
-    "tical_sensor_size_mm\030\006 \001(\002\022 \n\030horizontal"
-    "_resolution_px\030\007 \001(\r\022\036\n\026vertical_resolut"
-    "ion_px\030\010 \001(\r\022\017\n\007lens_id\030\t \001(\r\022\037\n\027definit"
-    "ion_file_version\030\n \001(\r\022\033\n\023definition_fil"
-    "e_uri\030\013 \001(\t\022%\n\035image_in_video_mode_suppo"
-    "rted\030\014 \001(\010\022%\n\035video_in_image_mode_suppor"
-    "ted\030\r \001(\010\";\n\016VideoStreaming\022\027\n\017has_rtsp_"
-    "server\030\001 \001(\010\022\020\n\010rtsp_uri\030\002 \001(\t\"q\n\010Positi"
-    "on\022\024\n\014latitude_deg\030\001 \001(\001\022\025\n\rlongitude_de"
-    "g\030\002 \001(\001\022\033\n\023absolute_altitude_m\030\003 \001(\002\022\033\n\023"
-    "relative_altitude_m\030\004 \001(\002\"8\n\nQuaternion\022"
-    "\t\n\001w\030\001 \001(\002\022\t\n\001x\030\002 \001(\002\022\t\n\001y\030\003 \001(\002\022\t\n\001z\030\004 "
-    "\001(\002\"\320\001\n\013CaptureInfo\0224\n\010position\030\001 \001(\0132\"."
-    "mavsdk.rpc.camera_server.Position\022A\n\023att"
-    "itude_quaternion\030\002 \001(\0132$.mavsdk.rpc.came"
-    "ra_server.Quaternion\022\023\n\013time_utc_us\030\003 \001("
-    "\004\022\022\n\nis_success\030\004 \001(\010\022\r\n\005index\030\005 \001(\005\022\020\n\010"
-    "file_url\030\006 \001(\t\"\263\002\n\022CameraServerResult\022C\n"
-    "\006result\030\001 \001(\01623.mavsdk.rpc.camera_server"
-    ".CameraServerResult.Result\022\022\n\nresult_str"
-    "\030\002 \001(\t\"\303\001\n\006Result\022\022\n\016RESULT_UNKNOWN\020\000\022\022\n"
-    "\016RESULT_SUCCESS\020\001\022\026\n\022RESULT_IN_PROGRESS\020"
-    "\002\022\017\n\013RESULT_BUSY\020\003\022\021\n\rRESULT_DENIED\020\004\022\020\n"
-    "\014RESULT_ERROR\020\005\022\022\n\016RESULT_TIMEOUT\020\006\022\031\n\025R"
-    "ESULT_WRONG_ARGUMENT\020\007\022\024\n\020RESULT_NO_SYST"
-    "EM\020\010\"\214\005\n\022StorageInformation\022\030\n\020used_stor"
-    "age_mib\030\001 \001(\002\022\035\n\025available_storage_mib\030\002"
-    " \001(\002\022\031\n\021total_storage_mib\030\003 \001(\002\022R\n\016stora"
-    "ge_status\030\004 \001(\0162:.mavsdk.rpc.camera_serv"
-    "er.StorageInformation.StorageStatus\022\022\n\ns"
-    "torage_id\030\005 \001(\r\022N\n\014storage_type\030\006 \001(\01628."
-    "mavsdk.rpc.camera_server.StorageInformat"
-    "ion.StorageType\022\030\n\020read_speed_mib_s\030\007 \001("
-    "\002\022\031\n\021write_speed_mib_s\030\010 \001(\002\"\221\001\n\rStorage"
-    "Status\022 \n\034STORAGE_STATUS_NOT_AVAILABLE\020\000"
-    "\022\036\n\032STORAGE_STATUS_UNFORMATTED\020\001\022\034\n\030STOR"
-    "AGE_STATUS_FORMATTED\020\002\022 \n\034STORAGE_STATUS"
-    "_NOT_SUPPORTED\020\003\"\240\001\n\013StorageType\022\030\n\024STOR"
-    "AGE_TYPE_UNKNOWN\020\000\022\032\n\026STORAGE_TYPE_USB_S"
-    "TICK\020\001\022\023\n\017STORAGE_TYPE_SD\020\002\022\030\n\024STORAGE_T"
-    "YPE_MICROSD\020\003\022\023\n\017STORAGE_TYPE_HD\020\007\022\027\n\022ST"
-    "ORAGE_TYPE_OTHER\020\376\001\"\356\003\n\rCaptureStatus\022\030\n"
-    "\020image_interval_s\030\001 \001(\002\022\030\n\020recording_tim"
-    "e_s\030\002 \001(\002\022\036\n\026available_capacity_mib\030\003 \001("
-    "\002\022I\n\014image_status\030\004 \001(\01623.mavsdk.rpc.cam"
-    "era_server.CaptureStatus.ImageStatus\022I\n\014"
-    "video_status\030\005 \001(\01623.mavsdk.rpc.camera_s"
-    "erver.CaptureStatus.VideoStatus\022\023\n\013image"
-    "_count\030\006 \001(\005\"\221\001\n\013ImageStatus\022\025\n\021IMAGE_ST"
-    "ATUS_IDLE\020\000\022$\n IMAGE_STATUS_CAPTURE_IN_P"
-    "ROGRESS\020\001\022\036\n\032IMAGE_STATUS_INTERVAL_IDLE\020"
-    "\002\022%\n!IMAGE_STATUS_INTERVAL_IN_PROGRESS\020\003"
-    "\"J\n\013VideoStatus\022\025\n\021VIDEO_STATUS_IDLE\020\000\022$"
-    "\n VIDEO_STATUS_CAPTURE_IN_PROGRESS\020\001\"\\\n\035"
-    "SetTrackingPointStatusRequest\022;\n\rtracked"
-    "_point\030\001 \001(\0132$.mavsdk.rpc.camera_server."
-    "TrackPoint\" \n\036SetTrackingPointStatusResp"
-    "onse\"h\n!SetTrackingRectangleStatusReques"
-    "t\022C\n\021tracked_rectangle\030\001 \001(\0132(.mavsdk.rp"
-    "c.camera_server.TrackRectangle\"$\n\"SetTra"
-    "ckingRectangleStatusResponse\"\035\n\033SetTrack"
-    "ingOffStatusRequest\"\036\n\034SetTrackingOffSta"
-    "tusResponse\"&\n$SubscribeTrackingPointCom"
-    "mandRequest\"Y\n\034TrackingPointCommandRespo"
-    "nse\0229\n\013track_point\030\001 \001(\0132$.mavsdk.rpc.ca"
-    "mera_server.TrackPoint\"*\n(SubscribeTrack"
-    "ingRectangleCommandRequest\"e\n TrackingRe"
-    "ctangleCommandResponse\022A\n\017track_rectangl"
-    "e\030\001 \001(\0132(.mavsdk.rpc.camera_server.Track"
-    "Rectangle\"$\n\"SubscribeTrackingOffCommand"
-    "Request\"+\n\032TrackingOffCommandResponse\022\r\n"
-    "\005dummy\030\001 \001(\005\"k\n\"RespondTrackingPointComm"
-    "andRequest\022E\n\023stop_video_feedback\030\001 \001(\0162"
-    "(.mavsdk.rpc.camera_server.CameraFeedbac"
-    "k\"q\n#RespondTrackingPointCommandResponse"
-    "\022J\n\024camera_server_result\030\001 \001(\0132,.mavsdk."
-    "rpc.camera_server.CameraServerResult\"o\n&"
-    "RespondTrackingRectangleCommandRequest\022E"
-    "\n\023stop_video_feedback\030\001 \001(\0162(.mavsdk.rpc"
-    ".camera_server.CameraFeedback\"u\n\'Respond"
-    "TrackingRectangleCommandResponse\022J\n\024came"
-    "ra_server_result\030\001 \001(\0132,.mavsdk.rpc.came"
-    "ra_server.CameraServerResult\"i\n RespondT"
-    "rackingOffCommandRequest\022E\n\023stop_video_f"
-    "eedback\030\001 \001(\0162(.mavsdk.rpc.camera_server"
-    ".CameraFeedback\"o\n!RespondTrackingOffCom"
-    "mandResponse\022J\n\024camera_server_result\030\001 \001"
-    "(\0132,.mavsdk.rpc.camera_server.CameraServ"
-    "erResult\"J\n\022SetPositionRequest\0224\n\010positi"
-    "on\030\001 \001(\0132\".mavsdk.rpc.camera_server.Posi"
-    "tion\"a\n\023SetPositionResponse\022J\n\024camera_se"
-    "rver_result\030\001 \001(\0132,.mavsdk.rpc.camera_se"
-    "rver.CameraServerResult\"a\n\034SetAttitudeQu"
-    "aternionRequest\022A\n\023attitude_quaternion\030\001"
-    " \001(\0132$.mavsdk.rpc.camera_server.Quaterni"
-    "on\"k\n\035SetAttitudeQuaternionResponse\022J\n\024c"
-    "amera_server_result\030\001 \001(\0132,.mavsdk.rpc.c"
-    "amera_server.CameraServerResult\"+\n\024SetZo"
-    "omFactorRequest\022\023\n\013zoom_factor\030\001 \001(\002\"c\n\025"
-    "SetZoomFactorResponse\022J\n\024camera_server_r"
+    "dback\"i\n\033RespondZoomOutStartResponse\022J\n\024"
+    "camera_server_result\030\001 \001(\0132,.mavsdk.rpc."
+    "camera_server.CameraServerResult\"\032\n\030Subs"
+    "cribeZoomStopRequest\"$\n\020ZoomStopResponse"
+    "\022\020\n\010reserved\030\001 \001(\005\"^\n\026RespondZoomStopReq"
+    "uest\022D\n\022zoom_stop_feedback\030\001 \001(\0162(.mavsd"
+    "k.rpc.camera_server.CameraFeedback\"e\n\027Re"
+    "spondZoomStopResponse\022J\n\024camera_server_r"
     "esult\030\001 \001(\0132,.mavsdk.rpc.camera_server.C"
-    "ameraServerResult\"M\n\025SetFieldOfViewReque"
-    "st\022\032\n\022horizontal_fov_deg\030\001 \001(\002\022\030\n\020vertic"
-    "al_fov_deg\030\002 \001(\002\"d\n\026SetFieldOfViewRespon"
-    "se\022J\n\024camera_server_result\030\001 \001(\0132,.mavsd"
-    "k.rpc.camera_server.CameraServerResult\">"
-    "\n\nTrackPoint\022\017\n\007point_x\030\001 \001(\002\022\017\n\007point_y"
-    "\030\002 \001(\002\022\016\n\006radius\030\003 \001(\002\"\204\001\n\016TrackRectangl"
-    "e\022\031\n\021top_left_corner_x\030\001 \001(\002\022\031\n\021top_left"
-    "_corner_y\030\002 \001(\002\022\035\n\025bottom_right_corner_x"
-    "\030\003 \001(\002\022\035\n\025bottom_right_corner_y\030\004 \001(\002*{\n"
-    "\016CameraFeedback\022\033\n\027CAMERA_FEEDBACK_UNKNO"
-    "WN\020\000\022\026\n\022CAMERA_FEEDBACK_OK\020\001\022\030\n\024CAMERA_F"
-    "EEDBACK_BUSY\020\002\022\032\n\026CAMERA_FEEDBACK_FAILED"
-    "\020\003*8\n\004Mode\022\020\n\014MODE_UNKNOWN\020\000\022\016\n\nMODE_PHO"
-    "TO\020\001\022\016\n\nMODE_VIDEO\020\0022\256/\n\023CameraServerSer"
-    "vice\022y\n\016SetInformation\022/.mavsdk.rpc.came"
-    "ra_server.SetInformationRequest\0320.mavsdk"
-    ".rpc.camera_server.SetInformationRespons"
-    "e\"\004\200\265\030\001\022\202\001\n\021SetVideoStreaming\0222.mavsdk.r"
-    "pc.camera_server.SetVideoStreamingReques"
-    "t\0323.mavsdk.rpc.camera_server.SetVideoStr"
-    "eamingResponse\"\004\200\265\030\001\022v\n\rSetInProgress\022.."
-    "mavsdk.rpc.camera_server.SetInProgressRe"
-    "quest\032/.mavsdk.rpc.camera_server.SetInPr"
-    "ogressResponse\"\004\200\265\030\001\022~\n\022SubscribeTakePho"
-    "to\0223.mavsdk.rpc.camera_server.SubscribeT"
-    "akePhotoRequest\032+.mavsdk.rpc.camera_serv"
-    "er.TakePhotoResponse\"\004\200\265\030\0000\001\022\177\n\020RespondT"
-    "akePhoto\0221.mavsdk.rpc.camera_server.Resp"
-    "ondTakePhotoRequest\0322.mavsdk.rpc.camera_"
-    "server.RespondTakePhotoResponse\"\004\200\265\030\001\022\201\001"
-    "\n\023SubscribeStartVideo\0224.mavsdk.rpc.camer"
-    "a_server.SubscribeStartVideoRequest\032,.ma"
-    "vsdk.rpc.camera_server.StartVideoRespons"
-    "e\"\004\200\265\030\0000\001\022\202\001\n\021RespondStartVideo\0222.mavsdk"
-    ".rpc.camera_server.RespondStartVideoRequ"
-    "est\0323.mavsdk.rpc.camera_server.RespondSt"
-    "artVideoResponse\"\004\200\265\030\001\022~\n\022SubscribeStopV"
-    "ideo\0223.mavsdk.rpc.camera_server.Subscrib"
-    "eStopVideoRequest\032+.mavsdk.rpc.camera_se"
-    "rver.StopVideoResponse\"\004\200\265\030\0000\001\022\177\n\020Respon"
-    "dStopVideo\0221.mavsdk.rpc.camera_server.Re"
-    "spondStopVideoRequest\0322.mavsdk.rpc.camer"
-    "a_server.RespondStopVideoResponse\"\004\200\265\030\001\022"
-    "\234\001\n\034SubscribeStartVideoStreaming\022=.mavsd"
-    "k.rpc.camera_server.SubscribeStartVideoS"
-    "treamingRequest\0325.mavsdk.rpc.camera_serv"
-    "er.StartVideoStreamingResponse\"\004\200\265\030\0000\001\022\235"
-    "\001\n\032RespondStartVideoStreaming\022;.mavsdk.r"
-    "pc.camera_server.RespondStartVideoStream"
-    "ingRequest\032<.mavsdk.rpc.camera_server.Re"
-    "spondStartVideoStreamingResponse\"\004\200\265\030\001\022\231"
-    "\001\n\033SubscribeStopVideoStreaming\022<.mavsdk."
-    "rpc.camera_server.SubscribeStopVideoStre"
-    "amingRequest\0324.mavsdk.rpc.camera_server."
-    "StopVideoStreamingResponse\"\004\200\265\030\0000\001\022\232\001\n\031R"
-    "espondStopVideoStreaming\022:.mavsdk.rpc.ca"
-    "mera_server.RespondStopVideoStreamingReq"
-    "uest\032;.mavsdk.rpc.camera_server.RespondS"
-    "topVideoStreamingResponse\"\004\200\265\030\001\022x\n\020Subsc"
-    "ribeSetMode\0221.mavsdk.rpc.camera_server.S"
-    "ubscribeSetModeRequest\032).mavsdk.rpc.came"
-    "ra_server.SetModeResponse\"\004\200\265\030\0000\001\022y\n\016Res"
-    "pondSetMode\022/.mavsdk.rpc.camera_server.R"
-    "espondSetModeRequest\0320.mavsdk.rpc.camera"
-    "_server.RespondSetModeResponse\"\004\200\265\030\001\022\231\001\n"
-    "\033SubscribeStorageInformation\022<.mavsdk.rp"
-    "c.camera_server.SubscribeStorageInformat"
-    "ionRequest\0324.mavsdk.rpc.camera_server.St"
-    "orageInformationResponse\"\004\200\265\030\0000\001\022\232\001\n\031Res"
-    "pondStorageInformation\022:.mavsdk.rpc.came"
-    "ra_server.RespondStorageInformationReque"
-    "st\032;.mavsdk.rpc.camera_server.RespondSto"
-    "rageInformationResponse\"\004\200\265\030\001\022\212\001\n\026Subscr"
-    "ibeCaptureStatus\0227.mavsdk.rpc.camera_ser"
-    "ver.SubscribeCaptureStatusRequest\032/.mavs"
-    "dk.rpc.camera_server.CaptureStatusRespon"
-    "se\"\004\200\265\030\0000\001\022\213\001\n\024RespondCaptureStatus\0225.ma"
-    "vsdk.rpc.camera_server.RespondCaptureSta"
-    "tusRequest\0326.mavsdk.rpc.camera_server.Re"
-    "spondCaptureStatusResponse\"\004\200\265\030\001\022\212\001\n\026Sub"
-    "scribeFormatStorage\0227.mavsdk.rpc.camera_"
-    "server.SubscribeFormatStorageRequest\032/.m"
-    "avsdk.rpc.camera_server.FormatStorageRes"
-    "ponse\"\004\200\265\030\0000\001\022\213\001\n\024RespondFormatStorage\0225"
-    ".mavsdk.rpc.camera_server.RespondFormatS"
-    "torageRequest\0326.mavsdk.rpc.camera_server"
-    ".RespondFormatStorageResponse\"\004\200\265\030\001\022\212\001\n\026"
-    "SubscribeResetSettings\0227.mavsdk.rpc.came"
-    "ra_server.SubscribeResetSettingsRequest\032"
-    "/.mavsdk.rpc.camera_server.ResetSettings"
-    "Response\"\004\200\265\030\0000\001\022\213\001\n\024RespondResetSetting"
-    "s\0225.mavsdk.rpc.camera_server.RespondRese"
-    "tSettingsRequest\0326.mavsdk.rpc.camera_ser"
-    "ver.RespondResetSettingsResponse\"\004\200\265\030\001\022\204"
-    "\001\n\024SubscribeZoomInStart\0225.mavsdk.rpc.cam"
-    "era_server.SubscribeZoomInStartRequest\032-"
-    ".mavsdk.rpc.camera_server.ZoomInStartRes"
-    "ponse\"\004\200\265\030\0000\001\022\205\001\n\022RespondZoomInStart\0223.m"
-    "avsdk.rpc.camera_server.RespondZoomInSta"
-    "rtRequest\0324.mavsdk.rpc.camera_server.Res"
-    "pondZoomInStartResponse\"\004\200\265\030\001\022\207\001\n\025Subscr"
-    "ibeZoomOutStart\0226.mavsdk.rpc.camera_serv"
-    "er.SubscribeZoomOutStartRequest\032..mavsdk"
-    ".rpc.camera_server.ZoomOutStartResponse\""
-    "\004\200\265\030\0000\001\022\210\001\n\023RespondZoomOutStart\0224.mavsdk"
-    ".rpc.camera_server.RespondZoomOutStartRe"
-    "quest\0325.mavsdk.rpc.camera_server.Respond"
-    "ZoomOutStartResponse\"\004\200\265\030\001\022{\n\021SubscribeZ"
-    "oomStop\0222.mavsdk.rpc.camera_server.Subsc"
-    "ribeZoomStopRequest\032*.mavsdk.rpc.camera_"
-    "server.ZoomStopResponse\"\004\200\265\030\0000\001\022|\n\017Respo"
-    "ndZoomStop\0220.mavsdk.rpc.camera_server.Re"
-    "spondZoomStopRequest\0321.mavsdk.rpc.camera"
-    "_server.RespondZoomStopResponse\"\004\200\265\030\001\022~\n"
-    "\022SubscribeZoomRange\0223.mavsdk.rpc.camera_"
-    "server.SubscribeZoomRangeRequest\032+.mavsd"
-    "k.rpc.camera_server.ZoomRangeResponse\"\004\200"
-    "\265\030\0000\001\022\177\n\020RespondZoomRange\0221.mavsdk.rpc.c"
-    "amera_server.RespondZoomRangeRequest\0322.m"
+    "ameraServerResult\"\033\n\031SubscribeZoomRangeR"
+    "equest\"#\n\021ZoomRangeResponse\022\016\n\006factor\030\001 "
+    "\001(\002\"`\n\027RespondZoomRangeRequest\022E\n\023zoom_r"
+    "ange_feedback\030\001 \001(\0162(.mavsdk.rpc.camera_"
+    "server.CameraFeedback\"f\n\030RespondZoomRang"
+    "eResponse\022J\n\024camera_server_result\030\001 \001(\0132"
+    ",.mavsdk.rpc.camera_server.CameraServerR"
+    "esult\"\214\003\n\013Information\022\023\n\013vendor_name\030\001 \001"
+    "(\t\022\022\n\nmodel_name\030\002 \001(\t\022\030\n\020firmware_versi"
+    "on\030\003 \001(\t\022\027\n\017focal_length_mm\030\004 \001(\002\022!\n\031hor"
+    "izontal_sensor_size_mm\030\005 \001(\002\022\037\n\027vertical"
+    "_sensor_size_mm\030\006 \001(\002\022 \n\030horizontal_reso"
+    "lution_px\030\007 \001(\r\022\036\n\026vertical_resolution_p"
+    "x\030\010 \001(\r\022\017\n\007lens_id\030\t \001(\r\022\037\n\027definition_f"
+    "ile_version\030\n \001(\r\022\033\n\023definition_file_uri"
+    "\030\013 \001(\t\022%\n\035image_in_video_mode_supported\030"
+    "\014 \001(\010\022%\n\035video_in_image_mode_supported\030\r"
+    " \001(\010\";\n\016VideoStreaming\022\027\n\017has_rtsp_serve"
+    "r\030\001 \001(\010\022\020\n\010rtsp_uri\030\002 \001(\t\"q\n\010Position\022\024\n"
+    "\014latitude_deg\030\001 \001(\001\022\025\n\rlongitude_deg\030\002 \001"
+    "(\001\022\033\n\023absolute_altitude_m\030\003 \001(\002\022\033\n\023relat"
+    "ive_altitude_m\030\004 \001(\002\"8\n\nQuaternion\022\t\n\001w\030"
+    "\001 \001(\002\022\t\n\001x\030\002 \001(\002\022\t\n\001y\030\003 \001(\002\022\t\n\001z\030\004 \001(\002\"\320"
+    "\001\n\013CaptureInfo\0224\n\010position\030\001 \001(\0132\".mavsd"
+    "k.rpc.camera_server.Position\022A\n\023attitude"
+    "_quaternion\030\002 \001(\0132$.mavsdk.rpc.camera_se"
+    "rver.Quaternion\022\023\n\013time_utc_us\030\003 \001(\004\022\022\n\n"
+    "is_success\030\004 \001(\010\022\r\n\005index\030\005 \001(\005\022\020\n\010file_"
+    "url\030\006 \001(\t\"\263\002\n\022CameraServerResult\022C\n\006resu"
+    "lt\030\001 \001(\01623.mavsdk.rpc.camera_server.Came"
+    "raServerResult.Result\022\022\n\nresult_str\030\002 \001("
+    "\t\"\303\001\n\006Result\022\022\n\016RESULT_UNKNOWN\020\000\022\022\n\016RESU"
+    "LT_SUCCESS\020\001\022\026\n\022RESULT_IN_PROGRESS\020\002\022\017\n\013"
+    "RESULT_BUSY\020\003\022\021\n\rRESULT_DENIED\020\004\022\020\n\014RESU"
+    "LT_ERROR\020\005\022\022\n\016RESULT_TIMEOUT\020\006\022\031\n\025RESULT"
+    "_WRONG_ARGUMENT\020\007\022\024\n\020RESULT_NO_SYSTEM\020\010\""
+    "\354\001\n\014CameraSource\022E\n\016primary_source\030\001 \001(\016"
+    "2-.mavsdk.rpc.camera_server.CameraSource"
+    ".Source\022G\n\020secondary_source\030\002 \001(\0162-.mavs"
+    "dk.rpc.camera_server.CameraSource.Source"
+    "\"L\n\006Source\022\022\n\016SOURCE_DEFAULT\020\000\022\016\n\nSOURCE"
+    "_RGB\020\001\022\r\n\tSOURCE_IR\020\002\022\017\n\013SOURCE_NDVI\020\003\"\214"
+    "\005\n\022StorageInformation\022\030\n\020used_storage_mi"
+    "b\030\001 \001(\002\022\035\n\025available_storage_mib\030\002 \001(\002\022\031"
+    "\n\021total_storage_mib\030\003 \001(\002\022R\n\016storage_sta"
+    "tus\030\004 \001(\0162:.mavsdk.rpc.camera_server.Sto"
+    "rageInformation.StorageStatus\022\022\n\nstorage"
+    "_id\030\005 \001(\r\022N\n\014storage_type\030\006 \001(\01628.mavsdk"
+    ".rpc.camera_server.StorageInformation.St"
+    "orageType\022\030\n\020read_speed_mib_s\030\007 \001(\002\022\031\n\021w"
+    "rite_speed_mib_s\030\010 \001(\002\"\221\001\n\rStorageStatus"
+    "\022 \n\034STORAGE_STATUS_NOT_AVAILABLE\020\000\022\036\n\032ST"
+    "ORAGE_STATUS_UNFORMATTED\020\001\022\034\n\030STORAGE_ST"
+    "ATUS_FORMATTED\020\002\022 \n\034STORAGE_STATUS_NOT_S"
+    "UPPORTED\020\003\"\240\001\n\013StorageType\022\030\n\024STORAGE_TY"
+    "PE_UNKNOWN\020\000\022\032\n\026STORAGE_TYPE_USB_STICK\020\001"
+    "\022\023\n\017STORAGE_TYPE_SD\020\002\022\030\n\024STORAGE_TYPE_MI"
+    "CROSD\020\003\022\023\n\017STORAGE_TYPE_HD\020\007\022\027\n\022STORAGE_"
+    "TYPE_OTHER\020\376\001\"\356\003\n\rCaptureStatus\022\030\n\020image"
+    "_interval_s\030\001 \001(\002\022\030\n\020recording_time_s\030\002 "
+    "\001(\002\022\036\n\026available_capacity_mib\030\003 \001(\002\022I\n\014i"
+    "mage_status\030\004 \001(\01623.mavsdk.rpc.camera_se"
+    "rver.CaptureStatus.ImageStatus\022I\n\014video_"
+    "status\030\005 \001(\01623.mavsdk.rpc.camera_server."
+    "CaptureStatus.VideoStatus\022\023\n\013image_count"
+    "\030\006 \001(\005\"\221\001\n\013ImageStatus\022\025\n\021IMAGE_STATUS_I"
+    "DLE\020\000\022$\n IMAGE_STATUS_CAPTURE_IN_PROGRES"
+    "S\020\001\022\036\n\032IMAGE_STATUS_INTERVAL_IDLE\020\002\022%\n!I"
+    "MAGE_STATUS_INTERVAL_IN_PROGRESS\020\003\"J\n\013Vi"
+    "deoStatus\022\025\n\021VIDEO_STATUS_IDLE\020\000\022$\n VIDE"
+    "O_STATUS_CAPTURE_IN_PROGRESS\020\001\"\\\n\035SetTra"
+    "ckingPointStatusRequest\022;\n\rtracked_point"
+    "\030\001 \001(\0132$.mavsdk.rpc.camera_server.TrackP"
+    "oint\" \n\036SetTrackingPointStatusResponse\"h"
+    "\n!SetTrackingRectangleStatusRequest\022C\n\021t"
+    "racked_rectangle\030\001 \001(\0132(.mavsdk.rpc.came"
+    "ra_server.TrackRectangle\"$\n\"SetTrackingR"
+    "ectangleStatusResponse\"\035\n\033SetTrackingOff"
+    "StatusRequest\"\036\n\034SetTrackingOffStatusRes"
+    "ponse\"&\n$SubscribeTrackingPointCommandRe"
+    "quest\"Y\n\034TrackingPointCommandResponse\0229\n"
+    "\013track_point\030\001 \001(\0132$.mavsdk.rpc.camera_s"
+    "erver.TrackPoint\"*\n(SubscribeTrackingRec"
+    "tangleCommandRequest\"e\n TrackingRectangl"
+    "eCommandResponse\022A\n\017track_rectangle\030\001 \001("
+    "\0132(.mavsdk.rpc.camera_server.TrackRectan"
+    "gle\"$\n\"SubscribeTrackingOffCommandReques"
+    "t\"+\n\032TrackingOffCommandResponse\022\r\n\005dummy"
+    "\030\001 \001(\005\"k\n\"RespondTrackingPointCommandReq"
+    "uest\022E\n\023stop_video_feedback\030\001 \001(\0162(.mavs"
+    "dk.rpc.camera_server.CameraFeedback\"q\n#R"
+    "espondTrackingPointCommandResponse\022J\n\024ca"
+    "mera_server_result\030\001 \001(\0132,.mavsdk.rpc.ca"
+    "mera_server.CameraServerResult\"o\n&Respon"
+    "dTrackingRectangleCommandRequest\022E\n\023stop"
+    "_video_feedback\030\001 \001(\0162(.mavsdk.rpc.camer"
+    "a_server.CameraFeedback\"u\n\'RespondTracki"
+    "ngRectangleCommandResponse\022J\n\024camera_ser"
+    "ver_result\030\001 \001(\0132,.mavsdk.rpc.camera_ser"
+    "ver.CameraServerResult\"i\n RespondTrackin"
+    "gOffCommandRequest\022E\n\023stop_video_feedbac"
+    "k\030\001 \001(\0162(.mavsdk.rpc.camera_server.Camer"
+    "aFeedback\"o\n!RespondTrackingOffCommandRe"
+    "sponse\022J\n\024camera_server_result\030\001 \001(\0132,.m"
+    "avsdk.rpc.camera_server.CameraServerResu"
+    "lt\"J\n\022SetPositionRequest\0224\n\010position\030\001 \001"
+    "(\0132\".mavsdk.rpc.camera_server.Position\"a"
+    "\n\023SetPositionResponse\022J\n\024camera_server_r"
+    "esult\030\001 \001(\0132,.mavsdk.rpc.camera_server.C"
+    "ameraServerResult\"a\n\034SetAttitudeQuaterni"
+    "onRequest\022A\n\023attitude_quaternion\030\001 \001(\0132$"
+    ".mavsdk.rpc.camera_server.Quaternion\"k\n\035"
+    "SetAttitudeQuaternionResponse\022J\n\024camera_"
+    "server_result\030\001 \001(\0132,.mavsdk.rpc.camera_"
+    "server.CameraServerResult\"+\n\024SetZoomFact"
+    "orRequest\022\023\n\013zoom_factor\030\001 \001(\002\"c\n\025SetZoo"
+    "mFactorResponse\022J\n\024camera_server_result\030"
+    "\001 \001(\0132,.mavsdk.rpc.camera_server.CameraS"
+    "erverResult\"M\n\025SetFieldOfViewRequest\022\032\n\022"
+    "horizontal_fov_deg\030\001 \001(\002\022\030\n\020vertical_fov"
+    "_deg\030\002 \001(\002\"d\n\026SetFieldOfViewResponse\022J\n\024"
+    "camera_server_result\030\001 \001(\0132,.mavsdk.rpc."
+    "camera_server.CameraServerResult\">\n\nTrac"
+    "kPoint\022\017\n\007point_x\030\001 \001(\002\022\017\n\007point_y\030\002 \001(\002"
+    "\022\016\n\006radius\030\003 \001(\002\"\204\001\n\016TrackRectangle\022\031\n\021t"
+    "op_left_corner_x\030\001 \001(\002\022\031\n\021top_left_corne"
+    "r_y\030\002 \001(\002\022\035\n\025bottom_right_corner_x\030\003 \001(\002"
+    "\022\035\n\025bottom_right_corner_y\030\004 \001(\002*{\n\016Camer"
+    "aFeedback\022\033\n\027CAMERA_FEEDBACK_UNKNOWN\020\000\022\026"
+    "\n\022CAMERA_FEEDBACK_OK\020\001\022\030\n\024CAMERA_FEEDBAC"
+    "K_BUSY\020\002\022\032\n\026CAMERA_FEEDBACK_FAILED\020\003*8\n\004"
+    "Mode\022\020\n\014MODE_UNKNOWN\020\000\022\016\n\nMODE_PHOTO\020\001\022\016"
+    "\n\nMODE_VIDEO\020\0022\2571\n\023CameraServerService\022y"
+    "\n\016SetInformation\022/.mavsdk.rpc.camera_ser"
+    "ver.SetInformationRequest\0320.mavsdk.rpc.c"
+    "amera_server.SetInformationResponse\"\004\200\265\030"
+    "\001\022\202\001\n\021SetVideoStreaming\0222.mavsdk.rpc.cam"
+    "era_server.SetVideoStreamingRequest\0323.ma"
+    "vsdk.rpc.camera_server.SetVideoStreaming"
+    "Response\"\004\200\265\030\001\022v\n\rSetInProgress\022..mavsdk"
+    ".rpc.camera_server.SetInProgressRequest\032"
+    "/.mavsdk.rpc.camera_server.SetInProgress"
+    "Response\"\004\200\265\030\001\022~\n\022SubscribeTakePhoto\0223.m"
+    "avsdk.rpc.camera_server.SubscribeTakePho"
+    "toRequest\032+.mavsdk.rpc.camera_server.Tak"
+    "ePhotoResponse\"\004\200\265\030\0000\001\022\177\n\020RespondTakePho"
+    "to\0221.mavsdk.rpc.camera_server.RespondTak"
+    "ePhotoRequest\0322.mavsdk.rpc.camera_server"
+    ".RespondTakePhotoResponse\"\004\200\265\030\001\022\201\001\n\023Subs"
+    "cribeStartVideo\0224.mavsdk.rpc.camera_serv"
+    "er.SubscribeStartVideoRequest\032,.mavsdk.r"
+    "pc.camera_server.StartVideoResponse\"\004\200\265\030"
+    "\0000\001\022\202\001\n\021RespondStartVideo\0222.mavsdk.rpc.c"
+    "amera_server.RespondStartVideoRequest\0323."
+    "mavsdk.rpc.camera_server.RespondStartVid"
+    "eoResponse\"\004\200\265\030\001\022~\n\022SubscribeStopVideo\0223"
+    ".mavsdk.rpc.camera_server.SubscribeStopV"
+    "ideoRequest\032+.mavsdk.rpc.camera_server.S"
+    "topVideoResponse\"\004\200\265\030\0000\001\022\177\n\020RespondStopV"
+    "ideo\0221.mavsdk.rpc.camera_server.RespondS"
+    "topVideoRequest\0322.mavsdk.rpc.camera_serv"
+    "er.RespondStopVideoResponse\"\004\200\265\030\001\022\234\001\n\034Su"
+    "bscribeStartVideoStreaming\022=.mavsdk.rpc."
+    "camera_server.SubscribeStartVideoStreami"
+    "ngRequest\0325.mavsdk.rpc.camera_server.Sta"
+    "rtVideoStreamingResponse\"\004\200\265\030\0000\001\022\235\001\n\032Res"
+    "pondStartVideoStreaming\022;.mavsdk.rpc.cam"
+    "era_server.RespondStartVideoStreamingReq"
+    "uest\032<.mavsdk.rpc.camera_server.RespondS"
+    "tartVideoStreamingResponse\"\004\200\265\030\001\022\231\001\n\033Sub"
+    "scribeStopVideoStreaming\022<.mavsdk.rpc.ca"
+    "mera_server.SubscribeStopVideoStreamingR"
+    "equest\0324.mavsdk.rpc.camera_server.StopVi"
+    "deoStreamingResponse\"\004\200\265\030\0000\001\022\232\001\n\031Respond"
+    "StopVideoStreaming\022:.mavsdk.rpc.camera_s"
+    "erver.RespondStopVideoStreamingRequest\032;"
+    ".mavsdk.rpc.camera_server.RespondStopVid"
+    "eoStreamingResponse\"\004\200\265\030\001\022x\n\020SubscribeSe"
+    "tMode\0221.mavsdk.rpc.camera_server.Subscri"
+    "beSetModeRequest\032).mavsdk.rpc.camera_ser"
+    "ver.SetModeResponse\"\004\200\265\030\0000\001\022y\n\016RespondSe"
+    "tMode\022/.mavsdk.rpc.camera_server.Respond"
+    "SetModeRequest\0320.mavsdk.rpc.camera_serve"
+    "r.RespondSetModeResponse\"\004\200\265\030\001\022~\n\022Subscr"
+    "ibeSetSource\0223.mavsdk.rpc.camera_server."
+    "SubscribeSetSourceRequest\032+.mavsdk.rpc.c"
+    "amera_server.SetSourceResponse\"\004\200\265\030\0000\001\022\177"
+    "\n\020RespondSetSource\0221.mavsdk.rpc.camera_s"
+    "erver.RespondSetSourceRequest\0322.mavsdk.r"
+    "pc.camera_server.RespondSetSourceRespons"
+    "e\"\004\200\265\030\001\022\231\001\n\033SubscribeStorageInformation\022"
+    "<.mavsdk.rpc.camera_server.SubscribeStor"
+    "ageInformationRequest\0324.mavsdk.rpc.camer"
+    "a_server.StorageInformationResponse\"\004\200\265\030"
+    "\0000\001\022\232\001\n\031RespondStorageInformation\022:.mavs"
+    "dk.rpc.camera_server.RespondStorageInfor"
+    "mationRequest\032;.mavsdk.rpc.camera_server"
+    ".RespondStorageInformationResponse\"\004\200\265\030\001"
+    "\022\212\001\n\026SubscribeCaptureStatus\0227.mavsdk.rpc"
+    ".camera_server.SubscribeCaptureStatusReq"
+    "uest\032/.mavsdk.rpc.camera_server.CaptureS"
+    "tatusResponse\"\004\200\265\030\0000\001\022\213\001\n\024RespondCapture"
+    "Status\0225.mavsdk.rpc.camera_server.Respon"
+    "dCaptureStatusRequest\0326.mavsdk.rpc.camer"
+    "a_server.RespondCaptureStatusResponse\"\004\200"
+    "\265\030\001\022\212\001\n\026SubscribeFormatStorage\0227.mavsdk."
+    "rpc.camera_server.SubscribeFormatStorage"
+    "Request\032/.mavsdk.rpc.camera_server.Forma"
+    "tStorageResponse\"\004\200\265\030\0000\001\022\213\001\n\024RespondForm"
+    "atStorage\0225.mavsdk.rpc.camera_server.Res"
+    "pondFormatStorageRequest\0326.mavsdk.rpc.ca"
+    "mera_server.RespondFormatStorageResponse"
+    "\"\004\200\265\030\001\022\212\001\n\026SubscribeResetSettings\0227.mavs"
+    "dk.rpc.camera_server.SubscribeResetSetti"
+    "ngsRequest\032/.mavsdk.rpc.camera_server.Re"
+    "setSettingsResponse\"\004\200\265\030\0000\001\022\213\001\n\024RespondR"
+    "esetSettings\0225.mavsdk.rpc.camera_server."
+    "RespondResetSettingsRequest\0326.mavsdk.rpc"
+    ".camera_server.RespondResetSettingsRespo"
+    "nse\"\004\200\265\030\001\022\204\001\n\024SubscribeZoomInStart\0225.mav"
+    "sdk.rpc.camera_server.SubscribeZoomInSta"
+    "rtRequest\032-.mavsdk.rpc.camera_server.Zoo"
+    "mInStartResponse\"\004\200\265\030\0000\001\022\205\001\n\022RespondZoom"
+    "InStart\0223.mavsdk.rpc.camera_server.Respo"
+    "ndZoomInStartRequest\0324.mavsdk.rpc.camera"
+    "_server.RespondZoomInStartResponse\"\004\200\265\030\001"
+    "\022\207\001\n\025SubscribeZoomOutStart\0226.mavsdk.rpc."
+    "camera_server.SubscribeZoomOutStartReque"
+    "st\032..mavsdk.rpc.camera_server.ZoomOutSta"
+    "rtResponse\"\004\200\265\030\0000\001\022\210\001\n\023RespondZoomOutSta"
+    "rt\0224.mavsdk.rpc.camera_server.RespondZoo"
+    "mOutStartRequest\0325.mavsdk.rpc.camera_ser"
+    "ver.RespondZoomOutStartResponse\"\004\200\265\030\001\022{\n"
+    "\021SubscribeZoomStop\0222.mavsdk.rpc.camera_s"
+    "erver.SubscribeZoomStopRequest\032*.mavsdk."
+    "rpc.camera_server.ZoomStopResponse\"\004\200\265\030\000"
+    "0\001\022|\n\017RespondZoomStop\0220.mavsdk.rpc.camer"
+    "a_server.RespondZoomStopRequest\0321.mavsdk"
+    ".rpc.camera_server.RespondZoomStopRespon"
+    "se\"\004\200\265\030\001\022~\n\022SubscribeZoomRange\0223.mavsdk."
+    "rpc.camera_server.SubscribeZoomRangeRequ"
+    "est\032+.mavsdk.rpc.camera_server.ZoomRange"
+    "Response\"\004\200\265\030\0000\001\022\177\n\020RespondZoomRange\0221.m"
     "avsdk.rpc.camera_server.RespondZoomRange"
-    "Response\"\004\200\265\030\001\022\235\001\n\032SetTrackingRectangleS"
-    "tatus\022;.mavsdk.rpc.camera_server.SetTrac"
-    "kingRectangleStatusRequest\032<.mavsdk.rpc."
-    "camera_server.SetTrackingRectangleStatus"
-    "Response\"\004\200\265\030\001\022\213\001\n\024SetTrackingOffStatus\022"
-    "5.mavsdk.rpc.camera_server.SetTrackingOf"
-    "fStatusRequest\0326.mavsdk.rpc.camera_serve"
-    "r.SetTrackingOffStatusResponse\"\004\200\265\030\001\022\237\001\n"
-    "\035SubscribeTrackingPointCommand\022>.mavsdk."
-    "rpc.camera_server.SubscribeTrackingPoint"
-    "CommandRequest\0326.mavsdk.rpc.camera_serve"
-    "r.TrackingPointCommandResponse\"\004\200\265\030\0000\001\022\253"
-    "\001\n!SubscribeTrackingRectangleCommand\022B.m"
-    "avsdk.rpc.camera_server.SubscribeTrackin"
-    "gRectangleCommandRequest\032:.mavsdk.rpc.ca"
-    "mera_server.TrackingRectangleCommandResp"
-    "onse\"\004\200\265\030\0000\001\022\231\001\n\033SubscribeTrackingOffCom"
-    "mand\022<.mavsdk.rpc.camera_server.Subscrib"
-    "eTrackingOffCommandRequest\0324.mavsdk.rpc."
-    "camera_server.TrackingOffCommandResponse"
-    "\"\004\200\265\030\0000\001\022\240\001\n\033RespondTrackingPointCommand"
-    "\022<.mavsdk.rpc.camera_server.RespondTrack"
-    "ingPointCommandRequest\032=.mavsdk.rpc.came"
-    "ra_server.RespondTrackingPointCommandRes"
-    "ponse\"\004\200\265\030\001\022\254\001\n\037RespondTrackingRectangle"
-    "Command\022@.mavsdk.rpc.camera_server.Respo"
-    "ndTrackingRectangleCommandRequest\032A.mavs"
-    "dk.rpc.camera_server.RespondTrackingRect"
-    "angleCommandResponse\"\004\200\265\030\001\022\232\001\n\031RespondTr"
-    "ackingOffCommand\022:.mavsdk.rpc.camera_ser"
-    "ver.RespondTrackingOffCommandRequest\032;.m"
-    "avsdk.rpc.camera_server.RespondTrackingO"
-    "ffCommandResponse\"\004\200\265\030\001\022p\n\013SetPosition\022,"
-    ".mavsdk.rpc.camera_server.SetPositionReq"
-    "uest\032-.mavsdk.rpc.camera_server.SetPosit"
-    "ionResponse\"\004\200\265\030\001\022\216\001\n\025SetAttitudeQuatern"
-    "ion\0226.mavsdk.rpc.camera_server.SetAttitu"
-    "deQuaternionRequest\0327.mavsdk.rpc.camera_"
-    "server.SetAttitudeQuaternionResponse\"\004\200\265"
-    "\030\001\022v\n\rSetZoomFactor\022..mavsdk.rpc.camera_"
-    "server.SetZoomFactorRequest\032/.mavsdk.rpc"
-    ".camera_server.SetZoomFactorResponse\"\004\200\265"
-    "\030\001\022y\n\016SetFieldOfView\022/.mavsdk.rpc.camera"
-    "_server.SetFieldOfViewRequest\0320.mavsdk.r"
-    "pc.camera_server.SetFieldOfViewResponse\""
-    "\004\200\265\030\001B,\n\027io.mavsdk.camera_serverB\021Camera"
-    "ServerProtob\006proto3"
+    "Request\0322.mavsdk.rpc.camera_server.Respo"
+    "ndZoomRangeResponse\"\004\200\265\030\001\022\235\001\n\032SetTrackin"
+    "gRectangleStatus\022;.mavsdk.rpc.camera_ser"
+    "ver.SetTrackingRectangleStatusRequest\032<."
+    "mavsdk.rpc.camera_server.SetTrackingRect"
+    "angleStatusResponse\"\004\200\265\030\001\022\213\001\n\024SetTrackin"
+    "gOffStatus\0225.mavsdk.rpc.camera_server.Se"
+    "tTrackingOffStatusRequest\0326.mavsdk.rpc.c"
+    "amera_server.SetTrackingOffStatusRespons"
+    "e\"\004\200\265\030\001\022\237\001\n\035SubscribeTrackingPointComman"
+    "d\022>.mavsdk.rpc.camera_server.SubscribeTr"
+    "ackingPointCommandRequest\0326.mavsdk.rpc.c"
+    "amera_server.TrackingPointCommandRespons"
+    "e\"\004\200\265\030\0000\001\022\253\001\n!SubscribeTrackingRectangle"
+    "Command\022B.mavsdk.rpc.camera_server.Subsc"
+    "ribeTrackingRectangleCommandRequest\032:.ma"
+    "vsdk.rpc.camera_server.TrackingRectangle"
+    "CommandResponse\"\004\200\265\030\0000\001\022\231\001\n\033SubscribeTra"
+    "ckingOffCommand\022<.mavsdk.rpc.camera_serv"
+    "er.SubscribeTrackingOffCommandRequest\0324."
+    "mavsdk.rpc.camera_server.TrackingOffComm"
+    "andResponse\"\004\200\265\030\0000\001\022\240\001\n\033RespondTrackingP"
+    "ointCommand\022<.mavsdk.rpc.camera_server.R"
+    "espondTrackingPointCommandRequest\032=.mavs"
+    "dk.rpc.camera_server.RespondTrackingPoin"
+    "tCommandResponse\"\004\200\265\030\001\022\254\001\n\037RespondTracki"
+    "ngRectangleCommand\022@.mavsdk.rpc.camera_s"
+    "erver.RespondTrackingRectangleCommandReq"
+    "uest\032A.mavsdk.rpc.camera_server.RespondT"
+    "rackingRectangleCommandResponse\"\004\200\265\030\001\022\232\001"
+    "\n\031RespondTrackingOffCommand\022:.mavsdk.rpc"
+    ".camera_server.RespondTrackingOffCommand"
+    "Request\032;.mavsdk.rpc.camera_server.Respo"
+    "ndTrackingOffCommandResponse\"\004\200\265\030\001\022p\n\013Se"
+    "tPosition\022,.mavsdk.rpc.camera_server.Set"
+    "PositionRequest\032-.mavsdk.rpc.camera_serv"
+    "er.SetPositionResponse\"\004\200\265\030\001\022\216\001\n\025SetAtti"
+    "tudeQuaternion\0226.mavsdk.rpc.camera_serve"
+    "r.SetAttitudeQuaternionRequest\0327.mavsdk."
+    "rpc.camera_server.SetAttitudeQuaternionR"
+    "esponse\"\004\200\265\030\001\022v\n\rSetZoomFactor\022..mavsdk."
+    "rpc.camera_server.SetZoomFactorRequest\032/"
+    ".mavsdk.rpc.camera_server.SetZoomFactorR"
+    "esponse\"\004\200\265\030\001\022y\n\016SetFieldOfView\022/.mavsdk"
+    ".rpc.camera_server.SetFieldOfViewRequest"
+    "\0320.mavsdk.rpc.camera_server.SetFieldOfVi"
+    "ewResponse\"\004\200\265\030\001B,\n\027io.mavsdk.camera_ser"
+    "verB\021CameraServerProtob\006proto3"
 };
 static const ::_pbi::DescriptorTable* const descriptor_table_camera_5fserver_2fcamera_5fserver_2eproto_deps[1] =
     {
@@ -3958,13 +4154,13 @@ static ::absl::once_flag descriptor_table_camera_5fserver_2fcamera_5fserver_2epr
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_camera_5fserver_2fcamera_5fserver_2eproto = {
     false,
     false,
-    15739,
+    16550,
     descriptor_table_protodef_camera_5fserver_2fcamera_5fserver_2eproto,
     "camera_server/camera_server.proto",
     &descriptor_table_camera_5fserver_2fcamera_5fserver_2eproto_once,
     descriptor_table_camera_5fserver_2fcamera_5fserver_2eproto_deps,
     1,
-    98,
+    103,
     schemas,
     file_default_instances,
     TableStruct_camera_5fserver_2fcamera_5fserver_2eproto::offsets,
@@ -4001,9 +4197,31 @@ constexpr int CameraServerResult::Result_ARRAYSIZE;
 
 #endif  // (__cplusplus < 201703) &&
         // (!defined(_MSC_VER) || (_MSC_VER >= 1900 && _MSC_VER < 1912))
-const ::google::protobuf::EnumDescriptor* StorageInformation_StorageStatus_descriptor() {
+const ::google::protobuf::EnumDescriptor* CameraSource_Source_descriptor() {
   ::google::protobuf::internal::AssignDescriptors(&descriptor_table_camera_5fserver_2fcamera_5fserver_2eproto);
   return file_level_enum_descriptors_camera_5fserver_2fcamera_5fserver_2eproto[1];
+}
+PROTOBUF_CONSTINIT const uint32_t CameraSource_Source_internal_data_[] = {
+    262144u, 0u, };
+bool CameraSource_Source_IsValid(int value) {
+  return 0 <= value && value <= 3;
+}
+#if (__cplusplus < 201703) && \
+  (!defined(_MSC_VER) || (_MSC_VER >= 1900 && _MSC_VER < 1912))
+
+constexpr CameraSource_Source CameraSource::SOURCE_DEFAULT;
+constexpr CameraSource_Source CameraSource::SOURCE_RGB;
+constexpr CameraSource_Source CameraSource::SOURCE_IR;
+constexpr CameraSource_Source CameraSource::SOURCE_NDVI;
+constexpr CameraSource_Source CameraSource::Source_MIN;
+constexpr CameraSource_Source CameraSource::Source_MAX;
+constexpr int CameraSource::Source_ARRAYSIZE;
+
+#endif  // (__cplusplus < 201703) &&
+        // (!defined(_MSC_VER) || (_MSC_VER >= 1900 && _MSC_VER < 1912))
+const ::google::protobuf::EnumDescriptor* StorageInformation_StorageStatus_descriptor() {
+  ::google::protobuf::internal::AssignDescriptors(&descriptor_table_camera_5fserver_2fcamera_5fserver_2eproto);
+  return file_level_enum_descriptors_camera_5fserver_2fcamera_5fserver_2eproto[2];
 }
 PROTOBUF_CONSTINIT const uint32_t StorageInformation_StorageStatus_internal_data_[] = {
     262144u, 0u, };
@@ -4025,7 +4243,7 @@ constexpr int StorageInformation::StorageStatus_ARRAYSIZE;
         // (!defined(_MSC_VER) || (_MSC_VER >= 1900 && _MSC_VER < 1912))
 const ::google::protobuf::EnumDescriptor* StorageInformation_StorageType_descriptor() {
   ::google::protobuf::internal::AssignDescriptors(&descriptor_table_camera_5fserver_2fcamera_5fserver_2eproto);
-  return file_level_enum_descriptors_camera_5fserver_2fcamera_5fserver_2eproto[2];
+  return file_level_enum_descriptors_camera_5fserver_2fcamera_5fserver_2eproto[3];
 }
 PROTOBUF_CONSTINIT const uint32_t StorageInformation_StorageType_internal_data_[] = {
     262144u, 65568u, 8u, 254u, };
@@ -4049,7 +4267,7 @@ constexpr int StorageInformation::StorageType_ARRAYSIZE;
         // (!defined(_MSC_VER) || (_MSC_VER >= 1900 && _MSC_VER < 1912))
 const ::google::protobuf::EnumDescriptor* CaptureStatus_ImageStatus_descriptor() {
   ::google::protobuf::internal::AssignDescriptors(&descriptor_table_camera_5fserver_2fcamera_5fserver_2eproto);
-  return file_level_enum_descriptors_camera_5fserver_2fcamera_5fserver_2eproto[3];
+  return file_level_enum_descriptors_camera_5fserver_2fcamera_5fserver_2eproto[4];
 }
 PROTOBUF_CONSTINIT const uint32_t CaptureStatus_ImageStatus_internal_data_[] = {
     262144u, 0u, };
@@ -4071,7 +4289,7 @@ constexpr int CaptureStatus::ImageStatus_ARRAYSIZE;
         // (!defined(_MSC_VER) || (_MSC_VER >= 1900 && _MSC_VER < 1912))
 const ::google::protobuf::EnumDescriptor* CaptureStatus_VideoStatus_descriptor() {
   ::google::protobuf::internal::AssignDescriptors(&descriptor_table_camera_5fserver_2fcamera_5fserver_2eproto);
-  return file_level_enum_descriptors_camera_5fserver_2fcamera_5fserver_2eproto[4];
+  return file_level_enum_descriptors_camera_5fserver_2fcamera_5fserver_2eproto[5];
 }
 PROTOBUF_CONSTINIT const uint32_t CaptureStatus_VideoStatus_internal_data_[] = {
     131072u, 0u, };
@@ -4091,7 +4309,7 @@ constexpr int CaptureStatus::VideoStatus_ARRAYSIZE;
         // (!defined(_MSC_VER) || (_MSC_VER >= 1900 && _MSC_VER < 1912))
 const ::google::protobuf::EnumDescriptor* CameraFeedback_descriptor() {
   ::google::protobuf::internal::AssignDescriptors(&descriptor_table_camera_5fserver_2fcamera_5fserver_2eproto);
-  return file_level_enum_descriptors_camera_5fserver_2fcamera_5fserver_2eproto[5];
+  return file_level_enum_descriptors_camera_5fserver_2fcamera_5fserver_2eproto[6];
 }
 PROTOBUF_CONSTINIT const uint32_t CameraFeedback_internal_data_[] = {
     262144u, 0u, };
@@ -4100,7 +4318,7 @@ bool CameraFeedback_IsValid(int value) {
 }
 const ::google::protobuf::EnumDescriptor* Mode_descriptor() {
   ::google::protobuf::internal::AssignDescriptors(&descriptor_table_camera_5fserver_2fcamera_5fserver_2eproto);
-  return file_level_enum_descriptors_camera_5fserver_2fcamera_5fserver_2eproto[6];
+  return file_level_enum_descriptors_camera_5fserver_2fcamera_5fserver_2eproto[7];
 }
 PROTOBUF_CONSTINIT const uint32_t Mode_internal_data_[] = {
     196608u, 0u, };
@@ -10242,6 +10460,816 @@ void RespondSetModeResponse::InternalSwap(RespondSetModeResponse* PROTOBUF_RESTR
 }
 
 ::google::protobuf::Metadata RespondSetModeResponse::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class SubscribeSetSourceRequest::_Internal {
+ public:
+};
+
+SubscribeSetSourceRequest::SubscribeSetSourceRequest(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::internal::ZeroFieldsBase(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::internal::ZeroFieldsBase(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(arena_constructor:mavsdk.rpc.camera_server.SubscribeSetSourceRequest)
+}
+SubscribeSetSourceRequest::SubscribeSetSourceRequest(
+    ::google::protobuf::Arena* arena,
+    const SubscribeSetSourceRequest& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::internal::ZeroFieldsBase(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::internal::ZeroFieldsBase(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SubscribeSetSourceRequest* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+
+  // @@protoc_insertion_point(copy_constructor:mavsdk.rpc.camera_server.SubscribeSetSourceRequest)
+}
+
+inline void* SubscribeSetSourceRequest::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) SubscribeSetSourceRequest(arena);
+}
+constexpr auto SubscribeSetSourceRequest::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(SubscribeSetSourceRequest),
+                                            alignof(SubscribeSetSourceRequest));
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull SubscribeSetSourceRequest::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_SubscribeSetSourceRequest_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &SubscribeSetSourceRequest::MergeImpl,
+        ::google::protobuf::internal::ZeroFieldsBase::GetNewImpl<SubscribeSetSourceRequest>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &SubscribeSetSourceRequest::SharedDtor,
+        ::google::protobuf::internal::ZeroFieldsBase::GetClearImpl<SubscribeSetSourceRequest>(), &SubscribeSetSourceRequest::ByteSizeLong,
+            &SubscribeSetSourceRequest::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(SubscribeSetSourceRequest, _impl_._cached_size_),
+        false,
+    },
+    &SubscribeSetSourceRequest::kDescriptorMethods,
+    &descriptor_table_camera_5fserver_2fcamera_5fserver_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* SubscribeSetSourceRequest::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<0, 0, 0, 0, 2> SubscribeSetSourceRequest::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    0, 0,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967295,  // skipmap
+    offsetof(decltype(_table_), field_names),  // no field_entries
+    0,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::mavsdk::rpc::camera_server::SubscribeSetSourceRequest>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    {::_pbi::TcParser::MiniParse, {}},
+  }}, {{
+    65535, 65535
+  }},
+  // no field_entries, or aux_entries
+  {{
+  }},
+};
+
+
+
+
+
+
+
+
+::google::protobuf::Metadata SubscribeSetSourceRequest::GetMetadata() const {
+  return ::google::protobuf::internal::ZeroFieldsBase::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class SetSourceResponse::_Internal {
+ public:
+  using HasBits =
+      decltype(std::declval<SetSourceResponse>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(SetSourceResponse, _impl_._has_bits_);
+};
+
+SetSourceResponse::SetSourceResponse(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:mavsdk.rpc.camera_server.SetSourceResponse)
+}
+inline PROTOBUF_NDEBUG_INLINE SetSourceResponse::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::mavsdk::rpc::camera_server::SetSourceResponse& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0} {}
+
+SetSourceResponse::SetSourceResponse(
+    ::google::protobuf::Arena* arena,
+    const SetSourceResponse& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SetSourceResponse* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::uint32_t cached_has_bits = _impl_._has_bits_[0];
+  _impl_.camera_source_ = (cached_has_bits & 0x00000001u) ? ::google::protobuf::Message::CopyConstruct<::mavsdk::rpc::camera_server::CameraSource>(
+                              arena, *from._impl_.camera_source_)
+                        : nullptr;
+
+  // @@protoc_insertion_point(copy_constructor:mavsdk.rpc.camera_server.SetSourceResponse)
+}
+inline PROTOBUF_NDEBUG_INLINE SetSourceResponse::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : _cached_size_{0} {}
+
+inline void SetSourceResponse::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  _impl_.camera_source_ = {};
+}
+SetSourceResponse::~SetSourceResponse() {
+  // @@protoc_insertion_point(destructor:mavsdk.rpc.camera_server.SetSourceResponse)
+  SharedDtor(*this);
+}
+inline void SetSourceResponse::SharedDtor(MessageLite& self) {
+  SetSourceResponse& this_ = static_cast<SetSourceResponse&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  delete this_._impl_.camera_source_;
+  this_._impl_.~Impl_();
+}
+
+inline void* SetSourceResponse::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) SetSourceResponse(arena);
+}
+constexpr auto SetSourceResponse::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(SetSourceResponse),
+                                            alignof(SetSourceResponse));
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull SetSourceResponse::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_SetSourceResponse_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &SetSourceResponse::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<SetSourceResponse>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &SetSourceResponse::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<SetSourceResponse>(), &SetSourceResponse::ByteSizeLong,
+            &SetSourceResponse::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(SetSourceResponse, _impl_._cached_size_),
+        false,
+    },
+    &SetSourceResponse::kDescriptorMethods,
+    &descriptor_table_camera_5fserver_2fcamera_5fserver_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* SetSourceResponse::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<0, 1, 1, 0, 2> SetSourceResponse::_table_ = {
+  {
+    PROTOBUF_FIELD_OFFSET(SetSourceResponse, _impl_._has_bits_),
+    0, // no _extensions_
+    1, 0,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967294,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    1,  // num_field_entries
+    1,  // num_aux_entries
+    offsetof(decltype(_table_), aux_entries),
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::mavsdk::rpc::camera_server::SetSourceResponse>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // .mavsdk.rpc.camera_server.CameraSource camera_source = 1;
+    {::_pbi::TcParser::FastMtS1,
+     {10, 0, 0, PROTOBUF_FIELD_OFFSET(SetSourceResponse, _impl_.camera_source_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // .mavsdk.rpc.camera_server.CameraSource camera_source = 1;
+    {PROTOBUF_FIELD_OFFSET(SetSourceResponse, _impl_.camera_source_), _Internal::kHasBitsOffset + 0, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+  }}, {{
+    {::_pbi::TcParser::GetTable<::mavsdk::rpc::camera_server::CameraSource>()},
+  }}, {{
+  }},
+};
+
+PROTOBUF_NOINLINE void SetSourceResponse::Clear() {
+// @@protoc_insertion_point(message_clear_start:mavsdk.rpc.camera_server.SetSourceResponse)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000001u) {
+    ABSL_DCHECK(_impl_.camera_source_ != nullptr);
+    _impl_.camera_source_->Clear();
+  }
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* SetSourceResponse::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const SetSourceResponse& this_ = static_cast<const SetSourceResponse&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* SetSourceResponse::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const SetSourceResponse& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:mavsdk.rpc.camera_server.SetSourceResponse)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          cached_has_bits = this_._impl_._has_bits_[0];
+          // .mavsdk.rpc.camera_server.CameraSource camera_source = 1;
+          if (cached_has_bits & 0x00000001u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                1, *this_._impl_.camera_source_, this_._impl_.camera_source_->GetCachedSize(), target,
+                stream);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:mavsdk.rpc.camera_server.SetSourceResponse)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t SetSourceResponse::ByteSizeLong(const MessageLite& base) {
+          const SetSourceResponse& this_ = static_cast<const SetSourceResponse&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t SetSourceResponse::ByteSizeLong() const {
+          const SetSourceResponse& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:mavsdk.rpc.camera_server.SetSourceResponse)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+           {
+            // .mavsdk.rpc.camera_server.CameraSource camera_source = 1;
+            cached_has_bits = this_._impl_._has_bits_[0];
+            if (cached_has_bits & 0x00000001u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.camera_source_);
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void SetSourceResponse::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<SetSourceResponse*>(&to_msg);
+  auto& from = static_cast<const SetSourceResponse&>(from_msg);
+  ::google::protobuf::Arena* arena = _this->GetArena();
+  // @@protoc_insertion_point(class_specific_merge_from_start:mavsdk.rpc.camera_server.SetSourceResponse)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000001u) {
+    ABSL_DCHECK(from._impl_.camera_source_ != nullptr);
+    if (_this->_impl_.camera_source_ == nullptr) {
+      _this->_impl_.camera_source_ =
+          ::google::protobuf::Message::CopyConstruct<::mavsdk::rpc::camera_server::CameraSource>(arena, *from._impl_.camera_source_);
+    } else {
+      _this->_impl_.camera_source_->MergeFrom(*from._impl_.camera_source_);
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void SetSourceResponse::CopyFrom(const SetSourceResponse& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:mavsdk.rpc.camera_server.SetSourceResponse)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void SetSourceResponse::InternalSwap(SetSourceResponse* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  swap(_impl_.camera_source_, other->_impl_.camera_source_);
+}
+
+::google::protobuf::Metadata SetSourceResponse::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class RespondSetSourceRequest::_Internal {
+ public:
+};
+
+RespondSetSourceRequest::RespondSetSourceRequest(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:mavsdk.rpc.camera_server.RespondSetSourceRequest)
+}
+RespondSetSourceRequest::RespondSetSourceRequest(
+    ::google::protobuf::Arena* arena, const RespondSetSourceRequest& from)
+    : RespondSetSourceRequest(arena) {
+  MergeFrom(from);
+}
+inline PROTOBUF_NDEBUG_INLINE RespondSetSourceRequest::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : _cached_size_{0} {}
+
+inline void RespondSetSourceRequest::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  _impl_.set_source_feedback_ = {};
+}
+RespondSetSourceRequest::~RespondSetSourceRequest() {
+  // @@protoc_insertion_point(destructor:mavsdk.rpc.camera_server.RespondSetSourceRequest)
+  SharedDtor(*this);
+}
+inline void RespondSetSourceRequest::SharedDtor(MessageLite& self) {
+  RespondSetSourceRequest& this_ = static_cast<RespondSetSourceRequest&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.~Impl_();
+}
+
+inline void* RespondSetSourceRequest::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) RespondSetSourceRequest(arena);
+}
+constexpr auto RespondSetSourceRequest::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(RespondSetSourceRequest),
+                                            alignof(RespondSetSourceRequest));
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull RespondSetSourceRequest::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_RespondSetSourceRequest_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &RespondSetSourceRequest::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<RespondSetSourceRequest>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &RespondSetSourceRequest::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<RespondSetSourceRequest>(), &RespondSetSourceRequest::ByteSizeLong,
+            &RespondSetSourceRequest::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(RespondSetSourceRequest, _impl_._cached_size_),
+        false,
+    },
+    &RespondSetSourceRequest::kDescriptorMethods,
+    &descriptor_table_camera_5fserver_2fcamera_5fserver_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* RespondSetSourceRequest::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<0, 1, 0, 0, 2> RespondSetSourceRequest::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    1, 0,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967294,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    1,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::mavsdk::rpc::camera_server::RespondSetSourceRequest>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // .mavsdk.rpc.camera_server.CameraFeedback set_source_feedback = 1;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(RespondSetSourceRequest, _impl_.set_source_feedback_), 63>(),
+     {8, 63, 0, PROTOBUF_FIELD_OFFSET(RespondSetSourceRequest, _impl_.set_source_feedback_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // .mavsdk.rpc.camera_server.CameraFeedback set_source_feedback = 1;
+    {PROTOBUF_FIELD_OFFSET(RespondSetSourceRequest, _impl_.set_source_feedback_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
+  }},
+  // no aux_entries
+  {{
+  }},
+};
+
+PROTOBUF_NOINLINE void RespondSetSourceRequest::Clear() {
+// @@protoc_insertion_point(message_clear_start:mavsdk.rpc.camera_server.RespondSetSourceRequest)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.set_source_feedback_ = 0;
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* RespondSetSourceRequest::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const RespondSetSourceRequest& this_ = static_cast<const RespondSetSourceRequest&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* RespondSetSourceRequest::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const RespondSetSourceRequest& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:mavsdk.rpc.camera_server.RespondSetSourceRequest)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          // .mavsdk.rpc.camera_server.CameraFeedback set_source_feedback = 1;
+          if (this_._internal_set_source_feedback() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteEnumToArray(
+                1, this_._internal_set_source_feedback(), target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:mavsdk.rpc.camera_server.RespondSetSourceRequest)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t RespondSetSourceRequest::ByteSizeLong(const MessageLite& base) {
+          const RespondSetSourceRequest& this_ = static_cast<const RespondSetSourceRequest&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t RespondSetSourceRequest::ByteSizeLong() const {
+          const RespondSetSourceRequest& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:mavsdk.rpc.camera_server.RespondSetSourceRequest)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+           {
+            // .mavsdk.rpc.camera_server.CameraFeedback set_source_feedback = 1;
+            if (this_._internal_set_source_feedback() != 0) {
+              total_size += 1 +
+                            ::_pbi::WireFormatLite::EnumSize(this_._internal_set_source_feedback());
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void RespondSetSourceRequest::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<RespondSetSourceRequest*>(&to_msg);
+  auto& from = static_cast<const RespondSetSourceRequest&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:mavsdk.rpc.camera_server.RespondSetSourceRequest)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (from._internal_set_source_feedback() != 0) {
+    _this->_impl_.set_source_feedback_ = from._impl_.set_source_feedback_;
+  }
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void RespondSetSourceRequest::CopyFrom(const RespondSetSourceRequest& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:mavsdk.rpc.camera_server.RespondSetSourceRequest)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void RespondSetSourceRequest::InternalSwap(RespondSetSourceRequest* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_.set_source_feedback_, other->_impl_.set_source_feedback_);
+}
+
+::google::protobuf::Metadata RespondSetSourceRequest::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class RespondSetSourceResponse::_Internal {
+ public:
+  using HasBits =
+      decltype(std::declval<RespondSetSourceResponse>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(RespondSetSourceResponse, _impl_._has_bits_);
+};
+
+RespondSetSourceResponse::RespondSetSourceResponse(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:mavsdk.rpc.camera_server.RespondSetSourceResponse)
+}
+inline PROTOBUF_NDEBUG_INLINE RespondSetSourceResponse::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::mavsdk::rpc::camera_server::RespondSetSourceResponse& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0} {}
+
+RespondSetSourceResponse::RespondSetSourceResponse(
+    ::google::protobuf::Arena* arena,
+    const RespondSetSourceResponse& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  RespondSetSourceResponse* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::uint32_t cached_has_bits = _impl_._has_bits_[0];
+  _impl_.camera_server_result_ = (cached_has_bits & 0x00000001u) ? ::google::protobuf::Message::CopyConstruct<::mavsdk::rpc::camera_server::CameraServerResult>(
+                              arena, *from._impl_.camera_server_result_)
+                        : nullptr;
+
+  // @@protoc_insertion_point(copy_constructor:mavsdk.rpc.camera_server.RespondSetSourceResponse)
+}
+inline PROTOBUF_NDEBUG_INLINE RespondSetSourceResponse::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : _cached_size_{0} {}
+
+inline void RespondSetSourceResponse::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  _impl_.camera_server_result_ = {};
+}
+RespondSetSourceResponse::~RespondSetSourceResponse() {
+  // @@protoc_insertion_point(destructor:mavsdk.rpc.camera_server.RespondSetSourceResponse)
+  SharedDtor(*this);
+}
+inline void RespondSetSourceResponse::SharedDtor(MessageLite& self) {
+  RespondSetSourceResponse& this_ = static_cast<RespondSetSourceResponse&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  delete this_._impl_.camera_server_result_;
+  this_._impl_.~Impl_();
+}
+
+inline void* RespondSetSourceResponse::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) RespondSetSourceResponse(arena);
+}
+constexpr auto RespondSetSourceResponse::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(RespondSetSourceResponse),
+                                            alignof(RespondSetSourceResponse));
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull RespondSetSourceResponse::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_RespondSetSourceResponse_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &RespondSetSourceResponse::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<RespondSetSourceResponse>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &RespondSetSourceResponse::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<RespondSetSourceResponse>(), &RespondSetSourceResponse::ByteSizeLong,
+            &RespondSetSourceResponse::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(RespondSetSourceResponse, _impl_._cached_size_),
+        false,
+    },
+    &RespondSetSourceResponse::kDescriptorMethods,
+    &descriptor_table_camera_5fserver_2fcamera_5fserver_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* RespondSetSourceResponse::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<0, 1, 1, 0, 2> RespondSetSourceResponse::_table_ = {
+  {
+    PROTOBUF_FIELD_OFFSET(RespondSetSourceResponse, _impl_._has_bits_),
+    0, // no _extensions_
+    1, 0,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967294,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    1,  // num_field_entries
+    1,  // num_aux_entries
+    offsetof(decltype(_table_), aux_entries),
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::mavsdk::rpc::camera_server::RespondSetSourceResponse>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // .mavsdk.rpc.camera_server.CameraServerResult camera_server_result = 1;
+    {::_pbi::TcParser::FastMtS1,
+     {10, 0, 0, PROTOBUF_FIELD_OFFSET(RespondSetSourceResponse, _impl_.camera_server_result_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // .mavsdk.rpc.camera_server.CameraServerResult camera_server_result = 1;
+    {PROTOBUF_FIELD_OFFSET(RespondSetSourceResponse, _impl_.camera_server_result_), _Internal::kHasBitsOffset + 0, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+  }}, {{
+    {::_pbi::TcParser::GetTable<::mavsdk::rpc::camera_server::CameraServerResult>()},
+  }}, {{
+  }},
+};
+
+PROTOBUF_NOINLINE void RespondSetSourceResponse::Clear() {
+// @@protoc_insertion_point(message_clear_start:mavsdk.rpc.camera_server.RespondSetSourceResponse)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000001u) {
+    ABSL_DCHECK(_impl_.camera_server_result_ != nullptr);
+    _impl_.camera_server_result_->Clear();
+  }
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* RespondSetSourceResponse::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const RespondSetSourceResponse& this_ = static_cast<const RespondSetSourceResponse&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* RespondSetSourceResponse::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const RespondSetSourceResponse& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:mavsdk.rpc.camera_server.RespondSetSourceResponse)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          cached_has_bits = this_._impl_._has_bits_[0];
+          // .mavsdk.rpc.camera_server.CameraServerResult camera_server_result = 1;
+          if (cached_has_bits & 0x00000001u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                1, *this_._impl_.camera_server_result_, this_._impl_.camera_server_result_->GetCachedSize(), target,
+                stream);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:mavsdk.rpc.camera_server.RespondSetSourceResponse)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t RespondSetSourceResponse::ByteSizeLong(const MessageLite& base) {
+          const RespondSetSourceResponse& this_ = static_cast<const RespondSetSourceResponse&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t RespondSetSourceResponse::ByteSizeLong() const {
+          const RespondSetSourceResponse& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:mavsdk.rpc.camera_server.RespondSetSourceResponse)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+           {
+            // .mavsdk.rpc.camera_server.CameraServerResult camera_server_result = 1;
+            cached_has_bits = this_._impl_._has_bits_[0];
+            if (cached_has_bits & 0x00000001u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.camera_server_result_);
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void RespondSetSourceResponse::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<RespondSetSourceResponse*>(&to_msg);
+  auto& from = static_cast<const RespondSetSourceResponse&>(from_msg);
+  ::google::protobuf::Arena* arena = _this->GetArena();
+  // @@protoc_insertion_point(class_specific_merge_from_start:mavsdk.rpc.camera_server.RespondSetSourceResponse)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000001u) {
+    ABSL_DCHECK(from._impl_.camera_server_result_ != nullptr);
+    if (_this->_impl_.camera_server_result_ == nullptr) {
+      _this->_impl_.camera_server_result_ =
+          ::google::protobuf::Message::CopyConstruct<::mavsdk::rpc::camera_server::CameraServerResult>(arena, *from._impl_.camera_server_result_);
+    } else {
+      _this->_impl_.camera_server_result_->MergeFrom(*from._impl_.camera_server_result_);
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void RespondSetSourceResponse::CopyFrom(const RespondSetSourceResponse& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:mavsdk.rpc.camera_server.RespondSetSourceResponse)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void RespondSetSourceResponse::InternalSwap(RespondSetSourceResponse* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  swap(_impl_.camera_server_result_, other->_impl_.camera_server_result_);
+}
+
+::google::protobuf::Metadata RespondSetSourceResponse::GetMetadata() const {
   return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
 }
 // ===================================================================
@@ -18542,6 +19570,247 @@ void CameraServerResult::InternalSwap(CameraServerResult* PROTOBUF_RESTRICT othe
 }
 
 ::google::protobuf::Metadata CameraServerResult::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class CameraSource::_Internal {
+ public:
+};
+
+CameraSource::CameraSource(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:mavsdk.rpc.camera_server.CameraSource)
+}
+CameraSource::CameraSource(
+    ::google::protobuf::Arena* arena, const CameraSource& from)
+    : CameraSource(arena) {
+  MergeFrom(from);
+}
+inline PROTOBUF_NDEBUG_INLINE CameraSource::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : _cached_size_{0} {}
+
+inline void CameraSource::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, primary_source_),
+           0,
+           offsetof(Impl_, secondary_source_) -
+               offsetof(Impl_, primary_source_) +
+               sizeof(Impl_::secondary_source_));
+}
+CameraSource::~CameraSource() {
+  // @@protoc_insertion_point(destructor:mavsdk.rpc.camera_server.CameraSource)
+  SharedDtor(*this);
+}
+inline void CameraSource::SharedDtor(MessageLite& self) {
+  CameraSource& this_ = static_cast<CameraSource&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.~Impl_();
+}
+
+inline void* CameraSource::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) CameraSource(arena);
+}
+constexpr auto CameraSource::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(CameraSource),
+                                            alignof(CameraSource));
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull CameraSource::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_CameraSource_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &CameraSource::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<CameraSource>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &CameraSource::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<CameraSource>(), &CameraSource::ByteSizeLong,
+            &CameraSource::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(CameraSource, _impl_._cached_size_),
+        false,
+    },
+    &CameraSource::kDescriptorMethods,
+    &descriptor_table_camera_5fserver_2fcamera_5fserver_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* CameraSource::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<1, 2, 0, 0, 2> CameraSource::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    2, 8,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967292,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    2,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::mavsdk::rpc::camera_server::CameraSource>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // .mavsdk.rpc.camera_server.CameraSource.Source secondary_source = 2;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CameraSource, _impl_.secondary_source_), 63>(),
+     {16, 63, 0, PROTOBUF_FIELD_OFFSET(CameraSource, _impl_.secondary_source_)}},
+    // .mavsdk.rpc.camera_server.CameraSource.Source primary_source = 1;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CameraSource, _impl_.primary_source_), 63>(),
+     {8, 63, 0, PROTOBUF_FIELD_OFFSET(CameraSource, _impl_.primary_source_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // .mavsdk.rpc.camera_server.CameraSource.Source primary_source = 1;
+    {PROTOBUF_FIELD_OFFSET(CameraSource, _impl_.primary_source_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
+    // .mavsdk.rpc.camera_server.CameraSource.Source secondary_source = 2;
+    {PROTOBUF_FIELD_OFFSET(CameraSource, _impl_.secondary_source_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
+  }},
+  // no aux_entries
+  {{
+  }},
+};
+
+PROTOBUF_NOINLINE void CameraSource::Clear() {
+// @@protoc_insertion_point(message_clear_start:mavsdk.rpc.camera_server.CameraSource)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  ::memset(&_impl_.primary_source_, 0, static_cast<::size_t>(
+      reinterpret_cast<char*>(&_impl_.secondary_source_) -
+      reinterpret_cast<char*>(&_impl_.primary_source_)) + sizeof(_impl_.secondary_source_));
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* CameraSource::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const CameraSource& this_ = static_cast<const CameraSource&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* CameraSource::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const CameraSource& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:mavsdk.rpc.camera_server.CameraSource)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          // .mavsdk.rpc.camera_server.CameraSource.Source primary_source = 1;
+          if (this_._internal_primary_source() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteEnumToArray(
+                1, this_._internal_primary_source(), target);
+          }
+
+          // .mavsdk.rpc.camera_server.CameraSource.Source secondary_source = 2;
+          if (this_._internal_secondary_source() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteEnumToArray(
+                2, this_._internal_secondary_source(), target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:mavsdk.rpc.camera_server.CameraSource)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t CameraSource::ByteSizeLong(const MessageLite& base) {
+          const CameraSource& this_ = static_cast<const CameraSource&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t CameraSource::ByteSizeLong() const {
+          const CameraSource& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:mavsdk.rpc.camera_server.CameraSource)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+           {
+            // .mavsdk.rpc.camera_server.CameraSource.Source primary_source = 1;
+            if (this_._internal_primary_source() != 0) {
+              total_size += 1 +
+                            ::_pbi::WireFormatLite::EnumSize(this_._internal_primary_source());
+            }
+            // .mavsdk.rpc.camera_server.CameraSource.Source secondary_source = 2;
+            if (this_._internal_secondary_source() != 0) {
+              total_size += 1 +
+                            ::_pbi::WireFormatLite::EnumSize(this_._internal_secondary_source());
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void CameraSource::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<CameraSource*>(&to_msg);
+  auto& from = static_cast<const CameraSource&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:mavsdk.rpc.camera_server.CameraSource)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (from._internal_primary_source() != 0) {
+    _this->_impl_.primary_source_ = from._impl_.primary_source_;
+  }
+  if (from._internal_secondary_source() != 0) {
+    _this->_impl_.secondary_source_ = from._impl_.secondary_source_;
+  }
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void CameraSource::CopyFrom(const CameraSource& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:mavsdk.rpc.camera_server.CameraSource)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void CameraSource::InternalSwap(CameraSource* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(CameraSource, _impl_.secondary_source_)
+      + sizeof(CameraSource::_impl_.secondary_source_)
+      - PROTOBUF_FIELD_OFFSET(CameraSource, _impl_.primary_source_)>(
+          reinterpret_cast<char*>(&_impl_.primary_source_),
+          reinterpret_cast<char*>(&other->_impl_.primary_source_));
+}
+
+::google::protobuf::Metadata CameraSource::GetMetadata() const {
   return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
 }
 // ===================================================================

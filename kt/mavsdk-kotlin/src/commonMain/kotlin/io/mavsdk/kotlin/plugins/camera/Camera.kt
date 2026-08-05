@@ -178,6 +178,26 @@ class Camera internal constructor(
     }
 
     /**
+     * Camera source type.
+     */
+    enum class Source(val value: Int) {
+        /** Default camera source */
+        DEFAULT(0),
+        /** RGB camera source */
+        RGB(1),
+        /** IR camera source */
+        IR(2),
+        /** NDVI camera source */
+        NDVI(3),
+        ;
+
+        companion object {
+            fun fromValue(value: Int): Source =
+                entries.find { it.value == value } ?: entries.first()
+        }
+    }
+
+    /**
      * Type to represent a setting option.
      *
      * @property optionId Name of the option (machine readable)
@@ -370,6 +390,18 @@ class Camera internal constructor(
     data class PossibleSettingOptionsUpdate(
         val componentId: Int,
         val settingOptions: List<SettingOptions> = emptyList(),
+    )
+
+    /**
+     * Camera source message
+     *
+     * @property primarySource Primary Source.
+     *
+     * @property secondarySource Secondary Source. If non-zero the second source will be displayed as picture-in-picture.
+     */
+    data class CameraSource(
+        val primarySource: Source,
+        val secondarySource: Source,
     )
 
     /**
@@ -633,6 +665,26 @@ class Camera internal constructor(
         suspendCancellableCoroutine { continuation ->
             val callbackGuard = CameraCallbackGuard()
             native.setModeAsync(componentId, mode, ) { result ->
+                val parsedResult = Result.fromValue(result)
+                if (continuation.isActive && parsedResult != Result.IN_PROGRESS && callbackGuard.tryClaim()) {
+                    continuation.resume(parsedResult)
+                }
+            }
+        }
+
+/**
+     * Set camera source
+     *
+     * @param componentId Component ID
+     *
+     * @param cameraSource Camera source to set
+     *
+     * @return The result of the request.
+     */
+    suspend fun setSource(componentId: Int, cameraSource: CameraSource): Result =
+        suspendCancellableCoroutine { continuation ->
+            val callbackGuard = CameraCallbackGuard()
+            native.setSourceAsync(componentId, cameraSource, ) { result ->
                 val parsedResult = Result.fromValue(result)
                 if (continuation.isActive && parsedResult != Result.IN_PROGRESS && callbackGuard.tryClaim()) {
                     continuation.resume(parsedResult)
@@ -1165,6 +1217,7 @@ internal interface CameraNative {
     fun startVideoStreaming(componentId: Int, streamId: Int): Int
     fun stopVideoStreaming(componentId: Int, streamId: Int): Int
     fun setModeAsync(componentId: Int, mode: Camera.Mode, callback: (Int) -> Unit)
+    fun setSourceAsync(componentId: Int, cameraSource: Camera.CameraSource, callback: (Int) -> Unit)
     fun listPhotosAsync(componentId: Int, photosRange: Camera.PhotosRange, callback: (Int, List<Camera.CaptureInfo>) -> Unit)
     fun cameraList(): Camera.CameraList
     fun subscribeCameraList(callback: (Camera.CameraList) -> Unit): Long

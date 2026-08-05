@@ -220,6 +220,19 @@ public final class NativeCamera {
         }
     }
 
+    public static final class CameraSource {
+        public final int primarySource;
+        public final int secondarySource;
+
+        public CameraSource(
+            int primarySource,
+            int secondarySource
+        ) {
+            this.primarySource = primarySource;
+            this.secondarySource = secondarySource;
+        }
+    }
+
     public static final class Position {
         public final double latitudeDeg;
         public final double longitudeDeg;
@@ -377,6 +390,11 @@ public final class NativeCamera {
     }
 
     @FunctionalInterface
+    public interface SetSourceCallback {
+        void invoke(int result);
+    }
+
+    @FunctionalInterface
     public interface ListPhotosCallback {
         void invoke(int result, CaptureInfo[] value);
     }
@@ -522,6 +540,10 @@ public final class NativeCamera {
     public static native int setMode(long pluginHandle, int componentId, int mode);
 
     public static native void setModeAsync(long pluginHandle, int componentId, int mode, SetModeCallback callback);
+
+    public static native int setSource(long pluginHandle, int componentId, CameraSource cameraSource);
+
+    public static native void setSourceAsync(long pluginHandle, int componentId, CameraSource cameraSource, SetSourceCallback callback);
 
     public static native CaptureInfo[] listPhotos(long pluginHandle, int componentId, int photosRange);
 
